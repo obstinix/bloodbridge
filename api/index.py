@@ -1,20 +1,9 @@
-"""
-Vercel serverless function entry point for Flask app
-This wraps the Flask application for serverless deployment
-"""
-
+"""Vercel entry point for the BloodBridge API."""
 import sys
-import os
+from pathlib import Path
 
-# Add the blood_bank_app directory to Python path
-current_dir = os.path.dirname(os.path.abspath(__file__))
-blood_bank_app_dir = os.path.join(current_dir, '..', 'blood_bank_app')
-sys.path.insert(0, blood_bank_app_dir)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 
-# Set environment to production for Vercel
-os.environ['FLASK_ENV'] = 'production'
+from bloodbridge import create_app  # noqa: E402
 
-from app import app
-
-# Export the Flask app for Vercel Python runtime
-# Vercel will automatically use this as the WSGI application
+app = create_app()

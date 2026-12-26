@@ -1,6 +1,12 @@
-.env
-*.pyc
+node_modules/
+dist/
+test-results/
+playwright-report/
 __pycache__/
-venv/
+.pytest_cache/
 .venv/
-AGENT_MEMORY.json
+instance/
+*.db
+.env
+.vercel/
+*.log
