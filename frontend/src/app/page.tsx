@@ -1,15 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import TopNav from '@/components/TopNav/TopNav';
 import Button from '@/components/Button/Button';
 import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
+import MatchTrace from '@/components/MatchTrace/MatchTrace';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import ServerNotice from '@/components/Notice/Notice';
 import Count from '@/components/Count/Count';
 import Footer from '@/components/Footer/Footer';
 import { REFRESH_SECONDS, type Group } from '@/lib/api';
+import { canGive } from '@/lib/blood';
 import { ago, by, nice, plural, spoken, time } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './page.module.css';
@@ -36,6 +38,14 @@ const STEPS = [
     text: 'Choose a request and offer to help. Only then does that hospital see your name and number. Staff record the donation, and the stock goes up.' },
 ];
 
+const TRACKS = [
+  { d: 'M -120 160 H 240 L 280 190 H 480 L 520 160 H 840 L 880 190 H 1100 L 1140 160 H 1560', time: 11, delay: 0, width: 1 },
+  { d: 'M -200 280 H 160 L 200 310 H 380 L 420 280 H 700 L 740 310 H 980 L 1020 280 H 1340 L 1380 310 H 1640', time: 9, delay: -4, width: 0.75 },
+  { d: 'M -80 350 H 300 L 360 390 H 560 L 620 350 H 920 L 980 390 H 1180 L 1240 350 H 1560', time: 13, delay: -7, width: 1.5 },
+  { d: 'M -160 430 H 200 L 240 450 H 460 L 500 430 H 780 L 820 450 H 1060 L 1100 430 H 1460 L 1500 450 H 1640', time: 10, delay: -2, width: 0.75 },
+  { d: 'M -100 530 H 180 L 220 510 H 500 L 540 530 H 820 L 860 510 H 1100 L 1140 530 H 1560', time: 15, delay: -9, width: 0.75 },
+];
+
 function Connector() {
   return <div className={styles.stepConnector} aria-hidden="true"><svg width="40" height="2" viewBox="0 0 40 2"><line x1="0" y1="1" x2="40" y2="1" stroke="var(--hairline-strong)" strokeWidth="1" strokeDasharray="4 4" /></svg></div>;
 }
@@ -43,6 +53,7 @@ function Connector() {
 export default function LandingPage() {
   const { data, error, live, updatedAt, reload } = useOverview();
   const { me } = useSession();
+  const [giver, setGiver] = useState<Group>();
   const groups = data?.groups;
   const critical = groups?.filter((g) => g.level === 'critical').length;
   const units = groups?.reduce((sum, g) => sum + g.units, 0);
@@ -60,14 +71,15 @@ export default function LandingPage() {
           <div className={styles.hexGrid} aria-hidden="true" />
           <div className={styles.lineCanvas} aria-hidden="true">
             <svg viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice">
-              <path className={styles.flowLine} d="M -120 160 H 240 L 280 190 H 480 L 520 160 H 840 L 880 190 H 1100 L 1140 160 H 1560" style={{ animationDuration: '9s' }} />
-              <circle className={styles.flowDot} cx="260" cy="175" r="2.5" />
-              <path className={styles.flowLine} d="M -200 280 H 160 L 200 310 H 380 L 420 280 H 700 L 740 310 H 980 L 1020 280 H 1340 L 1380 310 H 1640" style={{ animationDuration: '7s', animationDelay: '1.5s', strokeWidth: '0.75' }} />
-              <circle className={styles.flowDot} cx="180" cy="295" r="2" style={{ animationDelay: '1.5s', animationDuration: '2.5s' }} />
-              <path className={styles.flowLine} d="M -80 350 H 300 L 360 390 H 560 L 620 350 H 920 L 980 390 H 1180 L 1240 350 H 1560" style={{ animationDuration: '11s', animationDelay: '3s', strokeWidth: '1.5' }} />
-              <circle className={styles.flowDot} cx="1210" cy="370" r="3" style={{ animationDelay: '3s', animationDuration: '1.8s' }} />
-              <path className={styles.flowLineFaint} d="M -160 430 H 200 L 240 450 H 460 L 500 430 H 780 L 820 450 H 1060 L 1100 430 H 1460" style={{ animationDuration: '6s', animationDelay: '0.8s' }} />
-              <path className={styles.flowLineFaint} d="M -100 530 H 180 L 220 510 H 500 L 540 530 H 820 L 860 510 H 1100 L 1140 530 H 1560" style={{ animationDuration: '14s', animationDelay: '2.2s' }} />
+              {/* A faint track, a long soft pulse and a short bright one on the same path. All loop without a jump. */}
+              {TRACKS.map(({ d, time, delay, width }) => (
+                <g key={d} strokeWidth={width} style={{ '--time': `${time}s`, '--delay': `${delay}s` } as React.CSSProperties}>
+                  <path className={styles.track} d={d} />
+                  <path className={styles.pulseSoft} d={d} pathLength={100} />
+                  <path className={styles.pulseBright} d={d} pathLength={100} />
+                </g>
+              ))}
+              {[[260, 175, 0], [180, 295, 0.8], [1210, 370, 1.4]].map(([x, y, wait]) => <circle key={x} className={styles.flowDot} cx={x} cy={y} r="2.5" style={{ animationDelay: `${wait}s` }} />)}
             </svg>
           </div>
 
@@ -133,8 +145,9 @@ export default function LandingPage() {
           <div className={styles.sectionHeader}>
             <span className={styles.sectionLabel}>The Process</span>
             <h2 className={styles.sectionTitle}>From Alert to Arrival</h2>
-            <p className={styles.sectionDesc}>Three steps stand between a shortage and the blood a patient needs.</p>
+            <p className={styles.sectionDesc}>Three steps stand between a shortage and the blood a patient needs. Below, a real open request finds its match.</p>
           </div>
+          {data && data.requests.length > 0 && <div className="reveal"><MatchTrace data={data} /></div>}
           <div className={`${styles.stepsRow} stagger`}>
             {STEPS.map((s, i) => (
               <React.Fragment key={s.title}>
@@ -210,7 +223,7 @@ export default function LandingPage() {
             {BLOOD_TYPES.map(({ type, label, note }) => {
               const color = HUE[type.slice(0, -1) as keyof typeof HUE];
               return (
-                <Link key={type} href="/compatibility" className={`${styles.awarenessCard} reveal`} style={{ '--hue': color } as React.CSSProperties}>
+                <Link key={type} href="/compatibility" onMouseEnter={() => setGiver(type)} onMouseLeave={() => setGiver(undefined)} onFocus={() => setGiver(type)} onBlur={() => setGiver(undefined)} data-helped={giver ? canGive(giver, type) : undefined} className={`${styles.awarenessCard} reveal`} style={{ '--hue': color } as React.CSSProperties}>
                   <span className={styles.awarenessType}><span aria-hidden="true">{nice(type)}</span><span className="sr">{spoken(type)}</span></span>
                   <span className={styles.awarenessCardBody}><span className={styles.awarenessCardLabel}>{label}</span><span className={styles.awarenessCardNote}>{note}</span></span>
                 </Link>

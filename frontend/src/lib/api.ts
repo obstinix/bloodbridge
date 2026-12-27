@@ -27,7 +27,7 @@ export interface Card { code: string; name: string; blood_group: Group; since: s
 export interface StockGroup { blood_group: Group; units: number; target: number; level: Level; requested: number; changed_at: string | null }
 export interface Activity { kind: 'request' | 'issued' | 'donation' | 'stock'; blood_group: Group; units: number; at: string }
 export interface Overview {
-  demo: boolean; at: string; groups: StockGroup[]; hospitals: string[]; requests: BloodRequest[]; activity: Activity[];
+  demo: boolean; at: string; groups: StockGroup[]; hospitals: string[]; requests: (BloodRequest & { donors_ready: number | null })[]; activity: Activity[];
   totals: { donors: number; hospitals: number; open_requests: number; donations: number; fulfilled: number };
 }
 

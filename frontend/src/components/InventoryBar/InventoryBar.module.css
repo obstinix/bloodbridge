@@ -81,3 +81,9 @@
 @keyframes changed { 0% { border-color: var(--crimson); box-shadow: 0 0 24px var(--crimson-ghost-strong); } }
 
 .skeleton { height: 92px; background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: var(--kf-shimmer) 1.8s infinite linear; }
+
+@media (hover: hover) and (pointer: fine) {
+  .container { transition: border-color var(--duration-base), transform var(--duration-base) var(--ease-out), background-color var(--duration-base); }
+  .container:hover { transform: translateY(-2px); background-color: var(--canvas-high); }
+  .container:hover .fill { filter: brightness(1.25); }
+}

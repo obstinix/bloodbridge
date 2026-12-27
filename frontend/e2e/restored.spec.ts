@@ -177,3 +177,31 @@ test('every animation named in the styles exists', async ({ browser }) => {
   const x = (await ticker.boundingBox())!.x;
   await expect.poll(async () => (await ticker.boundingBox())!.x).toBeLessThan(x - 5);
 });
+
+test('a request finds its match, and the figures are the real ones', async ({ browser, request }) => {
+  const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
+  await page.goto('./');
+  const trace = page.locator('[data-step]');
+  await trace.scrollIntoViewIfNeeded();
+  const data = await overview(request);
+  const pick = data.requests.length - 1, r = data.requests[pick];
+  const choices = trace.getByRole('group', { name: 'Choose a request' }).getByRole('button');
+  await choices.nth(pick).click();
+  await expect(trace).toHaveAttribute('data-step', '4', { timeout: 8000 });
+  await expect(trace).toContainText(r.hospital);
+  // The suitable groups are the ones the server's own rules name
+  const { groups } = await (await request.get(`${API}/summary`)).json();
+  const suits: string[] = groups.find((g: { blood_group: string }) => g.blood_group === r.blood_group).can_receive_from;
+  const held = data.groups.filter((g: { blood_group: string; units: number }) => suits.includes(g.blood_group) && g.units);
+  await expect(trace.getByText(', suitable', { exact: false }).filter({ hasNotText: 'empty' })).toHaveCount(held.length);
+  await expect(trace).toContainText(`${held.reduce((n: number, g: { units: number }) => n + g.units, 0)} suitable`);
+  await expect(trace).toContainText(r.donors_ready === null ? 'Fewer than 3 donors' : r.donors_ready === 0 ? 'No donor' : `${r.donors_ready} donor`);
+});
+
+test('pointing at a blood group shows who it can help', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: /^A negative/ }).hover();
+  await expect(page.locator('[data-helped=true]')).toHaveCount(4);
+  await page.getByRole('link', { name: /^O negative/ }).focus();
+  await expect(page.locator('[data-helped=true]')).toHaveCount(8);
+});

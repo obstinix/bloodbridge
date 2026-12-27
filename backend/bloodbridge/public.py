@@ -6,10 +6,15 @@ from flask import abort, current_app, jsonify, request
 from sqlalchemy import func
 
 from .models import Centre, Donation, Request, Stock, StockChange, User, db, now
-from .routes import DONATION, Form, api, by_urgency, request_out
+from .routes import DONATION, Form, api, by_distance, by_urgency, ready_donors, request_out
 from .rules import CITIES, DEFAULT_TARGETS, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, can_give, distance_km, donors_for, stock_level
 
 FEW = 3  # smaller counts are not published, because one donor in one city could be recognised
+
+
+def few(n):
+    """The number, or nothing when it is small enough to point at someone."""
+    return n if n >= FEW or n == 0 else None
 
 
 def stock_groups():
@@ -28,12 +33,12 @@ def stock_groups():
 def public_overview():
     """What the public pages show: stock against its targets, real totals, open requests and recent activity. No donor is named."""
     hospitals = User.query.filter_by(role="hospital", verified=True).order_by(User.name).all()
-    requests_ = by_urgency(Request.query.filter_by(status="open"))
+    requests_, ready = by_urgency(Request.query.filter_by(status="open")), ready_donors()
     return jsonify(
         demo=current_app.config["DEMO"], at=now().isoformat() + "Z", groups=stock_groups(), hospitals=[h.name for h in hospitals],
         totals={"donors": User.query.filter_by(role="donor").count(), "hospitals": len(hospitals), "open_requests": len(requests_),
                 "donations": Donation.query.filter_by(status="completed").count(), "fulfilled": Request.query.filter_by(status="fulfilled").count()},
-        requests=[request_out(r) for r in requests_[:6]], activity=recent_activity())
+        requests=[{**request_out(r), "donors_ready": few(sum(m["donors"] for m in by_distance(ready, r.blood_group, r.hospital.city)))} for r in requests_[:6]], activity=recent_activity())
 
 
 def recent_activity(limit=8):
@@ -103,9 +108,9 @@ def rare():
     for key, condition in types.items():
         found = db.session.query(User.city, func.count(User.id)).filter(User.role == "donor", condition).group_by(User.city).order_by(User.city).all()
         total = sum(n for _, n in found)
-        out.append({"type": key, "name": RARE_TYPES.get(key, key), "donors": total if total >= FEW or not total else None,
+        out.append({"type": key, "name": RARE_TYPES.get(key, key), "donors": few(total),
                     "confirmed": User.query.filter(condition, User.rare_confirmed.is_(True)).count() >= 1 if key in RARE_TYPES else None,
-                    "cities": [{"city": c, "donors": n if n >= FEW else None} for c, n in found]})
+                    "cities": [{"city": c, "donors": few(n)} for c, n in found]})
     return jsonify(types=out, few=FEW)
 
 

@@ -154,3 +154,5 @@
 }
 
 .wrapper, .td { position: relative; }
+
+.wrapper { overflow-x: auto; }

@@ -55,6 +55,6 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(max(190px, 22%), 100%), 1fr));
   gap: var(--space-4);
 }

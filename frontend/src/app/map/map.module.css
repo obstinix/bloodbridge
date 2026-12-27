@@ -155,3 +155,6 @@
   .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--hairline); overflow: visible; }
   .mapWrapper { flex: none; height: min(118vw, 74vh); padding-bottom: 56px; }
 }
+
+.sidebarStats { flex-wrap: wrap; }
+.statPill { white-space: nowrap; }

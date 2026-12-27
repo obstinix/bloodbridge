@@ -119,3 +119,5 @@
 .paperBrand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 700; }
 .paperId { font-family: var(--font-mono); font-size: var(--text-micro); color: #5A544F; }
 .dialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); font-size: var(--text-small); }
+
+.statCard { align-items: flex-start; text-align: left; }

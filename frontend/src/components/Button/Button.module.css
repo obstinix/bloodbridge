@@ -110,3 +110,9 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover, .danger:hover { filter: none; background-color: #D32543; box-shadow: 0 6px 24px rgba(196, 30, 58, 0.4); }
+  .outline:hover { border-color: var(--crimson-text); box-shadow: inset 0 0 0 1px var(--crimson-text); color: var(--ink); }
+}
+.btn { transition: background-color var(--duration-base), border-color var(--duration-base), color var(--duration-base), box-shadow var(--duration-base), transform 160ms var(--ease-out); }

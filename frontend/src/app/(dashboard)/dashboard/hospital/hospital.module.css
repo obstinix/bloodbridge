@@ -223,3 +223,7 @@
 .offers a { font-family: var(--font-mono); color: var(--crimson-text); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1200px) { .rowSplit { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) { .statsGrid { grid-template-columns: 1fr 1fr; gap: var(--space-3); } .statsGrid > * { padding: var(--space-4); } }
+
+.tableContainer :is(th, td) { padding-inline: 10px; }
+.tableContainer th { letter-spacing: var(--tracking-wide); }
+@media (min-width: 1201px) { .rowSplit { grid-template-columns: minmax(280px, 1fr) minmax(0, 2.3fr); } }

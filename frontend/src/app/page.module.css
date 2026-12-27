@@ -52,42 +52,17 @@
   height: 100%;
 }
 
-.flowLine {
-  fill: none;
-  stroke: var(--crimson);
-  stroke-width: 1;
-  stroke-dasharray: 120 880;
-  stroke-linecap: round;
-  animation: lineFlow 8s linear infinite;
-}
-
-.flowLineFaint {
-  fill: none;
-  stroke: var(--crimson);
-  stroke-width: 0.5;
-  stroke-dasharray: 60 1340;
-  stroke-linecap: round;
-  opacity: 0.25;
-  animation: lineFlowSlow 12s linear infinite;
-}
+.track, .pulseSoft, .pulseBright { fill: none; stroke: var(--crimson); stroke-linecap: round; stroke-linejoin: round; }
+.track { opacity: 0.13; }
+.pulseSoft { stroke-dasharray: 16 84; opacity: 0.5; animation: travel var(--time) linear var(--delay) infinite; }
+.pulseBright { stroke: var(--crimson-soft); stroke-dasharray: 5 95; opacity: 0.95; animation: travelLead var(--time) linear var(--delay) infinite; }
+@keyframes travel { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+/* The bright part rides at the front of the soft one. */
+@keyframes travelLead { from { stroke-dashoffset: 89; } to { stroke-dashoffset: -11; } }
 
 .flowDot {
   fill: var(--crimson);
   animation: linePulse 2s ease-in-out infinite;
-}
-
-@keyframes lineFlow {
-  0%   { stroke-dashoffset: 1000; opacity: 0; }
-  8%   { opacity: 0.9; }
-  92%  { opacity: 0.7; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-@keyframes lineFlowSlow {
-  0%   { stroke-dashoffset: 1400; opacity: 0; }
-  8%   { opacity: 0.3; }
-  92%  { opacity: 0.15; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
 @keyframes linePulse {
@@ -96,7 +71,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flowLine, .flowLineFaint, .flowDot { animation: none; opacity: 0; }
+  .pulseSoft, .pulseBright, .flowDot { animation: none; opacity: 0; }
 }
 
 /* ── Hero Content ── */
@@ -926,3 +901,17 @@
   .heroMetaLabel { letter-spacing: 0; text-align: center; }
   .awarenessCard { padding: var(--space-4); }
 }
+
+/* ── Hover ── */
+@media (hover: hover) and (pointer: fine) {
+  .stepCard { transition: border-color var(--duration-base), box-shadow var(--duration-base), transform var(--duration-base) var(--ease-out); }
+  .stepCard:hover { transform: translateY(-3px); }
+  .stepCard:hover .stepIcon { background-color: var(--crimson); color: var(--ink-on-crimson); }
+  .stepCard:hover .stepNum { opacity: 0.35; transform: translateX(-4px); }
+  .stepIcon, .stepNum { transition: background-color var(--duration-base), color var(--duration-base), opacity var(--duration-base), transform var(--duration-base) var(--ease-out); }
+}
+/* Pointing at a group keeps the groups it can give to in colour, and quietens the rest. */
+.awarenessCard { transition: border-color var(--duration-base), transform var(--duration-base) var(--ease-out), background-color var(--duration-base); }
+.awarenessType, .awarenessCardBody { transition: opacity var(--duration-base); }
+.awarenessCard[data-helped='true'] { border-color: var(--hue); background-color: color-mix(in srgb, var(--hue) 8%, var(--canvas-raised)); }
+.awarenessCard[data-helped='false'] :is(.awarenessType, .awarenessCardBody) { opacity: 0.35; }

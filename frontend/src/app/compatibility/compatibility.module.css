@@ -385,3 +385,9 @@
   .modeToggle { width: 100%; }
   .modeOption { flex: 1; padding-inline: var(--space-2); }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .td:hover { z-index: 3; box-shadow: inset 0 0 0 2px var(--crimson-text); }
+  .cellCompatible:hover { box-shadow: inset 0 0 0 2px var(--status-adequate); }
+  .pill:active, .modeOption:active { transform: scale(0.97); }
+}

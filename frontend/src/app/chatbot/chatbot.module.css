@@ -273,3 +273,6 @@
 }
 
 .chatArea, .messages, .inputSection { min-width: 0; }
+
+.queryResultCard { width: 100%; max-width: 320px; }
+@media (max-width: 768px) { .bubble { max-width: 92%; } }

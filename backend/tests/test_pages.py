@@ -29,6 +29,16 @@ def test_public_pages_name_no_donor(anyone, join, hospital, admin):
         assert not any(secret in str(body) for secret in ("Hidden", "987654", "@", "Private")), path
 
 
+def test_overview_hides_small_numbers_of_ready_donors(anyone, join, hospital):
+    ask(hospital)
+    ready = lambda: anyone("GET", "/public/overview")[1]["requests"][0]["donors_ready"]
+    assert ready() == 0
+    join(), join()
+    assert ready() is None
+    join()
+    assert ready() == 3
+
+
 def test_map_has_confirmed_hospitals_at_city_centres(app, anyone, hospital):
     body = {"role": "hospital", "name": "Not confirmed", "email": "n@example.com", "phone": "9876543210", "city": "Delhi", "password": PASSWORD}
     Client(app)("POST", "/register", body)
