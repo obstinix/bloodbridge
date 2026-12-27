@@ -156,9 +156,14 @@
 }
 
 .switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: pointer;
 }
 
 .slider {
@@ -266,3 +271,17 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+.container { max-width: 900px !important; }
+.inputGroup { min-width: 0; }
+.inputGroup h3 { color: var(--ink); }
+.saveRow { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-4); }
+.saved { color: var(--status-adequate); font-size: var(--text-small); animation: var(--kf-fadeSlideUp) 300ms var(--ease-out); }
+.problem { color: var(--crimson-text); font-size: var(--text-small); }
+.bloodPill:disabled { cursor: default; }
+.bloodPill:disabled:not(.bloodPillActive) { opacity: 0.45; }
+.switch input:focus-visible + .slider { outline: 2px solid var(--crimson-text); outline-offset: 3px; }
+@media (max-width: 640px) { .formGrid { grid-template-columns: minmax(0, 1fr); } .section { padding: var(--space-4); } }
+
+.switch { flex-shrink: 0; }
+.toggleRow { gap: var(--space-4); }

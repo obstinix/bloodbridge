@@ -1,0 +1,2 @@
+.ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-small); color: var(--ink); text-align: left; }
+.error { flex-basis: 100%; color: var(--crimson-text); }
