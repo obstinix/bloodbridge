@@ -15,6 +15,7 @@ interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
   loading?: boolean;
+  emptyTitle?: string;
   emptyMessage?: string;
   onRowClick?: (row: T) => void;
   rowsPerPage?: number;
@@ -25,6 +26,7 @@ export default function DataTable<T>({
   data,
   columns,
   loading = false,
+  emptyTitle = 'Nothing here yet',
   emptyMessage = 'No records found.',
   onRowClick,
   rowsPerPage = 10,
@@ -152,7 +154,7 @@ export default function DataTable<T>({
                     <line x1="12" y1="16" x2="12.01" y2="16" />
                   </svg>
                   <div>
-                    <div className={styles.emptyTitle}>No Data Found</div>
+                    <div className={styles.emptyTitle}>{emptyTitle}</div>
                     <p>{emptyMessage}</p>
                   </div>
                 </div>
@@ -170,7 +172,7 @@ export default function DataTable<T>({
                 {columns.map((col, cIdx) => {
                   const val = col.key === 'actions' ? '' : row[col.key as keyof T];
                   return (
-                    <td key={cIdx} className={styles.td}>
+                    <td key={cIdx} className={styles.td} data-label={col.header}>
                       {col.render ? col.render(val, row) : (val as any)}
                     </td>
                   );

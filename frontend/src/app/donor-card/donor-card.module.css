@@ -120,7 +120,7 @@
 .guideNum {
   font-family: var(--font-mono);
   font-size: var(--text-small);
-  color: var(--crimson);
+  color: var(--crimson-text);
   font-weight: var(--weight-bold);
 }
 

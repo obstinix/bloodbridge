@@ -28,7 +28,7 @@ def seed(today):
     pick = random.Random(7)
     unusable = hash_password(secrets.token_urlsafe(24))  # demo accounts open only through /api/demo-login
     phone = lambda: "+9190000" + "".join(str(pick.randrange(10)) for _ in range(5))
-    person = lambda **k: User(password_hash=unusable, demo=True, phone=phone(), **k)
+    person = lambda **k: User(password_hash=unusable, demo=True, phone=phone(), created_at=now() - timedelta(days=540), **k)
     db.session.add(person(role="admin", name="Demo administrator", email="admin@demo.example"))
     hospitals = [person(role="hospital", name=n, email=f"hospital{i}@demo.example", city=c, verified=i < 4) for i, (n, c) in enumerate([
         ("Lakeside Hospital (demo)", "Pune"), ("Harbour Clinic (demo)", "Mumbai"), ("Hillview Hospital (demo)", "Bengaluru"),

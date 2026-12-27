@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './StatsCard.module.css';
 
 interface StatsCardProps {
-  value: string | number;
+  value: React.ReactNode;
   label: string;
   delta?: string;
   deltaPositive?: boolean;

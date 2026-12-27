@@ -59,12 +59,15 @@
 
 .sectionHeader {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   justify-content: space-between;
   align-items: center;
 }
 
 .sectionHeaderLeft {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
 }
@@ -91,6 +94,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-6);
 }
 
 .remindersLeft {
@@ -101,7 +105,8 @@
 
 .reminderList {
   display: flex;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
   list-style: none;
 }
 
@@ -143,4 +148,30 @@
     flex-direction: column;
     gap: var(--space-2);
   }
+}
+
+.statsGrid > * , .statsGrid > * > * { height: 100%; }
+.nowrap { white-space: nowrap; }
+.good { color: var(--status-adequate); font-weight: var(--weight-semibold); }
+.muted, .empty, .rule { color: var(--ink-muted); }
+.empty { padding: var(--space-6) 0; text-align: center; }
+.rule { font-size: var(--text-caption); }
+.nextIcon { color: var(--crimson-text); }
+.more { color: var(--crimson-text); font-size: var(--text-small); padding: var(--space-2) 0; }
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); font-size: var(--text-small); color: var(--ink); }
+.offer p { flex: 1 1 160px; }
+.offered { color: var(--status-adequate); }
+.offerNote { font-size: var(--text-caption); color: var(--ink-muted); }
+.offer .offerError { flex-basis: 100%; color: var(--crimson-text); }
+
+.cardSkeleton, .requestSkeleton { border-radius: var(--radius-lg); border: 1px solid var(--hairline); background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: shimmer 1.8s infinite linear; }
+.cardSkeleton { width: min(360px, 100%); height: 220px; }
+.requestSkeleton { height: 194px; }
+
+@media (max-width: 768px) {
+  .historyContainer { padding: var(--space-4) 0 0; border: none; background: none; }
+  .statsGrid { gap: var(--space-3); }
+  .statsGrid > * > * { padding: var(--space-4); }
 }

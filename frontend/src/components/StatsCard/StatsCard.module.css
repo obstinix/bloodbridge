@@ -55,7 +55,7 @@
 
 .value {
   font-family: var(--font-display);
-  font-size: 48px;
+  font-size: clamp(30px, 2.6vw + 12px, 48px);
   font-weight: 400;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
@@ -76,5 +76,5 @@
 }
 
 .negative {
-  color: var(--status-critical);
+  color: var(--crimson-text);
 }

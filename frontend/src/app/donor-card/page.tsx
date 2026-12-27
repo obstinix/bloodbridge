@@ -105,7 +105,7 @@ export default function DonorCardPage() {
         {/* QR / Digital Card */}
         {cardMode === 'physical' ? (
           <div ref={cardRef} className={styles.cardWrapper}>
-            <DonorQRCard name={user.name} bloodType={user.bloodType as any} donorId="DB-98402-OB" />
+            <DonorQRCard name={user.name} bloodType={user.bloodType as any} code="sample" />
           </div>
         ) : (
           <div className={styles.cardWrapper}>
