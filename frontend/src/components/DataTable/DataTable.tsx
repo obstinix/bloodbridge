@@ -15,6 +15,7 @@ interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
   loading?: boolean;
+  loadingRows?: number;
   emptyTitle?: string;
   emptyMessage?: string;
   onRowClick?: (row: T) => void;
@@ -26,6 +27,7 @@ export default function DataTable<T>({
   data,
   columns,
   loading = false,
+  loadingRows = 5,
   emptyTitle = 'Nothing here yet',
   emptyMessage = 'No records found.',
   onRowClick,
@@ -128,7 +130,7 @@ export default function DataTable<T>({
         </thead>
         <tbody>
           {loading ? (
-            Array.from({ length: 5 }).map((_, rIdx) => (
+            Array.from({ length: loadingRows }).map((_, rIdx) => (
               <tr key={rIdx} className={styles.shimmerRow}>
                 {columns.map((_, cIdx) => (
                   <td key={cIdx} className={styles.td}>

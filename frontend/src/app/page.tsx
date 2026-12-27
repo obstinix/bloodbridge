@@ -145,9 +145,9 @@ export default function LandingPage() {
           <div className={styles.sectionHeader}>
             <span className={styles.sectionLabel}>The Process</span>
             <h2 className={styles.sectionTitle}>From Alert to Arrival</h2>
-            <p className={styles.sectionDesc}>Three steps stand between a shortage and the blood a patient needs. Below, a real open request finds its match.</p>
+            <p className={styles.sectionDesc}>Three steps stand between a shortage and the blood a patient needs. Below, an open request finds its match.</p>
           </div>
-          {data && data.requests.length > 0 && <div className="reveal"><MatchTrace data={data} /></div>}
+          {data ? data.requests.length > 0 && <div className="reveal"><MatchTrace data={data} /></div> : !error && <div className={styles.traceSkeleton} />}
           <div className={`${styles.stepsRow} stagger`}>
             {STEPS.map((s, i) => (
               <React.Fragment key={s.title}>

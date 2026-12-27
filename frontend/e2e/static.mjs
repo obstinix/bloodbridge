@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../out', import.meta.url));
 const base = (process.env.BASE_PATH ?? '/bloodbridge').replace(/\/$/, '');
@@ -11,7 +12,11 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const send = (status, body, type, extra = {}) => { res.writeHead(status, { 'Content-Type': type, ...extra }); res.end(body); };
+  const send = (status, body, type, extra = {}) => {
+    const zip = /text|javascript|json|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '');
+    res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'max-age=600', ...(zip ? { 'Content-Encoding': 'gzip' } : {}), ...extra });
+    res.end(zip ? gzipSync(body) : body);
+  };
   if (path === '/' || path === base) return send(301, '', 'text/plain', { Location: `${base}/` });
   const file = normalize(path.slice(base.length));
   if (path.startsWith(`${base}/`) && !file.includes('..')) {

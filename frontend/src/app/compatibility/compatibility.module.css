@@ -391,3 +391,5 @@
   .cellCompatible:hover { box-shadow: inset 0 0 0 2px var(--status-adequate); }
   .pill:active, .modeOption:active { transform: scale(0.97); }
 }
+
+.page { min-height: 100vh; }

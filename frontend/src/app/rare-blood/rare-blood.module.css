@@ -292,3 +292,5 @@
   .registryLayout { grid-template-columns: minmax(0, 1fr); }
   .heroTitle { font-size: 40px; }
 }
+
+.page { min-height: 100vh; }

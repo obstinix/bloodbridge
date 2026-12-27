@@ -180,3 +180,8 @@
 .ctaBox p { font-size: var(--text-small); color: var(--ink-muted); margin-bottom: var(--space-4); }
 .ctaRow { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
 @media (max-width: 768px) { .content { padding-inline: var(--space-4); } .title { font-size: 40px; } }
+
+.content { min-height: 100vh; }
+
+.podiumSkeleton { height: 296px; }
+@media (max-width: 768px) { .podiumSkeleton { height: 700px; } }

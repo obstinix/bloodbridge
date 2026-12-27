@@ -161,3 +161,7 @@
 /* On crimson, the badge needs its own dark ground. */
 .bannerContent > div:last-child { background-color: rgba(8, 8, 8, 0.75); border-color: transparent; }
 .selectors { gap: var(--space-2); }
+
+.content { min-height: 100vh; }
+
+@media (max-width: 768px) { .banner { min-height: 162px; } }

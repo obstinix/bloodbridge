@@ -30,7 +30,7 @@ export default function InventoryPage() {
       <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}>
           <div className={styles.headerLeft}><h1 className={styles.title}>Blood Bank Inventory</h1><LiveBadge /></div>
-          <span className={styles.timestamp}>{data ? `${plural(units, 'unit')} of red cells in stock` : ''}</span>
+          <span className={styles.timestamp}>{data ? `${plural(units, 'unit')} of red cells in stock` : 'Counting the units in stock'}</span>
         </div>
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         <div className={styles.filterRow}>
@@ -54,6 +54,7 @@ export default function InventoryPage() {
             </section>
             <section className={styles.panel}>
               <h2 className={styles.panelTitle}>Shortages</h2>
+              {!short && !error && [0, 1, 2, 3].map((i) => <div key={i} className={styles.shortSkeleton} />)}
               {short?.map((g) => (
                 <div key={g.blood_group} className={styles.alertCard} style={g.level === 'low' ? { borderLeftColor: 'var(--status-low)' } : undefined}>
                   <div className={styles.alertTitle} style={g.level === 'low' ? { color: 'var(--status-low)' } : undefined}>{nice(g.blood_group)} is {g.level}</div>
@@ -64,7 +65,7 @@ export default function InventoryPage() {
             </section>
             <section className={styles.panel}>
               <h2 className={styles.panelTitle}>Where to Give</h2>
-              <ul className={styles.places}>{places.data?.centres.map((c) => <li key={c.id}><strong>{c.name}</strong><span>{c.city}</span></li>)}</ul>
+              <ul className={styles.places}>{!places.data && !places.error && [0, 1, 2, 3].map((i) => <li key={i} aria-hidden="true"><strong>&nbsp;</strong><span>&nbsp;</span></li>)}{places.data?.centres.map((c) => <li key={c.id}><strong>{c.name}</strong><span>{c.city}</span></li>)}</ul>
               {places.data?.centres.length === 0 && <p className={styles.explain}>No donation centre is listed yet.</p>}
               <Link href="/dashboard/donor/schedule" className={styles.more}>Book a visit →</Link>
             </section>

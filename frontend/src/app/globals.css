@@ -48,9 +48,9 @@
   --status-info: #3B8BEB;        
 
   /* --- TYPOGRAPHY SCALE --- */
-  --font-display: 'Instrument Serif', 'Playfair Display', Georgia, serif;
-  --font-ui: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-display: var(--face-serif), Georgia, serif;
+  --font-ui: var(--face-sans), system-ui, sans-serif;
+  --font-mono: var(--face-mono), monospace;
 
   /* Font sizes */
   --text-mega: 72px;       

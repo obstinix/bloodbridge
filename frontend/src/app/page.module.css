@@ -915,3 +915,6 @@
 .awarenessType, .awarenessCardBody { transition: opacity var(--duration-base); }
 .awarenessCard[data-helped='true'] { border-color: var(--hue); background-color: color-mix(in srgb, var(--hue) 8%, var(--canvas-raised)); }
 .awarenessCard[data-helped='false'] :is(.awarenessType, .awarenessCardBody) { opacity: 0.35; }
+
+.traceSkeleton { max-width: 1080px; height: 474px; margin: 0 auto var(--space-8); border: 1px solid var(--hairline); border-radius: var(--radius-xl); background-color: var(--canvas-raised); }
+@media (max-width: 900px) { .traceSkeleton { height: 560px; margin-bottom: var(--space-6); } }

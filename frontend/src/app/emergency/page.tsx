@@ -38,7 +38,7 @@ export default function EmergencyPage() {
       <main id="main" tabIndex={-1}>
         <div className={styles.banner}>
           <div className={styles.bannerContent}>
-            <div className={styles.bannerTitleGroup}><h1 className={styles.bannerTitle}>Emergency Blood Requests</h1>{all.data && <span className={styles.countBadge}>{all.data.length} open</span>}</div>
+            <div className={styles.bannerTitleGroup}><h1 className={styles.bannerTitle}>Emergency Blood Requests</h1><span className={styles.countBadge}>{all.data ? all.data.length : '–'} open</span></div>
             <LiveBadge source={all} />
           </div>
         </div>

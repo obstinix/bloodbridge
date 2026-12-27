@@ -41,6 +41,7 @@ export default function LeaderboardPage() {
         <div className={styles.header}><h1 className={styles.title}>Community Leaderboard</h1><p className={styles.subtitle}>Completed donations of donors who chose to take part, under made-up names.</p></div>
         <div className={styles.filterRow} role="group" aria-label="Period">{RANGES.map(([key, label]) => <button key={key} aria-pressed={range === key} onClick={() => setRange(key)} className={`${styles.chip} ${range === key ? styles.chipActive : ''}`}>{label}</button>)}</div>
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
+        {!data && !error && <div className={styles.podiumSkeleton} />}
         {top.length === 3 && (
           <div className={styles.podium}>
             {podium.map(([d, place]) => (
@@ -55,7 +56,7 @@ export default function LeaderboardPage() {
             ))}
           </div>
         )}
-        {(data === undefined || data.length > 3 || (data.length > 0 && data.length < 3)) && <DataTable data={(data && data.length > 3 ? data.slice(3) : data) ?? []} columns={columns} loading={!data && !error} />}
+        {(data === undefined || data.length > 3 || (data.length > 0 && data.length < 3)) && <DataTable data={(data && data.length > 3 ? data.slice(3) : data) ?? []} columns={columns} loading={!data && !error} loadingRows={10} />}
         {data?.length === 0 && <p className={styles.empty}>{range === 'all' ? 'Nobody has joined yet. You could be the first.' : 'No donation from a participant in this period yet.'}</p>}
         <div className={styles.ctaBox}>
           {me?.role === 'donor' ? (mine ? <>
