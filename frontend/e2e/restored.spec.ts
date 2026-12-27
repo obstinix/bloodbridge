@@ -25,7 +25,9 @@ test('no section is ever blank, with or without motion', async ({ browser }) => 
     await page.goto('./');
     await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
     expect(await page.locator('.reveal').evaluateAll((all) => all.filter((e) => Number(getComputedStyle(e).opacity) < 0.25).length)).toBe(0);
-    await page.locator('footer').scrollIntoViewIfNeeded();
+    // Straight to the end: what was skipped must not stay dimmed
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect(page.locator('[data-reveal=wait]')).toHaveCount(0);
     await page.close();
   }
 });
