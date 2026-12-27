@@ -1,0 +1,24 @@
+.lamp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 680px;
+  height: 680px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgba(214, 40, 70, 0.26), rgba(196, 30, 58, 0.12) 45%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  transition: opacity 500ms var(--ease-out);
+}
+.lamp[data-on] { opacity: 1; transition-duration: 250ms; }
+
+/* The same dots as behind the hero, brighter. One spacing larger, as it shifts by up to that much. */
+.dots {
+  position: absolute;
+  inset: 0 -28px -28px 0;
+  background-image: radial-gradient(var(--crimson-soft) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.6;
+}
