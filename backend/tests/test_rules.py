@@ -1,6 +1,6 @@
 from datetime import date
 
-from bloodbridge.rules import GROUPS, age_on, can_give, distance_km, donors_for
+from bloodbridge.rules import GROUPS, age_on, can_give, distance_km, donors_for, stock_level
 
 # The standard red-cell table, written out by hand.
 RECEIVES = {
@@ -15,6 +15,10 @@ def test_compatibility_matches_the_standard_table():
 def test_own_group_is_used_first_and_o_negative_last():
     assert donors_for("A+") == ["A+", "O+", "A-", "O-"]
     assert donors_for("AB+")[0] == "AB+" and donors_for("AB+")[-1] == "O-"
+
+
+def test_stock_levels():
+    assert [stock_level(u, 100) for u in (0, 20, 21, 40, 41, 70, 71)] == ["critical", "critical", "low", "low", "adequate", "adequate", "surplus"]
 
 
 def test_age_and_distance():

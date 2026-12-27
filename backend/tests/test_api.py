@@ -74,6 +74,28 @@ def test_public_summary_has_no_people(anyone, join, hospital):
     assert "Donor 1" not in text and "Test Hospital" not in text and "987654" not in text
 
 
+def test_public_overview_names_no_donor(anyone, join, hospital, admin):
+    donor = join()
+    donor("POST", "/requests/%d/offer" % ask(hospital))
+    stock(admin, "O-", 3)
+    status, body = anyone("GET", "/public/overview")
+    assert status == 200 and body["requests"][0]["hospital"] == "Test Hospital"
+    assert "Donor 1" not in str(body) and "987654" not in str(body) and "@" not in str(body)
+
+
+def test_a_card_confirms_itself_and_nothing_else(anyone, join, hospital, admin):
+    donor = join(name="Hidden Name")
+    code = donor("GET", "/me/card")[1]["code"]
+    assert anyone("GET", f"/public/card/{code}") == (200, {"valid": True, "confirmed_by_staff": False, "demo": False})
+    donor("POST", "/donations", {"date": day(0)})
+    admin("POST", f"/donations/{donor('GET', '/donations')[1][0]['id']}/complete")
+    assert anyone("GET", f"/public/card/{code}")[1]["confirmed_by_staff"] is True
+    assert donor("GET", "/me/card")[1]["donations"] == 1
+    donor("DELETE", "/me")
+    assert anyone("GET", f"/public/card/{code}")[0] == 404
+    assert anyone("GET", "/public/card/guess")[0] == 404
+
+
 def test_accounts_are_separate(app, join, hospital, admin):
     request_id = ask(hospital)
     donor, second = join(), join()
@@ -92,7 +114,8 @@ def test_accounts_are_separate(app, join, hospital, admin):
 @pytest.mark.parametrize("method,path,roles", [
     ("GET", "/me", "dha"), ("GET", "/donations", "d"), ("POST", "/donations", "d"), ("GET", "/opportunities", "d"), ("POST", "/requests/1/offer", "d"),
     ("GET", "/requests", "ha"), ("POST", "/requests", "h"), ("POST", "/requests/1/cancel", "h"), ("GET", "/requests/1/matches", "ha"),
-    ("POST", "/requests/1/fulfil", "a"), ("GET", "/admin", "a"), ("POST", "/hospitals/1/verify", "a"), ("POST", "/donations/1/complete", "a"), ("POST", "/stock", "a")])
+    ("POST", "/requests/1/fulfil", "a"), ("GET", "/admin", "a"), ("POST", "/hospitals/1/verify", "a"), ("POST", "/donations/1/complete", "a"), ("POST", "/stock", "a"),
+    ("GET", "/me/card", "d"), ("POST", "/stock/target", "a")])
 def test_every_route_checks_the_role(anyone, join, hospital, admin, method, path, roles):
     assert anyone(method, path, {})[0] == 401
     for key, client in (("d", join()), ("h", hospital), ("a", admin)):
@@ -225,6 +248,27 @@ def test_stock_cannot_go_below_zero(admin):
     stock(admin, "O+", 3)
     assert admin("POST", "/stock", {"blood_group": "O+", "change": -4, "reason": "Expired"})[0] == 409
     assert admin("POST", "/stock", {"blood_group": "O+", "change": 0, "reason": "Nothing"})[0] == 422
+
+
+def test_totals_and_levels_come_from_the_records(anyone, join, hospital, admin):
+    group = lambda b: next(g for g in anyone("GET", "/public/overview")[1]["groups"] if g["blood_group"] == b)
+    assert (group("O+")["units"], group("O+")["level"], group("O+")["changed_at"]) == (0, "critical", None)
+    stock(admin, "O+", 11)
+    assert group("O+")["level"] == "low"  # 22% of 50
+    assert admin("POST", "/stock/target", {"blood_group": "O+", "target": 20})[0] == 204
+    assert (group("O+")["target"], group("O+")["level"], group("O+")["units"]) == (20, "adequate", 11)
+    assert admin("POST", "/stock/target", {"blood_group": "A+", "target": 0})[0] == 422
+    join(), ask(hospital)
+    totals = anyone("GET", "/public/overview")[1]["totals"]
+    assert totals == {"donors": 1, "hospitals": 1, "open_requests": 1, "donations": 0, "fulfilled": 0}
+
+
+def test_activity_is_newest_first(anyone, join, hospital, admin):
+    donor = join()
+    donor("POST", "/donations", {"date": day(0)})
+    admin("POST", f"/donations/{donor('GET', '/donations')[1][0]['id']}/complete")
+    ask(hospital)
+    assert [(a["kind"], a["blood_group"]) for a in anyone("GET", "/public/overview")[1]["activity"]][1] == ("donation", "O-")
 
 
 # --- running it

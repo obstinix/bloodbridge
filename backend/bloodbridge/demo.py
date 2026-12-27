@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from .auth import hash_password
 from .commands import admin_from_environment
-from .models import Donation, Offer, Request, Stock, StockChange, User, db, now
+from .models import Centre, Donation, Offer, Request, Stock, StockChange, User, db, now
 from .rules import CITIES, GROUPS, can_give
 
 FIRST = "Aarav Diya Kabir Meera Rohan Ananya Vivaan Isha Arjun Tara Nikhil Sana Dev Leela Omar Priya".split()
@@ -33,14 +33,17 @@ def seed(today):
     hospitals = [person(role="hospital", name=n, email=f"hospital{i}@demo.example", city=c, verified=i < 4) for i, (n, c) in enumerate([
         ("Lakeside Hospital (demo)", "Pune"), ("Harbour Clinic (demo)", "Mumbai"), ("Hillview Hospital (demo)", "Bengaluru"),
         ("Northgate Hospital (demo)", "Delhi"), ("Riverbank Clinic (demo)", "Pune")])]
+    centres = {city: Centre(name=f"{name} (demo)", city=city) for city, name in (
+        ("Pune", "Riverside Donor Centre"), ("Mumbai", "Seaview Donor Centre"), ("Bengaluru", "Garden City Donor Centre"), ("Delhi", "Northgate Donor Centre"))}
     donors = []
     # Weights follow the usual order in India: O+ and B+ are common, negatives are rare.
-    groups = ["O+", "O-"] + pick.choices(GROUPS, [2, 37, 1, 22, 2, 32, 1, 8], k=58)
+    # The first donor is the shared demo account. O- can answer every request.
+    groups = ["O-", "O+"] + pick.choices(GROUPS, [2, 37, 1, 22, 2, 32, 1, 8], k=58)
     cities = ["Pune", "Mumbai"] + pick.choices(list(CITIES), k=58)
     for i, (group, city) in enumerate(zip(groups, cities)):
         donors.append(person(role="donor", name=f"{pick.choice(FIRST)} {pick.choice(LAST)}", email=f"donor{i}@demo.example", city=city, blood_group=group,
                              sex=pick.choice(["male", "female"]), birth_date=today - timedelta(days=pick.randrange(19 * 366, 60 * 365))))
-    db.session.add_all(hospitals + donors)
+    db.session.add_all(hospitals + donors + list(centres.values()))
     db.session.flush()
     stock = dict.fromkeys(GROUPS, 0)
 
@@ -51,9 +54,11 @@ def seed(today):
     for group, units in zip(GROUPS, (9, 42, 8, 30, 7, 38, 4, 14)):
         move(group, units, "Opening stock", 60)
     recent = set()
-    for donor in donors:
-        for days in ([200] if pick.random() < .5 else []) + ([pick.randrange(5, 55)] if pick.random() < .4 else []):
-            db.session.add(Donation(donor_id=donor.id, on=today - timedelta(days=days), status="completed"))
+    centre_near = lambda donor: centres.get(donor.city) or centres["Pune"]
+    for i, donor in enumerate(donors):
+        for days in ([200] if pick.random() < .5 else []) + ([pick.randrange(5, 55)] if pick.random() < .4 else []) if i else (520, 390, 265, 134):
+            donor.verified = True
+            db.session.add(Donation(donor_id=donor.id, on=today - timedelta(days=days), status="completed", centre_id=centre_near(donor).id))
             if days < 60:
                 recent.add(donor.id)
                 move(donor.blood_group, 1, "Donation received", days)
@@ -67,14 +72,15 @@ def seed(today):
             db.session.flush()
             move(group, -units, f"Issued to {hospital.name}", days - 1, r)
     open_requests = []
-    for hospital, group, units, urgency, days in ((0, "O-", 3, "critical", 0), (0, "A+", 2, "routine", 6), (1, "B-", 2, "urgent", 2), (2, "AB-", 6, "urgent", 1), (3, "O+", 4, "routine", 9)):
-        open_requests.append(Request(hospital_id=hospitals[hospital].id, blood_group=group, units=units, urgency=urgency, needed_by=today + timedelta(days=days)))
+    for hospital, group, units, urgency, days, minutes in ((0, "O-", 3, "critical", 0, 12), (0, "A+", 2, "routine", 6, 1500), (1, "B-", 2, "urgent", 2, 190), (2, "AB-", 6, "urgent", 1, 95), (3, "O+", 4, "routine", 9, 2900)):
+        open_requests.append(Request(hospital_id=hospitals[hospital].id, blood_group=group, units=units, urgency=urgency, needed_by=today + timedelta(days=days),
+                                     created_at=now() - timedelta(minutes=minutes)))
     db.session.add_all(open_requests)
     db.session.flush()
     for donor in [d for d in donors[2:] if d.id not in recent and can_give(d.blood_group, "A+")][:2]:
         db.session.add(Offer(request_id=open_requests[1].id, donor_id=donor.id))
     rested = [d for d in donors[2:] if d.id not in recent]
     for donor, days in zip(rested, (0, 0, 1, 3, 4)):
-        db.session.add(Donation(donor_id=donor.id, on=today + timedelta(days=days)))
+        db.session.add(Donation(donor_id=donor.id, on=today + timedelta(days=days), centre_id=centre_near(donor).id))
     db.session.add_all(Stock(blood_group=g, units=n) for g, n in stock.items())
     db.session.commit()

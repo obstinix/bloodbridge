@@ -7,11 +7,12 @@ from sqlalchemy.exc import IntegrityError
 
 from .auth import check_login, end_session, hash_password, signed_in, start_session
 from .models import Donation, Offer, Request, Session, Stock, StockChange, User, db, now
-from .rules import CITIES, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, age_on, can_give, distance_km, donors_for, next_donation
+from .rules import CITIES, DEFAULT_TARGETS, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, age_on, can_give, distance_km, donors_for, next_donation, stock_level
 
 api = Blueprint("api", __name__, url_prefix="/api")
 URGENCY = ("critical", "urgent", "routine")
 BOOK_AHEAD_DAYS = 60
+DONATION = "Donation received"
 
 
 @api.before_request
@@ -101,7 +102,7 @@ def me(user):
         out.update(blood_group=user.blood_group, sex=user.sex, birth_date=user.birth_date.isoformat(), available=user.available,
                    last_donation=last and last.isoformat(), eligible_from=due.isoformat() if due and due > date.today() else None,
                    donations=Donation.query.filter_by(donor_id=user.id, status="completed").count())
-    if user.role == "hospital":
+    if user.role != "admin":
         out["verified"] = user.verified
     return out
 
@@ -112,7 +113,7 @@ def request_out(r):
 
 
 def donation_out(d):
-    return {"id": d.id, "date": d.on.isoformat(), "status": d.status}
+    return {"id": d.id, "date": d.on.isoformat(), "status": d.status, "centre": d.centre and {"name": d.centre.name, "city": d.centre.city}}
 
 
 def by_urgency(rows):
@@ -142,6 +143,45 @@ def summary():
                  "can_receive_from": [d for d in GROUPS if can_give(d, b)]} for b in GROUPS],
         open_requests=Request.query.filter_by(status="open").count(),
         cities=sorted(CITIES), rules={"min_age": MIN_AGE, "max_age": MAX_AGE, "interval_days": INTERVAL_DAYS}, demo=current_app.config["DEMO"])
+
+
+@api.get("/public/overview")
+def public_overview():
+    """What the public pages show: stock against its targets, real totals, open requests and recent activity. No donor is named."""
+    stock = {s.blood_group: s for s in Stock.query}
+    changed = dict(db.session.query(StockChange.blood_group, func.max(StockChange.at)).group_by(StockChange.blood_group).all())
+    needed = dict(db.session.query(Request.blood_group, func.sum(Request.units)).filter_by(status="open").group_by(Request.blood_group).all())
+    groups = []
+    for b in GROUPS:
+        units, target = (stock[b].units, stock[b].target) if b in stock else (0, DEFAULT_TARGETS[b])
+        groups.append({"blood_group": b, "units": units, "target": target, "level": stock_level(units, target), "requested": int(needed.get(b, 0)),
+                       "changed_at": changed[b].isoformat() + "Z" if b in changed else None})
+    hospitals = User.query.filter_by(role="hospital", verified=True).order_by(User.name).all()
+    requests_ = by_urgency(Request.query.filter_by(status="open"))
+    return jsonify(
+        demo=current_app.config["DEMO"], at=now().isoformat() + "Z", groups=groups, hospitals=[h.name for h in hospitals],
+        totals={"donors": User.query.filter_by(role="donor").count(), "hospitals": len(hospitals), "open_requests": len(requests_),
+                "donations": Donation.query.filter_by(status="completed").count(), "fulfilled": Request.query.filter_by(status="fulfilled").count()},
+        requests=[request_out(r) for r in requests_[:6]], activity=recent_activity())
+
+
+def recent_activity(limit=8):
+    """The last requests and stock movements, by blood group only."""
+    rows = [{"kind": "request", "blood_group": r.blood_group, "units": r.units, "at": r.created_at} for r in Request.query.order_by(Request.created_at.desc()).limit(limit)]
+    for c in StockChange.query.order_by(StockChange.at.desc(), StockChange.id.desc()).limit(limit):
+        kind = "issued" if c.request_id else "donation" if c.reason == DONATION else "stock"
+        rows.append({"kind": kind, "blood_group": c.blood_group, "units": abs(c.change) if kind == "issued" else c.change, "at": c.at})
+    rows.sort(key=lambda r: r["at"], reverse=True)
+    return [{**r, "at": r["at"].isoformat() + "Z"} for r in rows[:limit]]
+
+
+@api.get("/public/card/<code>")
+def check_card(code):
+    """For whoever scans a donor card. It confirms the card, and says nothing about the person."""
+    donor = User.query.filter_by(card_code=code, role="donor").first()
+    if not donor:
+        abort(404, "This is not a current BloodBridge donor card.")
+    return jsonify(valid=True, confirmed_by_staff=donor.verified, demo=donor.demo)
 
 
 # --- accounts --------------------------------------------------------------
@@ -277,6 +317,13 @@ def cancel_donation(donation_id):
         abort(404, "There is no booked donation to cancel.")
     db.session.commit()
     return "", 204
+
+
+@api.get("/me/card")
+@signed_in("donor")
+def my_card():
+    return jsonify(code=g.user.card_code, name=g.user.name, blood_group=g.user.blood_group, since=g.user.created_at.date().isoformat(), confirmed_by_staff=g.user.verified,
+                   donations=Donation.query.filter_by(donor_id=g.user.id, status="completed").count())
 
 
 @api.get("/opportunities")
@@ -447,7 +494,8 @@ def complete(donation_id):
         abort(409, "This donation is booked for a later day.")
     if not move(Donation, d.id, "scheduled", "completed"):
         abort(409, "This donation was already recorded or cancelled.")
-    change_stock(d.donor.blood_group, 1, "Donation received")
+    d.donor.verified = True  # staff met this person and tested the blood
+    change_stock(d.donor.blood_group, 1, DONATION)
     db.session.commit()
     return "", 204
 
@@ -463,5 +511,21 @@ def adjust():
         f.errors["change"] = "Enter a number other than 0."
     f.done()
     change_stock(group, change, reason)
+    db.session.commit()
+    return "", 204
+
+
+@api.post("/stock/target")
+@signed_in("admin")
+def set_target():
+    """The level a group should be at, which decides when it counts as low."""
+    f = Form()
+    group, target = f.choice("blood_group", GROUPS, "a blood group"), f.whole("target", "Target", 1, 1000)
+    f.done()
+    row = db.session.get(Stock, group)
+    if not row:
+        row = Stock(blood_group=group, units=0)
+        db.session.add(row)
+    row.target = target
     db.session.commit()
     return "", 204

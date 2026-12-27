@@ -8,6 +8,10 @@ GROUPS = ("O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+")
 MIN_AGE, MAX_AGE = 18, 65
 INTERVAL_DAYS = {"male": 90, "female": 120}
 
+# Units to aim for, until an administrator changes them. Common groups need more on the shelf.
+DEFAULT_TARGETS = {"O-": 40, "O+": 50, "A-": 25, "A+": 50, "B-": 25, "B+": 50, "AB-": 15, "AB+": 20}
+CRITICAL, LOW, SURPLUS = 0.2, 0.4, 0.7
+
 # City centres, so nobody has to share a precise location.
 CITIES = {
     "Ahmedabad": (23.0225, 72.5714), "Bengaluru": (12.9716, 77.5946), "Bhopal": (23.2599, 77.4126),
@@ -29,6 +33,11 @@ def donors_for(patient):
     """Groups a patient can receive: their own first, then Rh-positive before the scarcer Rh-negative, and O- last."""
     usable = [g for g in GROUPS if can_give(g, patient)]
     return sorted(usable, key=lambda g: (g != patient, g.endswith("-"), sum(can_give(g, p) for p in GROUPS)))
+
+
+def stock_level(units, target):
+    share = units / target
+    return "critical" if share <= CRITICAL else "low" if share <= LOW else "surplus" if share > SURPLUS else "adequate"
 
 
 def distance_km(a, b):

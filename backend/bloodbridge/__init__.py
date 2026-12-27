@@ -29,7 +29,7 @@ def create_app(config=None):
         DATABASE_READY=url is not None,
         DEMO=os.environ.get("DEMO") == "1",
         MAX_CONTENT_LENGTH=16 * 1024,
-        ORIGINS=os.environ.get("FRONTEND_ORIGIN", "http://localhost:5173").split(","),
+        ORIGINS=os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000").split(","),
     )
     app.config.update(config or {})
     app.json.sort_keys = False
