@@ -26,7 +26,6 @@ export default function IndiaMap({ places, selected, onSelect }: { places: Place
             <g key={p.city} className={`${styles.place} ${styles[p.level]} ${p.city === selected ? styles.on : ''}`} role="button" tabIndex={0} aria-pressed={p.city === selected} aria-label={`${p.city}: ${p.label}`}
               onClick={() => onSelect(p.city === selected ? undefined : p.city)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(p.city === selected ? undefined : p.city); } }}>
               <circle cx={x} cy={y} r={20 / scale} fill="transparent" />
-              {p.level === 'critical' && <circle className={styles.ring} cx={x} cy={y} r={r} vectorEffect="non-scaling-stroke" />}
               <circle className={styles.dot} cx={x} cy={y} r={r} vectorEffect="non-scaling-stroke" />
               <text textAnchor={p.lng < 73.4 ? 'end' : 'start'} x={x + (r + 5 / scale) * (p.lng < 73.4 ? -1 : 1)} y={y} dominantBaseline="central" strokeWidth={4 / scale} style={{ '--shrink': 1 / scale } as React.CSSProperties}>{p.city}</text>
             </g>

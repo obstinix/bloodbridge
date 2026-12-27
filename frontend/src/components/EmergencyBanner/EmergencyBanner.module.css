@@ -11,7 +11,6 @@
   padding: 0 var(--space-5);
   background-color: var(--crimson);
   color: var(--ink-on-crimson);
-  letter-spacing: var(--tracking-wide);
   box-shadow: 0 4px 12px rgba(196, 30, 58, 0.25);
   animation: var(--kf-slideDown) var(--duration-slow) var(--ease-out);
   border-bottom: 2px solid rgba(255, 255, 255, 0.15);
@@ -21,23 +20,15 @@
 .left {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
   font-family: var(--font-ui);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-medium);
   font-size: var(--text-small);
   flex: 1;
   min-width: 0;
 }
 
-.icon {
-  flex-shrink: 0;
-  animation: var(--kf-pulse-crimson) 1.5s ease-in-out infinite;
-}
 
-.separator {
-  opacity: 0.6;
-  margin: 0 var(--space-1);
-}
 
 .ctaLink {
   color: var(--ink-on-crimson);
@@ -68,10 +59,9 @@
   font-weight: var(--weight-medium);
   font-size: var(--text-small);
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: color var(--duration-fast), border-color var(--duration-fast), background-color var(--duration-fast);
+  transition: color var(--duration-fast), background-color var(--duration-fast);
   line-height: 1;
   margin-left: var(--space-3);
   flex-shrink: 0;
@@ -79,7 +69,6 @@
 
 .dismissBtn:hover {
   color: var(--ink-on-crimson);
-  border-color: var(--ink-on-crimson);
   background-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -113,8 +102,7 @@
 @media (max-width: 480px) {
   .banner { padding: var(--space-2) var(--space-4); }
   .left { flex-wrap: wrap; row-gap: 0; }
-  .separator { display: none; }
-  .dismissBtn { min-width: 40px; min-height: 32px; }
+  .dismissBtn { min-width: 40px; min-height: 40px; }
 }
 
 @keyframes drain {

@@ -43,7 +43,7 @@
 
 .critical {
   background-color: var(--status-critical);
-  animation: var(--kf-fillBar) 600ms var(--ease-out) forwards, var(--kf-pulse-crimson) 1.5s ease-in-out infinite;
+  animation: var(--kf-fillBar) 600ms var(--ease-out) forwards;
 }
 
 .low {

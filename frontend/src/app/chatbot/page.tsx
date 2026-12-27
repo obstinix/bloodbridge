@@ -61,7 +61,7 @@ export default function AssistantPage() {
                         </div>
                       </div>
                     )}
-                    {m.reply.links.length > 0 && <p className={styles.links}>{m.reply.links.map((l) => <Link key={l.to} className={styles.link} href={l.to}>{l.label} →</Link>)}</p>}
+                    {m.reply.links.length > 0 && <p className={styles.links}>{m.reply.links.map((l) => <Link key={l.to} className={styles.link} href={l.to}>{l.label}</Link>)}</p>}
                   </>}
                 </div>
               </div>

@@ -125,7 +125,7 @@ test('the server being down is explained, and trying again works', async ({ page
   await page.goto('./');
   await expect(page.locator('#stock').getByRole('alert')).toContainText('cannot reach its server');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByText(/^Live/)).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Blood stock' })).toContainText('not available right now');
   await page.unroute('**/api/public/overview');
   await page.locator('#stock').getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
@@ -163,6 +163,14 @@ test('refresh, old addresses and unknown addresses work', async ({ page }) => {
   await check(page);
 });
 
+test('the landing page shows every group with its real stock, standing still', async ({ page, request }) => {
+  await page.goto('./');
+  const shelf = page.getByRole('group', { name: 'Blood stock' });
+  const { groups } = await overview(request);
+  await expect(shelf.getByRole('listitem')).toHaveCount(groups.length);
+  for (const [i, g] of groups.entries()) await expect(shelf.getByRole('listitem').nth(i)).toContainText(`${g.units} unit`);
+});
+
 test('every animation named in the styles exists', async ({ browser }) => {
   // Component styles rename what they mention, so a shared animation can silently stop running and leave things hidden.
   const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
@@ -174,10 +182,6 @@ test('every animation named in the styles exists', async ({ browser }) => {
       return [...new Set([...document.querySelectorAll('*')].flatMap((e) => getComputedStyle(e).animationName.split(', ')))].filter((n) => n !== 'none' && !known.has(n));
     }), path).toEqual([]);
   }
-  await page.goto('./');
-  const ticker = page.getByRole('group', { name: 'Blood stock' }).locator('ul').first();
-  const x = (await ticker.boundingBox())!.x;
-  await expect.poll(async () => (await ticker.boundingBox())!.x).toBeLessThan(x - 5);
 });
 
 test('a request finds its match, and the figures are the real ones', async ({ browser, request }) => {

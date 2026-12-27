@@ -5,7 +5,6 @@ import Button from '@/components/Button/Button';
 import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
 import DonorQRCard from '@/components/DonorQRCard/DonorQRCard';
-import LiveBadge from '@/components/LiveBadge/LiveBadge';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import StatsCard from '@/components/StatsCard/StatsCard';
@@ -70,8 +69,8 @@ export default function DonorDashboard() {
 
       <section id="requests" className={styles.section} aria-labelledby="needs">
         <div className={styles.sectionHeader}>
-          <div className={styles.sectionHeaderLeft}><h2 id="needs" className={styles.sectionTitle}>Emergency Requests Matching {nice(me.blood_group)}</h2><LiveBadge source={needs} /></div>
-          {needs.data && needs.data.length > 3 && <button className={styles.more} onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Show the 3 most urgent' : `Show all ${needs.data.length} requests →`}</button>}
+          <div className={styles.sectionHeaderLeft}><h2 id="needs" className={styles.sectionTitle}>Emergency Requests Matching {nice(me.blood_group)}</h2></div>
+          {needs.data && needs.data.length > 3 && <button className={styles.more} onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Show the 3 most urgent' : `Show all ${needs.data.length} requests`}</button>}
         </div>
         <div className={styles.requestsGrid}>
           {!needs.data && !needs.error && [0, 1, 2].map((i) => <div key={i} className={styles.requestSkeleton} />)}

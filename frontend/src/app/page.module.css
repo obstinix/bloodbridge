@@ -23,8 +23,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: calc(var(--nav-height) + var(--space-9)) var(--space-5) calc(48px + var(--space-8));
-  /* 48px = ticker height. padding-bottom keeps heroContent clear of ticker. */
+  padding: calc(var(--nav-height) + var(--space-9)) var(--space-5) var(--space-6);
   background-color: var(--canvas);
   overflow: hidden;
 }
@@ -60,22 +59,13 @@
 /* The bright part rides at the front of the soft one. */
 @keyframes travelLead { from { stroke-dashoffset: 89; } to { stroke-dashoffset: -11; } }
 
-.flowDot {
-  fill: var(--crimson);
-  animation: linePulse 2s ease-in-out infinite;
-}
-
-@keyframes linePulse {
-  0%, 100% { opacity: 0.3; }
-  50%       { opacity: 0.9; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pulseSoft, .pulseBright, .flowDot { animation: none; opacity: 0; }
+  .pulseSoft, .pulseBright { animation: none; opacity: 0; }
 }
 
 /* ── Hero Content ── */
 .heroContent {
+  margin-block: auto var(--space-8);
   position: relative;
   z-index: 2;
   text-align: center;
@@ -84,30 +74,6 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-5);
-}
-
-.heroBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--crimson);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  color: var(--crimson-text);
-  letter-spacing: var(--tracking-widest);
-  text-transform: uppercase;
-  background-color: var(--crimson-ghost);
-}
-
-.heroBadgeDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--crimson);
-  animation: var(--kf-pulse-ring) 1.8s ease-in-out infinite;
-  flex-shrink: 0;
 }
 
 .headline {
@@ -141,146 +107,19 @@
   justify-content: center;
 }
 
-/* ── Hero Live Meta ── */
-.heroMeta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-lg);
-  background-color: var(--canvas-raised);
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.heroMetaItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.heroMetaValue {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: var(--text-title);
-  color: var(--crimson-text);
-  line-height: 1;
-}
-
-.heroMetaLabel {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  color: var(--ink-muted);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-}
-
-.heroBadgeTime { font-variant-numeric: tabular-nums; }
-
-.heroMetaDivider {
-  width: 1px;
-  height: 32px;
-  background-color: var(--hairline-mid);
-  flex-shrink: 0;
-}
-
-/* ── Ticker ── */
-.ticker {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 48px;
-  background-color: var(--canvas-raised);
-  border-top: 1px solid var(--hairline);
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  z-index: 3;
-}
-
-.tickerLabel {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-widest);
-  color: var(--crimson-text);
-  padding: 0 var(--space-4);
-  border-right: 1px solid var(--hairline-mid);
-  height: 100%;
-  display: flex;
-  align-items: center;
-  background-color: var(--canvas-raised);
-}
-
-.tickerScroll {
-  flex: 1;
-  overflow: hidden;
-}
-
-.tickerTrack {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-  animation: var(--kf-marquee) 56s linear infinite;
-  animation-play-state: running;
-  will-change: transform;
-}
-
-.tickerScroll:hover .tickerTrack { animation-play-state: paused; }
-.tickerCopy { display: flex; list-style: none; }
-
-.tickerItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-5);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  color: var(--ink-body);
-}
-
-.tickerDotCritical {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background-color: var(--status-critical);
-  animation: var(--kf-pulse-crimson) 1.2s ease-in-out infinite;
-}
-.tickerDotWarn {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background-color: var(--status-low);
-}
-.tickerDotOk {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background-color: var(--status-adequate);
-}
-
-.tickerType {
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-}
-
-/* The key changes with the number, so this plays only when stock really moves. */
-.tickerUnits {
-  animation: var(--kf-flashUpdate) 900ms var(--ease-out);
-  color: var(--ink-muted);
-}
-
-.tickerCritical {
-  color: var(--crimson-text);
-  font-weight: var(--weight-bold);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-
-.tickerSep {
-  color: var(--ink-subtle);
-}
+/* ── Every group at once, on one shelf ── */
+.shelf { position: relative; z-index: 2; width: 100%; max-width: var(--content-max); }
+.shelfNote { margin-bottom: var(--space-4); font-size: var(--text-small); color: var(--ink-body); }
+.shelfNote a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--crimson); text-underline-offset: 4px; }
+.shelfList { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--space-5); list-style: none; }
+.shelfList li { --tone: var(--ink-muted); display: grid; gap: var(--space-1); }
+.shelfList [data-level='critical'] { --tone: var(--crimson-soft); }
+.shelfList [data-level='low'] { --tone: var(--status-low); }
+.shelfType { font-family: var(--font-display); font-size: 32px; line-height: 1; color: var(--ink); }
+.shelfUnits { font-size: var(--text-small); font-variant-numeric: tabular-nums; color: var(--ink-muted); animation: var(--kf-flashUpdate) 900ms var(--ease-out); }
+.shelfList [data-level='critical'] :is(.shelfType, .shelfUnits) { color: var(--crimson-text); }
+.shelfBar { height: 2px; margin-top: var(--space-2); background-color: var(--hairline-mid); }
+.shelfBar i { display: block; height: 100%; background-color: var(--tone); transform-origin: left; transition: transform var(--duration-slow) var(--ease-out); }
 
 /* ─── SECTION B: IMPACT NUMBERS ─── */
 
@@ -343,17 +182,6 @@
 .quiet { padding: var(--space-7) 0; text-align: center; color: var(--ink-muted); }
 .cardSkeleton { height: 194px; border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: var(--kf-shimmer) 1.8s infinite linear; }
 .requestsGrid > *, .requestsGrid article { height: 100%; }
-
-.sectionLabel {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-widest);
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  margin-bottom: var(--space-2);
-}
 
 .sectionTitle {
   font-family: var(--font-display);
@@ -425,41 +253,15 @@
   justify-content: center;
   padding: 0 var(--space-2);
   flex-shrink: 0;
-  margin-top: 48px; /* aligns with step icon center */
+  margin-top: 56px;
 }
 
-.stepIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background-color: var(--crimson-ghost);
-  border: 1px solid var(--crimson);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--crimson-text);
-  flex-shrink: 0;
-}
-
-.stepNum {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 56px;
-  color: var(--crimson-text);
-  opacity: 0.15;
-  line-height: 1;
-  position: absolute;
-  right: var(--space-4);
-  top: var(--space-3);
-  pointer-events: none;
-}
+.stepNum { font-family: var(--font-display); font-style: italic; font-size: 44px; line-height: 1; color: var(--crimson-text); }
 
 .stepCard {
   position: relative;
   overflow: hidden;
 }
-
-.stepNum::before { content: attr(data-number); }
 
 .stepTitle {
   font-family: var(--font-ui);
@@ -692,27 +494,11 @@
   justify-content: center;
 }
 
-.testimonialAvatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-color: var(--crimson-ghost-strong);
-  border: 1px solid var(--hairline-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
 .testimonialMeta {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  text-align: left;
+  text-align: center;
 }
 
 .testimonialName {
@@ -834,7 +620,7 @@
 @media (max-width: 768px) {
   .hero {
     padding-top: calc(var(--nav-height) + var(--space-7));
-    padding-bottom: calc(48px + var(--space-7));
+    padding-bottom: var(--space-5);
   }
   .heroContent {
     gap: var(--space-4);
@@ -886,6 +672,8 @@
 @media (max-width: 768px) {
   .howItWorks, .inventorySection, .requestsSection, .awarenessSection, .proofSection, .ctaBand { padding: var(--space-8) var(--space-4); }
   .hero { padding-inline: var(--space-4); }
+  .shelfList { grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+  .shelfType { font-size: 28px; }
   .sectionHeader { margin-bottom: var(--space-6); }
   .awarenessGrid { grid-template-columns: repeat(2, 1fr); }
   .impactInner { display: grid; grid-template-columns: 1fr 1fr; }
@@ -896,9 +684,6 @@
 @media (max-width: 480px) {
   .headline { font-size: clamp(56px, 17vw, 76px); }
   .ctaRow { width: 100%; flex-direction: column; gap: var(--space-3); }
-  .heroMeta { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: var(--space-2); padding: var(--space-3); align-items: start; }
-  .heroMetaDivider { display: none; }
-  .heroMetaLabel { letter-spacing: 0; text-align: center; }
   .awarenessCard { padding: var(--space-4); }
 }
 
@@ -906,9 +691,6 @@
 @media (hover: hover) and (pointer: fine) {
   .stepCard { transition: border-color var(--duration-base), box-shadow var(--duration-base), transform var(--duration-base) var(--ease-out); }
   .stepCard:hover { transform: translateY(-3px); }
-  .stepCard:hover .stepIcon { background-color: var(--crimson); color: var(--ink-on-crimson); }
-  .stepCard:hover .stepNum { opacity: 0.35; transform: translateX(-4px); }
-  .stepIcon, .stepNum { transition: background-color var(--duration-base), color var(--duration-base), opacity var(--duration-base), transform var(--duration-base) var(--ease-out); }
 }
 /* Pointing at a group keeps the groups it can give to in colour, and quietens the rest. */
 .awarenessCard { transition: border-color var(--duration-base), transform var(--duration-base) var(--ease-out), background-color var(--duration-base); }

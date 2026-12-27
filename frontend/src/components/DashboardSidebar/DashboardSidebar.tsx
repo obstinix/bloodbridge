@@ -40,11 +40,7 @@ export default function DashboardSidebar({ me, collapsed, onToggle }: { me: Me; 
           {!collapsed && feed.length > 0 && (
             <section className={styles.activity} aria-label="Latest stock and requests">
               <h2 className={styles.activityTitle}>Recent activity</h2>
-              <div className={styles.activityFeed}>
-                <div className={styles.activityTrack} style={{ '--rows': feed.length } as React.CSSProperties}>
-                  {[...feed, ...feed].map((a, i) => <p key={i} className={styles.activityItem} aria-hidden={i >= feed.length || undefined}><i className={styles[a.kind]} />{describe(a)}<time dateTime={a.at}>{ago(a.at)}</time></p>)}
-                </div>
-              </div>
+              {feed.slice(0, 3).map((a, i) => <p key={i} className={styles.activityItem}>{describe(a)}<time dateTime={a.at}>{ago(a.at)}</time></p>)}
             </section>
           )}
           <button onClick={() => void signOut()} className={`${styles.navItem} ${styles.logout}`} title={collapsed ? 'Sign out' : undefined}>

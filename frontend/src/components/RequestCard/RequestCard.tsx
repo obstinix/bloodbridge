@@ -21,16 +21,16 @@ interface RequestCardProps {
 }
 
 export default function RequestCard({ id, bloodType, unitsNeeded, urgency, hospital, location, distance, postedAt, onAccept, onViewDetails, children, className = '' }: RequestCardProps) {
-  const [edge, pill] = urgency === 'critical' ? [styles.critical, styles.urgencyPillCritical] : urgency === 'urgent' ? [styles.urgent, styles.urgencyPillUrgent] : [styles.standard, styles.urgencyPillStandard];
+  const [edge, pill] = urgency === 'critical' ? [styles.critical, styles.urgencyCritical] : urgency === 'urgent' ? [styles.urgent, styles.urgencyUrgent] : [styles.standard, styles.urgencyStandard];
   return (
     <article className={`${styles.card} ${edge} ${className}`}>
       <div className={styles.topRow}>
         <div className={styles.badgeGroup}><BloodTypeBadge type={bloodType} size="md" /><span className={styles.unitsLabel}>{unitsNeeded} {unitsNeeded === 1 ? 'unit' : 'units'}</span></div>
-        <span className={`${styles.urgencyPill} ${pill}`}>{urgency}</span>
+        <span className={`${styles.urgency} ${pill}`}>{urgency}</span>
       </div>
       <div className={styles.middleSection}>
         <h3 className={styles.hospitalName}>{hospital}</h3>
-        <div className={styles.metaLine}><span>{location}</span>{distance !== undefined && <><span className={styles.bullet}>•</span><span>{distance.toFixed(1)} km away</span></>}</div>
+        <div className={styles.metaLine}><span>{location}</span>{distance !== undefined && <><span>{distance.toFixed(1)} km away</span></>}</div>
       </div>
       <div className={styles.bottomRow}>
         <span className={styles.postedTime}>{postedAt}</span>

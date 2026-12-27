@@ -62,15 +62,6 @@
   border-color: var(--hairline-strong);
 }
 
-.cardIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  width: 48px;
-  border-radius: var(--radius-sm);
-  background-color: var(--canvas);
-}
 
 .cardName {
   font-family: var(--font-ui);
@@ -283,9 +274,9 @@
 .resultsList { max-height: none; }
 .resultCard { align-items: flex-start; gap: var(--space-4); }
 .resultName { font-size: var(--text-body); }
-.cities { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-.cities li { padding: 2px 10px; border: 1px solid var(--hairline-mid); border-radius: var(--radius-pill); font-size: var(--text-caption); color: var(--ink-body); }
-.cities span { font-family: var(--font-mono); color: var(--ink-muted); }
+.cities { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); }
+.cities li { font-size: var(--text-small); color: var(--ink-body); }
+.cities span { color: var(--ink-muted); }
 .searchRow { grid-template-columns: 1fr 1fr; }
 @media (max-width: 900px) {
   .page { padding-inline: var(--space-4); }

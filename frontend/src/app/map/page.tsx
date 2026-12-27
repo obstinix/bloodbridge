@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import TopNav from '@/components/TopNav/TopNav';
-import LiveBadge from '@/components/LiveBadge/LiveBadge';
 import ServerNotice from '@/components/Notice/Notice';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import IndiaMap from '@/components/IndiaMap/IndiaMap';
@@ -33,12 +32,8 @@ export default function MapPage() {
       <TopNav />
       <main id="main" tabIndex={-1} className={styles.layout}>
         <div className={styles.sidebar}>
-          <div className={styles.sidebarHeader}><h1 className={styles.sidebarTitle}>Hospital Map</h1><LiveBadge source={{ updatedAt, error }} /></div>
-          <div className={styles.sidebarStats}>
-            <span className={styles.statPill} style={critical ? { color: 'var(--crimson-text)', borderColor: 'var(--status-critical)' } : undefined}>{critical ?? '—'} critical</span>
-            <span className={styles.statPill}>{data ? plural(data.reduce((n, c) => n + c.hospitals.length, 0), 'hospital') : '—'}</span>
-            <span className={styles.statPill}>{data ? plural(data.reduce((n, c) => n + c.centres.length, 0), 'centre') : '—'}</span>
-          </div>
+          <div className={styles.sidebarHeader}><h1 className={styles.sidebarTitle}>Hospital Map</h1></div>
+          <p className={styles.sidebarStats}>{data ? <>{plural(data.reduce((n, c) => n + c.hospitals.length, 0), 'hospital')} and {plural(data.reduce((n, c) => n + c.centres.length, 0), 'donation centre')}.{!!critical && <strong> {plural(critical, 'critical request')} open.</strong>}</> : 'Finding hospitals'}</p>
           <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
           <details className={styles.filters} open>
             <summary>Filter{filtering ? ' (on)' : ''}</summary>
@@ -66,7 +61,7 @@ export default function MapPage() {
         </div>
         <div className={styles.mapWrapper}>
           {cities && <IndiaMap selected={selected} onSelect={setSelected} places={cities.map((c) => ({ city: c.city, lat: c.lat, lng: c.lng, level: worst(c), hospitals: c.hospitals.length, label: [plural(c.hospitals.length, 'hospital'), c.centres.length && plural(c.centres.length, 'donation centre'), worst(c) !== 'calm' && `${worst(c)} request`].filter(Boolean).join(', ') }))} />}
-          {selected && <button className={styles.back} onClick={() => setSelected(undefined)}>← Whole country</button>}
+          {selected && <button className={styles.back} onClick={() => setSelected(undefined)}>Whole country</button>}
           <p className={styles.credit}>Dots mark cities, not addresses. Donors are never on this map. Outline: <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, CC BY 4.0</p>
         </div>
       </main>

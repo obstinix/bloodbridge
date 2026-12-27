@@ -105,7 +105,6 @@ export default function MatchTrace({ data }: { data: Overview }) {
           })}
         </ul>
         <div ref={to} className={styles.donors}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2.690l5.660 5.660a8 8 0 1 1-11.310 0z" /></svg>
           <strong>{donors}</strong><small>with a suitable group, rested and ready</small>
         </div>
       </div>

@@ -14,7 +14,7 @@ interface Session {
 const SessionContext = createContext<Session>(null!);
 export const useSession = () => useContext(SessionContext);
 
-type Live = ReturnType<typeof useApi<Overview>> & { live: boolean };
+type Live = ReturnType<typeof useApi<Overview>>;
 const OverviewContext = createContext<Live>(null!);
 /** Stock, totals and open requests, shared by everything on the page so it is fetched once. */
 export const useOverview = () => useContext(OverviewContext);
@@ -40,7 +40,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const signOut = async () => { await api('POST', '/logout').catch(() => {}); token.clear(); setMe(null); };
   return (
     <SessionContext.Provider value={{ me, error, refresh, signIn, signOut }}>
-      <OverviewContext.Provider value={{ ...overview, live: !!overview.data && !overview.error }}>{children}</OverviewContext.Provider>
+      <OverviewContext.Provider value={overview}>{children}</OverviewContext.Provider>
     </SessionContext.Provider>
   );
 }

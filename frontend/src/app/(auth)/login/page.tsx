@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { HeartHandshake, Hospital, ShieldCheck } from 'lucide-react';
 import { api, type Me, type Role } from '@/lib/api';
 import { useOverview, useSession } from '@/lib/session';
 import { useAction } from '@/lib/useAction';
@@ -12,8 +11,8 @@ import AuthShell from '../AuthShell';
 import styles from '../auth.module.css';
 
 const DEMO = [
-  { role: 'donor', label: 'Donor', icon: HeartHandshake }, { role: 'hospital', label: 'Hospital', icon: Hospital }, { role: 'admin', label: 'Admin', icon: ShieldCheck },
-] satisfies { role: Role; label: string; icon: unknown }[];
+  { role: 'donor', label: 'Donor' }, { role: 'hospital', label: 'Hospital' }, { role: 'admin', label: 'Admin' },
+] satisfies { role: Role; label: string }[];
 
 export default function LoginPage() {
   const { signIn } = useSession();
@@ -34,9 +33,8 @@ export default function LoginPage() {
         <section className={styles.demo} aria-labelledby="demo">
           <h2 id="demo" className={styles.demoTitle}><span>Or look around as</span></h2>
           <div className={styles.roleGrid}>
-            {DEMO.map(({ role, label, icon: Icon }) => (
+            {DEMO.map(({ role, label }) => (
               <button key={role} type="button" className={`${styles.roleCard} ${busy && using === role ? styles.roleCardActive : ''}`} disabled={busy} onClick={() => enter(role, '/demo-login', { role })}>
-                <Icon className={styles.roleIcon} size={22} aria-hidden="true" />
                 <span className={styles.roleLabel}>{busy && using === role ? 'Opening' : label}</span>
               </button>
             ))}

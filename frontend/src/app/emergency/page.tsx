@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import Button from '@/components/Button/Button';
-import LiveBadge from '@/components/LiveBadge/LiveBadge';
 import ServerNotice from '@/components/Notice/Notice';
 import Offer from '@/components/Offer/Offer';
 import RequestCard from '@/components/RequestCard/RequestCard';
@@ -38,8 +37,7 @@ export default function EmergencyPage() {
       <main id="main" tabIndex={-1}>
         <div className={styles.banner}>
           <div className={styles.bannerContent}>
-            <div className={styles.bannerTitleGroup}><h1 className={styles.bannerTitle}>Emergency Blood Requests</h1><span className={styles.countBadge}>{all.data ? all.data.length : '–'} open</span></div>
-            <LiveBadge source={all} />
+            <div className={styles.bannerTitleGroup}><h1 className={styles.bannerTitle}>Emergency Blood Requests</h1><span className={styles.count}>{all.data ? `${all.data.length} open` : ''}</span></div>
           </div>
         </div>
         <div className={styles.content}>

@@ -273,7 +273,7 @@
   color: var(--ink-muted);
   background-color: var(--canvas);
   border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
   transition:
@@ -294,7 +294,6 @@
   color: var(--ink-on-crimson);
   background-color: var(--crimson);
   border-color: var(--crimson);
-  box-shadow: var(--shadow-crimson-glow);
 }
 
 .pillActive:hover {
@@ -306,7 +305,7 @@
 .modeToggle {
   display: inline-flex;
   border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   cursor: pointer;
   background-color: var(--canvas);

@@ -12,7 +12,7 @@ import Count from '@/components/Count/Count';
 import Footer from '@/components/Footer/Footer';
 import { REFRESH_SECONDS, type Group } from '@/lib/api';
 import { canGive } from '@/lib/blood';
-import { ago, by, nice, plural, spoken, time } from '@/lib/format';
+import { ago, by, GROUPS, nice, plural, spoken } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './page.module.css';
 
@@ -30,11 +30,11 @@ const BLOOD_TYPES: { type: Group; label: string; note: string }[] = [
 ];
 
 const STEPS = [
-  { title: 'Register', href: '/register', link: 'Register now →', icon: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+  { title: 'Register', href: '/register', link: 'Register now',
     text: 'Join as a donor or a hospital. Donors share a blood group and a city, never an address. An administrator confirms each hospital before it can ask.' },
-  { title: 'Match', href: '/compatibility', link: 'See compatibility →', icon: <><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></>,
+  { title: 'Match', href: '/compatibility', link: 'See compatibility',
     text: 'A request is checked against the blood bank’s stock and against donors whose group is suitable and who have rested long enough, nearest city first.' },
-  { title: 'Donate', href: '/dashboard/donor', link: 'Start donating →', icon: <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />,
+  { title: 'Donate', href: '/dashboard/donor', link: 'Start donating',
     text: 'Choose a request and offer to help. Only then does that hospital see your name and number. Staff record the donation, and the stock goes up.' },
 ];
 
@@ -51,15 +51,14 @@ function Connector() {
 }
 
 export default function LandingPage() {
-  const { data, error, live, updatedAt, reload } = useOverview();
+  const { data, error, reload } = useOverview();
   const { me } = useSession();
   const [giver, setGiver] = useState<Group>();
   const groups = data?.groups;
-  const critical = groups?.filter((g) => g.level === 'critical').length;
   const units = groups?.reduce((sum, g) => sum + g.units, 0);
   const totals = data?.totals;
   const requests = data?.requests.slice(0, 3);
-  const portal = me ? { href: '/dashboard', label: 'Open Dashboard →' } : { href: '/login', label: 'Hospital Portal →' };
+  const portal = me ? { href: '/dashboard', label: 'Open Dashboard' } : { href: '/login', label: 'Hospital Portal' };
   const respond = me?.role === 'donor' ? '/dashboard/donor#requests' : me ? '/dashboard' : '/login';
 
   return (
@@ -79,51 +78,30 @@ export default function LandingPage() {
                   <path className={styles.pulseBright} d={d} pathLength={100} />
                 </g>
               ))}
-              {[[260, 175, 0], [180, 295, 0.8], [1210, 370, 1.4]].map(([x, y, wait]) => <circle key={x} className={styles.flowDot} cx={x} cy={y} r="2.5" style={{ animationDelay: `${wait}s` }} />)}
             </svg>
           </div>
 
           <div className={styles.heroContent}>
-            <div className={styles.heroBadge}>
-              <span className={styles.heroBadgeDot} />
-              {live ? <span>Live Emergency Network <time className={styles.heroBadgeTime}>{time(updatedAt!)}</time></span> : 'Emergency Blood Network'}
-            </div>
             <h1 className={styles.headline}>Every Second<br /><span className={styles.headlineCrimson}>Counts.</span></h1>
             <p className={styles.subHeadline}>BloodBridge connects hospitals that need blood with a blood bank&apos;s stock, and with donors who can help.</p>
             <div className={styles.ctaRow}>
               {me ? <Button size="lg" href={respond}>{me.role === 'donor' ? 'See Who Needs You' : 'Go to Your Work'}</Button> : <Button size="lg" href="/register">Become a Donor</Button>}
               <Button variant="outline" size="lg" href={portal.href}>{portal.label}</Button>
             </div>
-            <dl className={styles.heroMeta}>
-              <div className={styles.heroMetaItem}><dd className={styles.heroMetaValue}><Count value={critical} duration={700} /></dd><dt className={styles.heroMetaLabel}>{critical === 1 ? 'Blood Type Critical' : 'Blood Types Critical'}</dt></div>
-              <div className={styles.heroMetaDivider} />
-              <div className={styles.heroMetaItem}><dd className={styles.heroMetaValue}><Count value={units} duration={900} /></dd><dt className={styles.heroMetaLabel}>Units Available</dt></div>
-              <div className={styles.heroMetaDivider} />
-              <div className={styles.heroMetaItem}><dd className={styles.heroMetaValue}><Count value={totals?.open_requests} duration={700} /></dd><dt className={styles.heroMetaLabel}>Open Requests</dt></div>
-            </dl>
           </div>
 
-          {/* The list is repeated so the loop has no gap. Only the first copy is read aloud. */}
-          <div className={styles.ticker} role="group" aria-label="Blood stock">
-            <div className={styles.tickerLabel}>{live ? 'LIVE' : 'STOCK'}</div>
-            <div className={styles.tickerScroll}>
-              {groups ? (
-                <div className={styles.tickerTrack}>
-                  {[0, 1, 2, 3].map((copy) => (
-                    <ul key={copy} className={styles.tickerCopy} aria-hidden={copy > 0 || undefined}>
-                      {groups.map((g) => (
-                        <li key={g.blood_group} className={styles.tickerItem}>
-                          <span className={g.level === 'critical' ? styles.tickerDotCritical : g.level === 'low' ? styles.tickerDotWarn : styles.tickerDotOk} />
-                          <span className={styles.tickerType}><span aria-hidden="true">{nice(g.blood_group)}</span><span className="sr">{spoken(g.blood_group)}</span></span>
-                          <span className={styles.tickerUnits} key={g.units}>{plural(g.units, 'unit')}</span>
-                          {g.level === 'critical' && <span className={styles.tickerCritical}>CRITICAL</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  ))}
-                </div>
-              ) : <p className={styles.tickerItem}>{error ? 'Stock levels are not available right now' : 'Reading stock levels'}</p>}
-            </div>
+          <div className={styles.shelf} role="group" aria-label="Blood stock">
+            <p className={styles.shelfNote}>{groups && totals ? <>{plural(units!, 'unit')} in the blood bank and {plural(totals.open_requests, 'request')} waiting. <Link href="/inventory">See the inventory</Link></> : error ? 'Stock levels are not available right now.' : 'Reading stock levels'}</p>
+            <ul className={styles.shelfList}>
+              {(groups ?? GROUPS.map((g) => ({ blood_group: g, units: undefined, target: 1, level: undefined }))).map((g) => (
+                <li key={g.blood_group} data-level={g.level}>
+                  <span className={styles.shelfType}><span aria-hidden="true">{nice(g.blood_group)}</span><span className="sr">{spoken(g.blood_group)}</span></span>
+                  {/* The key changes with the number, so it flashes only when stock really moves. */}
+                  <span className={styles.shelfUnits} key={g.units}>{g.units === undefined ? '–' : plural(g.units, 'unit')}{g.level === 'critical' && <span className="sr">, critically low</span>}</span>
+                  <span className={styles.shelfBar} aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, (g.units ?? 0) / g.target)})` }} /></span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -143,7 +121,6 @@ export default function LandingPage() {
         {/* ═══ THE PROCESS ═══ */}
         <section className={styles.howItWorks}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>The Process</span>
             <h2 className={styles.sectionTitle}>From Alert to Arrival</h2>
             <p className={styles.sectionDesc}>Three steps stand between a shortage and the blood a patient needs. Below, an open request finds its match.</p>
           </div>
@@ -153,8 +130,7 @@ export default function LandingPage() {
               <React.Fragment key={s.title}>
                 {i > 0 && <Connector />}
                 <div className={`${styles.stepCard} reveal`}>
-                  <div className={styles.stepIcon}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{s.icon}</svg></div>
-                  <div className={styles.stepNum} data-number={`0${i + 1}`} />
+                  <span className={styles.stepNum} aria-hidden="true">{i + 1}</span>
                   <h3 className={styles.stepTitle}>{s.title}</h3>
                   <p className={styles.stepDesc}>{s.text}</p>
                   <Link href={s.href} className={styles.stepLink}>{s.link}</Link>
@@ -169,7 +145,6 @@ export default function LandingPage() {
           <div className={`${styles.inventorySplit} reveal`}>
             <div className={styles.inventoryLeft}>
               <div>
-                <span className={styles.sectionLabel}>Current Availability</span>
                 <h2 className={styles.sectionTitle}>Know Before You Need It.</h2>
                 <p className={styles.sectionDesc}>What the blood bank holds, against the level it aims for. Checked every {REFRESH_SECONDS} seconds while you are here.</p>
               </div>
@@ -178,7 +153,7 @@ export default function LandingPage() {
                   <span key={level} className={styles.legendItem}><span className={styles.legendDot} style={{ background: `var(--status-${level})` }} />{label}</span>
                 ))}
               </div>
-              <div><Button variant="outline" href={me?.role === 'hospital' ? '/dashboard/hospital/submit-request' : portal.href}>Request Emergency Blood →</Button></div>
+              <div><Button variant="outline" href={me?.role === 'hospital' ? '/dashboard/hospital/submit-request' : portal.href}>Request Emergency Blood</Button></div>
             </div>
             <div className={styles.inventoryRight}>
               <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
@@ -190,7 +165,6 @@ export default function LandingPage() {
         {/* ═══ OPEN REQUESTS ═══ */}
         <section id="requests" className={styles.requestsSection}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Open Requests</span>
             <h2 className={styles.sectionTitle}>Active Emergency Demands</h2>
             <p className={styles.sectionDesc}>Every card is a hospital waiting for blood, most urgent first. Sign in as a donor to offer your help.</p>
           </div>
@@ -208,14 +182,13 @@ export default function LandingPage() {
           {!requests && error && <p className={styles.quiet}>Requests will appear here once the blood bank answers.</p>}
           <div className={styles.requestsFooter}>
             <p className={styles.requestsFooterNote}>{totals && requests ? `Showing ${requests.length} of ${plural(totals.open_requests, 'open request')}.${me ? '' : ' Sign in to respond.'}` : ''}</p>
-            <Button href="/emergency">View All Requests →</Button>
+            <Button href="/emergency">View All Requests</Button>
           </div>
         </section>
 
         {/* ═══ BLOOD TYPES ═══ */}
         <section className={styles.awarenessSection}>
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>Blood Type Guide</span>
             <h2 className={styles.sectionTitle}>Your Type. Your Impact.</h2>
             <p className={styles.sectionDesc}>Every blood type has a role. About 6 in 100 donors in India are Rh-negative, so those groups run short first.</p>
           </div>
@@ -231,7 +204,7 @@ export default function LandingPage() {
             })}
           </div>
           <div className={styles.awarenessCta}>
-            <Button variant="outline" href="/compatibility">Full Compatibility Matrix →</Button>
+            <Button variant="outline" href="/compatibility">Full Compatibility Matrix</Button>
             <p className={styles.source}>How common each group is: <a href="https://doi.org/10.1111/voxs.12576">a review of 1.43 million donors in India</a>.</p>
           </div>
         </section>
@@ -241,7 +214,6 @@ export default function LandingPage() {
           <figure className={`${styles.proofTestimonial} reveal`}>
             <blockquote className={styles.testimonialText}>A hospital sees your name and number only after you offer to help it.</blockquote>
             <figcaption className={styles.testimonialAuthor}>
-              <div className={styles.testimonialAvatar} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--crimson-text)"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg></div>
               <div className={styles.testimonialMeta}><span className={styles.testimonialName}>The BloodBridge promise</span><span className={styles.testimonialRole}>Besides hospitals you offer to help, only blood bank staff can see them</span></div>
             </figcaption>
           </figure>
@@ -257,7 +229,6 @@ export default function LandingPage() {
         <section className={styles.ctaBand}>
           <div className={styles.ctaBandInner}>
             <div className={styles.ctaBandLeft}>
-              <span className={styles.sectionLabel} style={{ color: 'var(--crimson-text)' }}>Ready to help?</span>
               <h2 className={styles.ctaHeadline}>Your blood type might be the rarest thing someone needs today.</h2>
               <p className={styles.ctaSubtext}>Each donation can help up to three people. Register once, then choose which requests to answer.</p>
             </div>
