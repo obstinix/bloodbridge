@@ -48,7 +48,7 @@
 .typeO {
   background-color: rgba(196, 30, 58, 0.15);
   border-color: rgba(196, 30, 58, 0.4);
-  color: var(--blood-o);
+  color: var(--crimson-text);
 }
 
 /* Special: O- universal donor badge */

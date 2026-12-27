@@ -38,7 +38,7 @@
   font-weight: var(--weight-medium);
   padding: 6px 14px;
   border-radius: var(--radius-pill);
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
 }
 
 .chip:hover {
@@ -55,6 +55,6 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
   gap: var(--space-4);
 }

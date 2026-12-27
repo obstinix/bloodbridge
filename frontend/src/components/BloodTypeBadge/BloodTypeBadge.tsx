@@ -1,41 +1,15 @@
 import React from 'react';
+import type { Group } from '@/lib/api';
+import { nice, spoken } from '@/lib/format';
 import styles from './BloodTypeBadge.module.css';
 
-export type BloodType = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+export type BloodType = Group;
 
-interface BloodTypeBadgeProps {
-  type: BloodType;
-  size?: 'sm' | 'md' | 'lg';
-  className?: string;
-}
-
-export default function BloodTypeBadge({
-  type,
-  size = 'md',
-  className = '',
-}: BloodTypeBadgeProps) {
-  let typeClass = styles.typeO;
-  if (type.startsWith('A') && !type.startsWith('AB')) {
-    typeClass = styles.typeA;
-  } else if (type.startsWith('B')) {
-    typeClass = styles.typeB;
-  } else if (type.startsWith('AB')) {
-    typeClass = styles.typeAB;
-  }
-
-  const isUniversal = type === 'O-';
-
-  const classes = [
-    styles.badge,
-    styles[size],
-    typeClass,
-    isUniversal ? styles.universalDonor : '',
-    className,
-  ].filter(Boolean).join(' ');
-
+export default function BloodTypeBadge({ type, size = 'md', className = '' }: { type: BloodType; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const hue = type.startsWith('AB') ? styles.typeAB : type.startsWith('A') ? styles.typeA : type.startsWith('B') ? styles.typeB : styles.typeO;
   return (
-    <span className={classes}>
-      {type}
+    <span className={[styles.badge, styles[size], hue, type === 'O-' ? styles.universalDonor : '', className].filter(Boolean).join(' ')}>
+      <span aria-hidden="true">{nice(type)}</span><span className="sr">{spoken(type)}</span>
     </span>
   );
 }

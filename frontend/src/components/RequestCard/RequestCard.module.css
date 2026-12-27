@@ -14,7 +14,9 @@
 }
 
 .card:hover {
-  border-color: var(--hairline-mid);
+  border-top-color: var(--hairline-strong);
+  border-right-color: var(--hairline-strong);
+  border-bottom-color: var(--hairline-strong);
   box-shadow: var(--shadow-card);
   transform: translateY(-2px);
 }
@@ -69,7 +71,7 @@
 
 .urgencyPillCritical {
   background-color: var(--crimson-ghost);
-  color: var(--status-critical);
+  color: var(--crimson-text);
 }
 
 .urgencyPillUrgent {
@@ -111,6 +113,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
   border-top: 1px solid var(--hairline);
   padding-top: var(--space-3);
   margin-top: auto;

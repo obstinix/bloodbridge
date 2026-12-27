@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
 import BloodTypeBadge, { BloodType } from '../BloodTypeBadge/BloodTypeBadge';
 import styles from './InventoryBar.module.css';
@@ -14,7 +16,7 @@ export default function InventoryBar({
   bloodType,
   units,
   maxCapacity,
-  lastUpdated = '2 min ago',
+  lastUpdated,
   className = '',
 }: InventoryBarProps) {
   const percent = Math.min(Math.round((units / maxCapacity) * 100), 100);
@@ -45,13 +47,13 @@ export default function InventoryBar({
   } as React.CSSProperties;
 
   return (
-    <div className={`${styles.container} ${className}`}>
+    <div className={`${styles.container} ${updated ? styles.changed : ''} ${className}`}>
       <div className={styles.header}>
         <BloodTypeBadge type={bloodType} size="md" />
-        <span className={styles.units}>{units} units</span>
+        <span className={styles.units}>{units} {units === 1 ? 'unit' : 'units'}</span>
       </div>
 
-      <div className={styles.track}>
+      <div className={styles.track} role="img" aria-label={`${percent}% of the target of ${maxCapacity} units`}>
         <div
           className={`${styles.fill} ${statusClass} ${updated ? 'barUpdated' : ''}`}
           style={fillStyle}
@@ -59,7 +61,7 @@ export default function InventoryBar({
       </div>
 
       <div className={styles.footer}>
-        <span className={styles.percentage}>{percent}% Capacity</span>
+        <span className={styles.percentage}>{percent}% of target</span>
         <span className={styles.timestamp}>{lastUpdated}</span>
       </div>
     </div>

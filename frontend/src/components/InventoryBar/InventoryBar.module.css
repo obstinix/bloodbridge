@@ -74,3 +74,10 @@
   color: var(--ink-subtle);
   font-style: italic;
 }
+
+/* The level really moved: the bar slides to it and the card lights up once. */
+.fill { transition: width 900ms var(--ease-out); }
+.changed { animation: changed 1200ms var(--ease-out); }
+@keyframes changed { 0% { border-color: var(--crimson); box-shadow: 0 0 24px var(--crimson-ghost-strong); } }
+
+.skeleton { height: 92px; background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: shimmer 1.8s infinite linear; }
