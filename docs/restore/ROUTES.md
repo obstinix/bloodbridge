@@ -1,6 +1,6 @@
 # Route table: 3bed120 to restore-v3
 
-**Restored on real data so far:** `/`, `/login`, `/register`, `/dashboard`, `/dashboard/donor`, `/verify` and the 404 page. `/sign-in` leads to `/login`. Every other route still shows the old sample data, and says so on the page.
+**Finished.** Every route below now runs on the API, and the endpoints marked new have been written. None was removed. This table is kept as the record of where each page started.
 
 The old site has 26 routes and a 404 page. **All 26 can be real. None needs removing.** Some parts inside them cannot be, and are listed at the end.
 

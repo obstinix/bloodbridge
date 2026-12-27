@@ -1,57 +1,310 @@
+<div align="center">
+
+<img src="frontend/src/app/icon.svg" width="72" alt="">
+
 # BloodBridge
 
-BloodBridge connects hospitals that need blood with a blood bank's stock, and with donors whose group can help.
+**Connects hospitals that need blood with a blood bank's stock, and with donors who can help.**
 
-[Open the site](https://obstinix.github.io/bloodbridge/) | [Demo video (28 seconds)](https://github.com/obstinix/bloodbridge/releases/download/v2.0.0/bloodbridge-demo.mp4)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![CI](https://img.shields.io/github/actions/workflow/status/obstinix/bloodbridge/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/obstinix/bloodbridge/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-MIT-C41E3A?style=flat-square)](LICENSE)
 
-![The stock board, showing which groups an A+ patient can receive](assets/screenshots/stock.png)
+[Open the site](https://obstinix.github.io/bloodbridge/) · [Run it yourself](#local-setup) · [API reference](#api-reference)
 
-> This is a demonstration, not a blood bank. The people, hospitals and figures in the demo data are invented.
+![An open request finds the blood groups that suit it, then the donors who are ready](assets/match.gif)
 
-## What each person can do
+</div>
 
-| Role | Actions |
+> **This is a demonstration, not a blood bank.** The people, hospitals and figures in the demo data are invented. It has had no medical or regulatory review. In an emergency in India, call 112.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Feature matrix](#feature-matrix)
+- [Architecture](#architecture)
+- [How it decides](#how-it-decides)
+- [Database schema](#database-schema)
+- [API reference](#api-reference)
+- [Local setup](#local-setup)
+- [Security and privacy](#security-and-privacy)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Limits](#limits)
+- [Sources](#sources)
+
+---
+
+## What it does
+
+A hospital asks for blood. The blood bank's stock is checked against the patient's group, and suitable donors see the request on their own dashboards. A donor offers to help, and only then does that hospital see a name and a number. Staff issue the units, record donations, and the stock changes on every page.
+
+![The landing page](assets/screenshots/landing.png)
+
+| Donor | Hospital |
 |---|---|
-| Anyone | See stock and open demand per blood group, and which groups match |
-| Donor | See open requests their group can help, offer to help, book a donation, see when they may give again, pause matching, delete their account |
-| Hospital | Ask for blood once confirmed, see how many suitable donors are near, call donors who offered |
-| Administrator | Confirm hospitals, record donations, issue suitable units, correct stock, see every movement |
+| ![Donor dashboard with history, donor card and matching requests](assets/screenshots/donor.png) | ![Hospital dashboard with stock, request form and requests](assets/screenshots/hospital.png) |
+| **Administrator** | **Analytics** |
+| ![Administrator view with units ready to issue for each request](assets/screenshots/admin.png) | ![Demand forecast shown beside what it would have said in past weeks](assets/screenshots/analytics.png) |
+| **Map** | **Compatibility** |
+| ![Map of India with hospitals by city](assets/screenshots/map.png) | ![Compatibility matrix with one donor group highlighted](assets/screenshots/compatibility.png) |
 
-![The administrator's view, with units allotted to a request](assets/screenshots/blood-bank.png)
+![Four screens on a phone](assets/screenshots/phone.png)
 
-## Rules it enforces
+## Feature matrix
 
-- **Compatibility.** Red cells go only to patients who carry every A, B and RhD antigen on them. The tests compare the rule with the standard table.
-- **Donors.** Ages 18 to 65, and 90 days (men) or 120 days (women) between donations, as in the National Blood Transfusion Council's 2017 guidelines for India. Staff still make the medical decision.
-- **Stock.** Every change is a recorded movement, and stock cannot fall below zero. Issuing blood happens completely or not at all, even if two administrators act at once.
-- **Privacy.** A hospital sees a donor's name and number only after that donor offers. Before that it sees counts per city. Distances are between city centres, so no exact location is stored.
-- **Sign-in.** Passwords are hashed with bcrypt. Session tokens are stored as hashes, last 7 days and end at sign-out. Eight wrong passwords lock an email for 15 minutes.
+| Feature | Visitor | Donor | Hospital | Administrator |
+|---|:---:|:---:|:---:|:---:|
+| Stock against targets, open requests, map, compatibility matrix | Yes | Yes | Yes | Yes |
+| Leaderboard, rare blood by city, guide, embeddable widget | Yes | Yes | Yes | Yes |
+| Offer to help, and withdraw the offer | | Yes | | |
+| Book a visit, with a calendar file, and cancel it | | Yes | | |
+| History with certificates, impact, badges and calendar | | Yes | | |
+| Donor card with a code anyone can check | | Yes | | |
+| Send and cancel requests, see who offered | | | Yes | |
+| Count of suitable donors by city, without names | | | Yes | Yes |
+| Confirm hospitals and rare types | | | | Yes |
+| Issue units, record donations, correct stock, set targets | | | | Yes |
+| Shortage alerts, shared reminders, forecast, analytics | | | | Yes |
+| Change password, download your data | | Yes | Yes | Yes |
+| Delete your account | | Yes | Yes | |
 
-## How it fits together
+## Architecture
 
 ```mermaid
 flowchart LR
-  B[Browser: React app on GitHub Pages] -- JSON over HTTPS --> A[Flask API on Vercel]
+  subgraph Pages[GitHub Pages]
+    W[Static Next.js site]
+  end
+  subgraph Vercel
+    A[Flask API]
+  end
+  B[Browser] --> W
+  B -- JSON over HTTPS, bearer token --> A
   A --> D[(PostgreSQL)]
+```
+
+The site is exported to plain files, so it loads even while the API is starting. Pages ask for fresh data every 20 seconds while they are visible. "Live" is shown only while those refreshes succeed, with the time of the last one.
+
+```mermaid
+sequenceDiagram
+  actor H as Hospital
+  participant A as API
+  actor D as Donor
+  actor S as Staff
+  H->>A: Request 2 units of A−
+  A-->>H: How many suitable donors, by city
+  D->>A: Open requests my group can answer
+  D->>A: Offer to help
+  A-->>H: This donor's name and number
+  D->>A: Book a visit
+  S->>A: Donation received
+  A->>A: Stock + 1
+  S->>A: Issue units
+  A->>A: Stock − 2 and request closed, together
 ```
 
 | Path | Contents |
 |---|---|
-| `backend/bloodbridge/rules.py` | Compatibility, age, interval and distance rules |
-| `backend/bloodbridge/routes.py` | The API |
-| `backend/bloodbridge/models.py` | Tables and constraints |
-| `backend/bloodbridge/demo.py` | Synthetic demo data |
-| `frontend/src` | The site |
+| `backend/bloodbridge/rules.py` | Compatibility, donor rules, stock levels and distances, with no web code |
+| `backend/bloodbridge/routes.py` | Accounts, donors, hospitals and staff actions |
+| `backend/bloodbridge/public.py` | Everything visible without an account, and the guide |
+| `backend/bloodbridge/insight.py` | Forecast, alerts, reminders and analytics |
+| `backend/bloodbridge/demo.py` | Invented people and six months of invented records |
+| `frontend/src/app` | One folder for each page |
+| `frontend/src/components` | Shared parts, each with its own styles |
 | `api/index.py` | Entry point for Vercel |
 
-## Run it
+## How it decides
 
-You need Python 3.11 or later and Node.js 22.
+### Compatibility
+
+Red cells may go to a patient only if the patient already has every A, B and RhD antigen on them:
+
+```python
+def can_give(donor, patient):
+    antigens = lambda group: set(group.replace("O", "").replace("-", ""))
+    return antigens(donor) <= antigens(patient)
+```
+
+| Patient ↓ Donor → | O− | O+ | A− | A+ | B− | B+ | AB− | AB+ |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **O−** | ✓ | | | | | | | |
+| **O+** | ✓ | ✓ | | | | | | |
+| **A−** | ✓ | | ✓ | | | | | |
+| **A+** | ✓ | ✓ | ✓ | ✓ | | | | |
+| **B−** | ✓ | | | | ✓ | | | |
+| **B+** | ✓ | ✓ | | | ✓ | ✓ | | |
+| **AB−** | ✓ | | ✓ | | ✓ | | ✓ | |
+| **AB+** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+A test compares the function with this table, written out by hand. When staff issue units, the patient's own group is suggested first and O− last, so the scarcest blood is spared.
+
+### Who can give
+
+Donors are 18 to 65, or up to 60 for a first donation, and wait 90 days (men) or 120 days (women) between donations [1]. The API enforces the ages and the waiting time. The limit of 60 for first donations is stated for donors and left to staff, because someone may have given blood elsewhere.
+
+### Distance
+
+Only cities are stored. The distance between two city centres is the great-circle (haversine) distance, and donors can set how far they will travel.
+
+### Stock levels
+
+Each group has a target that staff can change. At 20% or less it is critical, at 40% or less it is low. The red banner appears only when a group really is critical.
+
+### Forecast
+
+It is a plain average, not machine learning: next week's demand is the mean of the last four weeks. The same rule is run on each of the last twelve weeks, and its average miss is shown beside the forecast and drawn as the band around it.
+
+### Small numbers
+
+Public pages never show a count of one or two donors, because one donor in one city could be recognised. They say "fewer than 3".
+
+## Database schema
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : "signs in"
+  users ||--o{ donations : gives
+  users ||--o{ requests : sends
+  users ||--o{ offers : makes
+  requests ||--o{ offers : receives
+  requests ||--o{ stock_changes : "is met by"
+  centres ||--o{ donations : hosts
+  centres ||--o{ users : "is preferred by"
+  stock ||--o{ stock_changes : "adds up"
+  users {
+    int id PK
+    string role "donor, hospital or admin"
+    string email UK
+    string password_hash
+    string city
+    string blood_group
+    bool verified "met or confirmed by staff"
+    string card_code UK
+    string public_label UK "leaderboard name, if taking part"
+  }
+  requests {
+    int id PK
+    int hospital_id FK
+    string blood_group
+    int units "1 to 20"
+    string urgency
+    date needed_by
+    string status "open, fulfilled or cancelled"
+  }
+  donations {
+    int id PK
+    int donor_id FK
+    int centre_id FK
+    date donation_date
+    string status "scheduled, completed or cancelled"
+  }
+  offers {
+    int id PK
+    int request_id FK
+    int donor_id FK
+  }
+  stock {
+    string blood_group PK
+    int units "never below 0"
+    int target
+  }
+  stock_changes {
+    int id PK
+    string blood_group
+    int change
+    string reason
+    int request_id FK
+  }
+```
+
+`reminders` and `failed_logins` stand alone. Every change of stock is a row in `stock_changes`, and their sum for a group always equals `stock.units`.
+
+## API reference
+
+Every path starts with `/api`. Bodies and answers are JSON. Problems come back as `{"error": "…"}`, with `fields` when a form is at fault. Signed-in calls send `Authorization: Bearer <token>`.
+
+<details open>
+<summary><b>Public</b></summary>
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Whether the database answers |
+| GET | `/summary` | Stock, compatibility, cities and donor rules |
+| GET | `/public/overview` | Stock levels, totals, the most urgent requests, recent activity |
+| GET | `/public/requests` | Every open request |
+| GET | `/public/map` | Hospitals and centres by city |
+| GET | `/public/centres` | Donation centres and visit times |
+| GET | `/public/leaderboard?range=all` | `all`, `year` or `month` |
+| GET | `/public/rare` | Rare types by city |
+| GET | `/public/card/:code` | Whether a donor card is current |
+| POST | `/assistant` | `{"question": "…"}` |
+
+</details>
+
+<details>
+<summary><b>Accounts</b></summary>
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/register`, `/login`, `/logout` | Accounts and sessions |
+| POST | `/demo-login` | `{"role": "donor"}`, only when `DEMO=1` |
+| GET, PATCH, DELETE | `/me` | Read, change or delete your account |
+| POST | `/me/password` | Change the password and sign out other devices |
+| GET | `/me/export` | Everything kept about you |
+
+</details>
+
+<details>
+<summary><b>Donors and hospitals</b></summary>
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/me/card` | Donor | Your donor card |
+| GET, POST | `/donations` | Donor | Your donations, or book a visit |
+| POST | `/donations/:id/cancel` | Donor, admin | Cancel a visit |
+| GET | `/opportunities` | Donor | Open requests your group can answer |
+| POST, DELETE | `/requests/:id/offer` | Donor | Offer help, or withdraw it |
+| GET | `/requests` | Hospital, admin | Requests with offers and suitable stock |
+| POST | `/requests` | Hospital | Ask for blood |
+| POST | `/requests/:id/cancel` | Hospital | Cancel a request |
+| GET | `/requests/:id/matches`, `/matches?group=` | Hospital (the first also admin) | Ready donors by city |
+
+</details>
+
+<details>
+<summary><b>Administrators</b></summary>
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/admin`, `/admin/people`, `/admin/activity` | Work to do, people, and what happened |
+| GET | `/admin/analytics?days=30` | 7, 30, 90 or 180 days, with the forecast |
+| GET | `/admin/alerts` | Groups that are short, or will be within two weeks |
+| GET, POST, DELETE | `/admin/reminders` | Notes shared by administrators |
+| POST | `/hospitals/:id/verify`, `/donors/:id/confirm-rare` | Confirm a hospital or a rare type |
+| POST | `/requests/:id/fulfil` | `{"use": {"A-": 2}}` |
+| POST | `/donations/:id/complete` | Record a donation |
+| POST | `/stock`, `/stock/target` | Correct the stock, or set a target |
+
+</details>
+
+## Local setup
+
+You need Python 3.11 or later and Node 22.
 
 ```bash
+git clone https://github.com/obstinix/bloodbridge.git
+cd bloodbridge
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cd backend
-DEMO=1 flask --app bloodbridge run
+DEMO=1 flask --app bloodbridge run # PowerShell: $env:DEMO = "1"; flask --app bloodbridge run
 ```
 
 In a second terminal:
@@ -62,35 +315,64 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. With `DEMO=1`, the sign-in page has a button for each role. Without it, create an administrator with `flask --app bloodbridge create-admin`.
+Open http://localhost:3000. The sign-in page has a one-click account for each role. Data is kept in a local SQLite file. Without `DEMO=1`, create an administrator with `flask --app bloodbridge create-admin`.
 
-## Test it
+## Security and privacy
+
+- **Passwords** are hashed with bcrypt. Eight wrong ones lock an email for 15 minutes, for existing and unknown addresses alike.
+- **Sessions** last seven days. The database holds only a hash of each token, and changing a password ends them all.
+- **Roles** are checked by the API on every call, not only by the pages.
+- **Contact details** reach a hospital only for donors who offered to help it. Blood bank staff can see them too.
+- **Donor cards** carry a random code. Scanning one says whether it is current, and nothing about the person.
+- **The leaderboard** is opt-in and uses made-up names.
+- **Stock** is changed in one step or not at all, so two administrators cannot issue the same unit.
+- **Leaving** deletes the person and their records. Stock totals stay, without a name.
+
+## Testing
 
 ```bash
 cd backend && python -m pytest
 cd frontend && npx playwright install chromium && npm test
 ```
 
-The browser tests run the built site against the real API on a temporary database. They cover the full path from registration to issued blood, accessibility (axe) and three screen widths. CI also runs the API tests on PostgreSQL.
+The backend tests cover the rules, every endpoint, and what each role may not do. CI runs them on SQLite and on PostgreSQL. The browser tests build the real site and run it against the real API. They open every page in every role at three widths, and check for accessibility faults (axe), broken links, console errors and sideways scrolling. One test follows a request from a new hospital's registration to issued units.
 
-## Host it
+## Deployment
+
+The site goes to GitHub Pages through [the CI workflow](.github/workflows/ci.yml) when `main` changes and every test passes. The API runs on Vercel from the same repository.
 
 | Variable | Where | Meaning |
 |---|---|---|
-| `DATABASE_URL` | API | PostgreSQL address. Without it, a local run uses SQLite, and a Vercel deployment answers "no database" |
-| `FRONTEND_ORIGIN` | API | Allowed site addresses, separated by commas |
-| `DEMO` | API | `1` adds synthetic data and the demo sign-in buttons |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | API | Create the first administrator on a host without a shell |
-| `VITE_API_URL`, `BASE_PATH` | Site build | API address, and the site's path |
+| `DATABASE_URL` | API | PostgreSQL address. Without it, Vercel answers "This server has no database yet" |
+| `FRONTEND_ORIGIN` | API | Addresses allowed to call it, separated by commas |
+| `DEMO` | API | `1` adds the invented data and the one-click accounts |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | API | Create the first administrator, with at least 12 characters |
+| `NEXT_PUBLIC_API_URL` | Site build | Address of the API |
+| `BASE_PATH` | Site build | Folder the site is served from, such as `/bloodbridge` |
 
-Tables are created at first start. `GET /api/health` reports whether the database answers.
+Tables are created at first start. A database made by an earlier version has to be created again, because there are no migrations.
 
 ## Limits
 
-- It tracks whole units of red cells by group. It does not track plasma, platelets, expiry dates or single bags.
-- It does not send email or text messages. Lists refresh every 20 seconds.
-- It has had no medical or regulatory review.
+- It counts whole units of red cells by group. It does not track plasma, platelets, expiry dates or single bags.
+- It sends no email, text messages or push notifications.
+- There is one blood bank with one stock.
+- Demo dates are set when the database is first filled, so an old demonstration will show requests that are overdue.
 
-## Licence
+## Sources
 
-[MIT](LICENSE)
+1. National Blood Transfusion Council, India. [*Guidelines for Blood Donor Selection and Blood Donor Referral*](https://naco.gov.in/sites/default/files/Letter%20reg.%20%20guidelines%20for%20blood%20donor%20selection%20%26%20referral%20-2017.pdf), 2017. Donor ages and the time between donations.
+2. Patidar G. K., Dhiman Y. [*Distribution of ABO and Rh (D) Blood groups in India: A systematic review*](https://doi.org/10.1111/voxs.12576). ISBT Science Series. 1,429,996 donors: O 34.56%, B 34.10%, A 23.16%, AB 8.18%, and 5.87% RhD-negative. The site's figures for AB− and B− are estimated from these.
+3. Dean L. [*The Hh blood group*](https://www.ncbi.nlm.nih.gov/books/NBK2268), in *Blood Groups and Red Cell Antigens*. NCBI. The Bombay type in 1 of 10,000 people in India.
+4. OMIM. [*Rh-null, regulator type*](https://omim.org/entry/268150). About 1 in 6 million people.
+5. World Health Organization. [*World Blood Donor Day 2026: key messages*](https://www.who.int/campaigns/world-blood-donor-day/2026/key-messages). One donation can help up to three people.
+
+The map outline is from [svg-maps](https://github.com/VictorCazanave/svg-maps) (CC BY 4.0).
+
+---
+
+<div align="center">
+
+Built by [obstinix](https://github.com/obstinix) · [MIT License](LICENSE)
+
+</div>
