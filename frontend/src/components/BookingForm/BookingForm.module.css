@@ -1,0 +1,3 @@
+.form { display: grid; gap: var(--space-4); }
+.group { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-small); color: var(--ink-muted); }
+.error { font-size: var(--text-small); color: var(--crimson-text); }

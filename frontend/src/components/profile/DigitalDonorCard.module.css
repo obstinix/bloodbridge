@@ -164,3 +164,9 @@
   color: var(--crimson-text);
   pointer-events: none;
 }
+
+.perspective { display: block; padding: 0; color: inherit; text-align: left; max-width: 100%; }
+.flipCardInner, .flipCardFront, .topRow, .bottomRow, .backContent { display: flex; }
+.flipCardInner { display: block; }
+.flipCardFront { flex-direction: column; justify-content: space-between; }
+.flipCardBack { display: flex; }

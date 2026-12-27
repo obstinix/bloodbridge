@@ -71,7 +71,7 @@
     transparent 70%
   );
   background-size: 300% 300%;
-  animation: holoSheen 6s ease infinite;
+  animation: var(--kf-holoSheen) 6s ease infinite;
   pointer-events: none;
   z-index: 5;
 }
@@ -228,3 +228,5 @@
     display: none !important;
   }
 }
+
+.leftDetails { align-items: flex-start; text-align: left; }

@@ -388,3 +388,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+.state { display: inline-flex; margin-top: var(--space-3); padding: var(--space-1) var(--space-3); border: 1px solid var(--hairline-mid); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-muted); }
+.ready { border-color: var(--status-adequate); background-color: rgba(39, 174, 96, 0.1); color: var(--status-adequate); }
+.months { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+.month { display: grid; gap: var(--space-3); align-content: start; }
+.dayCell { min-height: 36px; padding: 0; }
+.dayIneligible, .timelineCellDimmed { opacity: 1; color: var(--ink-subtle); cursor: default; }
+.dayIneligible { background: none; border-color: transparent; }
+.daySelected, .timelineCellSelected { color: var(--ink-on-crimson); background-color: var(--crimson); border-color: var(--crimson); }
+.timelineCellSelected .timelineMonth, .timelineCellSelected .timelineDay { color: inherit; }
+.appItem { flex-wrap: wrap; gap: var(--space-3); }
+.appActions { flex-wrap: wrap; }
+.appointmentsSection { display: grid; gap: var(--space-3); }
+.formSection { align-self: start; }
+@media (max-width: 900px) { .timelineRow, .layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Keeps the hidden label inside, or it would widen the page from within a scrolling row. */
+.timelineCell { position: relative; }

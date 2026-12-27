@@ -9,29 +9,16 @@ import LiveBadge from '@/components/LiveBadge/LiveBadge';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import StatsCard from '@/components/StatsCard/StatsCard';
+import Offer from '@/components/Offer/Offer';
 import { useCardTilt } from '@/hooks/useCardTilt';
-import { api, useApi, type Card, type Donation, type Me, type Opportunity } from '@/lib/api';
+import { useApi, type Card, type Donation, type Opportunity } from '@/lib/api';
 import { ago, by, day, daysFrom, nice, place, plural } from '@/lib/format';
 import { useSession } from '@/lib/session';
-import { useAction } from '@/lib/useAction';
 import styles from './donor.module.css';
 
 function TiltCard({ children }: { children: React.ReactNode }) {
   const { ref, onMouseMove, onMouseLeave } = useCardTilt(6);
   return <div ref={ref} onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} className="tilt-card">{children}</div>;
-}
-
-/** Offering shares a name and number, so it asks once more and can be taken back. */
-function Offer({ request, me, changed }: { request: Opportunity; me: Me; changed: () => Promise<void> }) {
-  const [asking, setAsking] = useState(false);
-  const { busy, error, run } = useAction();
-  const send = (method: string) => run(async () => { await api(method, `/requests/${request.id}/offer`); await changed(); setAsking(false); });
-  const problem = error && <p className={styles.offerError} role="alert">{error.message}</p>;
-  if (request.offered) return <div className={styles.offer}><p className={styles.offered}>✓ {request.hospital} can now see your name and number.</p><Button variant="ghost" size="sm" loading={busy} onClick={() => void send('DELETE')}>Withdraw</Button>{problem}</div>;
-  if (asking) return <div className={styles.offer}><p>Share your name and number with this hospital?</p><Button size="sm" loading={busy} autoFocus onClick={() => void send('POST')}>Yes, share</Button><Button variant="ghost" size="sm" onClick={() => setAsking(false)}>Not now</Button>{problem}</div>;
-  if (me.eligible_from) return <p className={styles.offerNote}>You can offer from {day(me.eligible_from)}</p>;
-  if (!me.available) return <p className={styles.offerNote}>You are marked as unavailable</p>;
-  return <Button size="sm" onClick={() => setAsking(true)}>Offer Help</Button>;
 }
 
 const columns = [

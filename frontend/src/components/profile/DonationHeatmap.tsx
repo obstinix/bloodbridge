@@ -1,68 +1,34 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import type { Donation } from '@/lib/api';
+import { day, isoDay } from '@/lib/format';
 import styles from './DonationHeatmap.module.css';
 
-interface DonationHeatmapProps {
-  className?: string;
-}
-
-export default function DonationHeatmap({
-  className = '',
-}: DonationHeatmapProps) {
-  // Generate a mock grid of 53 weeks * 7 days = 371 squares
+/** The last 53 weeks: the days blood was given, and the rest that followed each one. */
+export default function DonationHeatmap({ donations, rest }: { donations: Donation[]; rest: number }) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (wrapper.current) wrapper.current.scrollLeft = wrapper.current.scrollWidth; }, []);
   const squares = useMemo(() => {
-    const arr = [];
-    const donationDays = [12, 45, 98, 142, 210, 275, 330]; // Specific days of donation
-
-    for (let i = 0; i < 371; i++) {
-      let level = 0;
-      if (donationDays.includes(i)) {
-        level = 4; // Donation Day
-      } else if (donationDays.some((d) => Math.abs(d - i) < 3)) {
-        level = 2; // Recovery check-ups or appointments nearby
-      } else if (Math.random() < 0.08) {
-        level = 1; // Activity details
-      }
-      arr.push(level);
-    }
-    return arr;
-  }, []);
-
+    const given = donations.filter((d) => d.status === 'completed').map((d) => d.date);
+    const today = new Date();
+    const total = 52 * 7 + today.getDay() + 1; // columns are weeks that start on Sunday, and today is the last square
+    return Array.from({ length: total }, (_, i) => {
+      const iso = isoDay(i - total + 1);
+      const gave = given.includes(iso);
+      const resting = !gave && given.some((g) => { const n = (new Date(iso).getTime() - new Date(g).getTime()) / 86_400_000; return n > 0 && n < rest; });
+      return { iso, level: gave ? 4 : resting ? 1 : 0, text: `${day(iso)}: ${gave ? 'gave blood' : resting ? 'resting after a donation' : 'nothing recorded'}` };
+    });
+  }, [donations, rest]);
+  const count = squares.filter((s) => s.level === 4).length;
   return (
-    <div className={`${styles.container} ${className}`}>
-      <div className={styles.header}>
-        <div>
-          <h3 className={styles.title}>Donation Activity Calendar</h3>
-          <span className={styles.subtitle}>
-            Your donation streaks and check-in history mapped over the past year
-          </span>
-        </div>
+    <div className={styles.container}>
+      <div className={styles.header}><div><h2 className={styles.title}>Donation Calendar</h2><span className={styles.subtitle}>The past year, with {rest} days of rest after each donation</span></div></div>
+      <div ref={wrapper} className={styles.calendarWrapper} tabIndex={0} role="img" aria-label={`${count} ${count === 1 ? 'donation' : 'donations'} in the past year`}>
+        <div className={styles.grid}>{squares.map((s) => <div key={s.iso} className={`${styles.square} ${styles[`level${s.level}`]}`} title={s.text} />)}</div>
       </div>
-
-      <div className={styles.calendarWrapper}>
-        <div className={styles.grid}>
-          {squares.map((level, idx) => (
-            <div
-              key={idx}
-              className={`${styles.square} ${styles[`level${level}`]}`}
-              title={`Day ${idx + 1}: Level ${level} activity`}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Legend */}
       <div className={styles.legend}>
-        <span>Less</span>
-        <div className={styles.legendSquares}>
-          <div className={`${styles.square} ${styles.level0}`} />
-          <div className={`${styles.square} ${styles.level1}`} />
-          <div className={`${styles.square} ${styles.level2}`} />
-          <div className={`${styles.square} ${styles.level3}`} />
-          <div className={`${styles.square} ${styles.level4}`} />
-        </div>
-        <span>More</span>
+        {[[0, 'Nothing recorded'], [1, 'Resting'], [4, 'Gave blood']].map(([level, label]) => <span key={level} className={styles.key}><span className={`${styles.square} ${styles[`level${level}`]}`} />{label}</span>)}
       </div>
     </div>
   );

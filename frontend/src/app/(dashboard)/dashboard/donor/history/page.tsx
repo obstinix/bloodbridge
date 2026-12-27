@@ -1,164 +1,73 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import BloodTypeBadge, { BloodType } from '@/components/BloodTypeBadge/BloodTypeBadge';
-import DataTable from '@/components/DataTable/DataTable';
+import React, { useEffect, useRef, useState } from 'react';
 import Button from '@/components/Button/Button';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
+import DataTable from '@/components/DataTable/DataTable';
+import ServerNotice from '@/components/Notice/Notice';
+import { useApi, type Donation, type Me } from '@/lib/api';
+import { day, nice, plural } from '@/lib/format';
+import { useSession } from '@/lib/session';
+import { useAction } from '@/lib/useAction';
 import styles from './history.module.css';
 
-interface DonationHistoryItem {
-  id: string;
-  date: string;
-  location: string;
-  bloodType: string;
-  units: string;
-  status: string;
+function Certificate({ donation, me, close }: { donation: Donation; me: Me; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const { busy, error, run } = useAction();
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  const save = () => void run(async () => {
+    const { default: html2canvas } = await import('html2canvas');
+    const canvas = await html2canvas(paper.current!, { backgroundColor: '#ffffff', scale: 2 });
+    const a = document.createElement('a');
+    a.download = `bloodbridge-certificate-${donation.date}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+  });
+  return (
+    <dialog ref={dialog} className={styles.dialog} onClose={close} aria-labelledby="certificate">
+      <div ref={paper} className={styles.paper}>
+        <span className={styles.paperBrand}><svg width="18" height="18" viewBox="0 0 24 24" fill="#C41E3A" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg> BloodBridge</span>
+        <h2 id="certificate">Thank you, {me.name}</h2>
+        <p>The blood bank received one unit of {nice(me.blood_group)} blood from you on <strong>{day(donation.date)}</strong>{donation.centre && ` at ${donation.centre.name}, ${donation.centre.city}`}.</p>
+        <p>Each donation can help up to three people.</p>
+        <span className={styles.paperId}>Donation record {donation.id}{me.demo && '. A demonstration, not a medical document.'}</span>
+      </div>
+      <div className={styles.dialogActions}>{error && <p role="alert">The picture could not be made. Try another browser.</p>}<Button size="sm" variant="ghost" onClick={() => dialog.current?.close()}>Close</Button><Button size="sm" loading={busy} onClick={save}>Save as Picture</Button></div>
+    </dialog>
+  );
 }
 
+const COLOR = { completed: 'var(--status-adequate)', scheduled: 'var(--status-low)', cancelled: 'var(--ink-muted)' };
+const WORD = { completed: 'Received', scheduled: 'Booked', cancelled: 'Cancelled' };
+
 export default function HistoryPage() {
-  const [user, setUser] = useState({ name: 'John Doe', bloodType: 'O-' as BloodType });
-  const [historyList, setHistoryList] = useState<DonationHistoryItem[]>([]);
-
-  const revealRef1 = useScrollReveal();
-  const revealRef2 = useScrollReveal();
-
-  useEffect(() => {
-    const stored = localStorage.getItem('user');
-    let bType: BloodType = 'O-';
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        bType = parsed.bloodType || 'O-';
-        setUser({
-          name: parsed.name || 'John Doe',
-          bloodType: bType,
-        });
-      } catch (e) {}
-    }
-
-    // Load from schedule/commitments to append any new completed ones
-    const savedSchedule = localStorage.getItem('bb_schedule');
-    let scheduled: any[] = [];
-    if (savedSchedule) {
-      try {
-        scheduled = JSON.parse(savedSchedule);
-      } catch (e) {}
-    }
-
-    const defaultHistory: DonationHistoryItem[] = [
-      { id: 'h-1', date: '2026-05-12', location: 'City Central Donor Hub', bloodType: bType, units: '450 ml', status: 'Completed' },
-      { id: 'h-2', date: '2026-02-18', location: 'Apollo General Hospital', bloodType: bType, units: '450 ml', status: 'Completed' },
-      { id: 'h-3', date: '2025-11-05', location: 'Bandra Blood Bank Center', bloodType: bType, units: '450 ml', status: 'Completed' },
-    ];
-
-    // Merge any scheduled that are completed or in the past (mocking it)
-    const combined = [...defaultHistory];
-    scheduled.forEach((app, idx) => {
-      // Mocking completed for scheduled appointments older than or equal to today
-      const appDate = new Date(app.date);
-      const today = new Date(2026, 5, 9); // June 9, 2026
-      if (appDate <= today) {
-        combined.unshift({
-          id: `h-sched-${idx}`,
-          date: app.date,
-          location: app.center || app.hospital,
-          bloodType: bType,
-          units: '450 ml',
-          status: 'Completed',
-        });
-      }
-    });
-
-    setHistoryList(combined);
-  }, []);
-
-  const handleDownloadCertificate = (item: DonationHistoryItem) => {
-    alert(`Generating official donor certificate for donation on ${item.date} at ${item.location}.\nSecurity Signature: BB-${item.id.toUpperCase()}-VERIFIED.`);
-  };
-
+  const me = useSession().me!;
+  const { data, error, reload } = useApi<Donation[]>('/donations');
+  const [open, setOpen] = useState<Donation>();
+  const given = data?.filter((d) => d.status === 'completed') ?? [];
+  const times = given.map((d) => new Date(d.date).getTime());
+  const gap = given.length > 1 ? Math.round((Math.max(...times) - Math.min(...times)) / 86_400_000 / (given.length - 1)) : undefined;
   const columns = [
-    { key: 'date' as keyof DonationHistoryItem, header: 'Date' },
-    { key: 'location' as keyof DonationHistoryItem, header: 'Facility Location' },
-    {
-      key: 'bloodType' as keyof DonationHistoryItem,
-      header: 'Blood Type',
-      render: (val: any) => <BloodTypeBadge type={val} size="sm" />,
-    },
-    { key: 'units' as keyof DonationHistoryItem, header: 'Volume' },
-    {
-      key: 'status' as keyof DonationHistoryItem,
-      header: 'Verification Status',
-      render: (val: any) => (
-        <span style={{ color: 'var(--status-adequate)', fontWeight: 'semibold' }}>{val}</span>
-      ),
-    },
-    {
-      key: 'id' as keyof DonationHistoryItem,
-      header: 'Document',
-      render: (val: any, row: DonationHistoryItem) => (
-        <button className={styles.downloadBtn} onClick={() => handleDownloadCertificate(row)}>
-          Certificate
-        </button>
-      ),
-    },
+    { key: 'date' as const, header: 'Date', sortable: true, render: (v: string) => <span style={{ whiteSpace: 'nowrap' }}>{day(v)}</span> },
+    { key: 'centre' as const, header: 'Location', render: (v: Donation['centre']) => (v ? `${v.name.replace(' (demo)', '')}, ${v.city}` : 'Blood bank') },
+    { key: 'status' as const, header: 'Status', sortable: true, render: (v: Donation['status']) => <span style={{ color: COLOR[v], fontWeight: 600 }}>{WORD[v]}</span> },
+    { key: 'id' as const, header: 'Document', render: (_: number, d: Donation) => (d.status === 'completed' ? <button className={styles.downloadBtn} onClick={() => setOpen(d)}>Certificate</button> : <span style={{ color: 'var(--ink-muted)' }}>None</span>) },
   ];
-
+  const stats: [string, string, string?][] = [
+    ['Donations received', String(given.length)],
+    ['Could have helped', `up to ${given.length * 3} people`, 'var(--crimson-text)'],
+    ['Average time between', gap ? `${gap} days` : 'After two donations'],
+    ['Next donation', me.eligible_from ? `from ${day(me.eligible_from)}` : 'Any day now', me.eligible_from ? 'var(--status-low)' : 'var(--status-adequate)'],
+  ];
   return (
     <div className={styles.container}>
-      {/* Header */}
-      <div className={styles.header}>
-        <h1 className={styles.title}>Your Donation Logs</h1>
-        <p className={styles.subtitle}>
-          Access verified donation dates, locations, volumes, and download official medical certificates.
-        </p>
-      </div>
-
+      <div className={styles.header}><h1 className={styles.title}>Your Donation History</h1><p className={styles.subtitle}>Every visit you booked and every donation the blood bank recorded, with a certificate for each one received.</p></div>
+      <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.layout}>
-        {/* Left Column: History Logs table */}
-        <div ref={revealRef1 as any} className={`${styles.historySection} reveal`}>
-          <h2 className={styles.sectionTitle}>Verification Logs ({historyList.length})</h2>
-          <DataTable data={historyList} columns={columns} />
-        </div>
-
-        {/* Right Column: Statistics overview */}
-        <div ref={revealRef2 as any} className={`${styles.statsSection} reveal`}>
-          <h2 className={styles.sectionTitle}>Lifetime Analytics</h2>
-          <div className={styles.statsRow}>
-            <div className={styles.statCard}>
-              <div className={styles.statMeta}>
-                <span className={styles.statLabel}>Lifetime Donated Volume</span>
-                <span className={styles.statValue}>{(historyList.length * 0.45).toFixed(2)} Liters</span>
-              </div>
-            </div>
-
-            <div className={styles.statCard}>
-              <div className={styles.statMeta}>
-                <span className={styles.statLabel}>Total Saved Lives (Est.)</span>
-                <span className={styles.statValue} style={{ color: 'var(--crimson)' }}>
-                  {historyList.length * 3} lives
-                </span>
-              </div>
-            </div>
-
-            <div className={styles.statCard}>
-              <div className={styles.statMeta}>
-                <span className={styles.statLabel}>Average Interval Rate</span>
-                <span className={styles.statValue}>89 days</span>
-              </div>
-            </div>
-
-            <div className={styles.statCard}>
-              <div className={styles.statMeta}>
-                <span className={styles.statLabel}>Deferral Clearance</span>
-                <span className={styles.statValue} style={{ color: 'var(--status-adequate)' }}>
-                  Cleared
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <section className={styles.historySection} aria-labelledby="log"><h2 id="log" className={styles.sectionTitle}>{data ? plural(data.length, 'Record') : 'Records'}</h2>
+          <DataTable data={data ?? []} columns={columns} loading={!data && !error} emptyTitle="No donations yet" emptyMessage="Your first visit will appear here once you book it." /></section>
+        <section className={styles.statsSection} aria-labelledby="sum"><h2 id="sum" className={styles.sectionTitle}>In Total</h2>
+          <dl className={styles.statsRow}>{stats.map(([label, value, color]) => <div key={label} className={`${styles.statCard} ${styles.statMeta}`}><dt className={styles.statLabel}>{label}</dt><dd className={styles.statValue} style={{ color }}>{data ? value : '—'}</dd></div>)}</dl></section>
       </div>
+      {open && <Certificate donation={open} me={me} close={() => setOpen(undefined)} />}
     </div>
   );
 }

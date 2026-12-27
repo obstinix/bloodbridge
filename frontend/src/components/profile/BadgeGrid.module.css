@@ -75,3 +75,9 @@
 .lockedIcon {
   color: var(--ink-subtle);
 }
+
+.grid { list-style: none; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.locked { opacity: 1; filter: none; }
+.locked .iconWrapper { opacity: 0.5; }
+.progress { margin-top: auto; font-family: var(--font-mono); font-size: var(--text-micro); color: var(--ink-muted); }
+.unlocked .progress { color: var(--status-adequate); }

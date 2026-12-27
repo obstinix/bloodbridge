@@ -1,228 +1,76 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import StatsCard from '@/components/StatsCard/StatsCard';
-import DonationHeatmap from '@/components/profile/DonationHeatmap';
+import React, { useEffect, useState } from 'react';
 import BadgeGrid from '@/components/profile/BadgeGrid';
-import { useCountUp } from '@/hooks/useCountUp';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
+import DonationHeatmap from '@/components/profile/DonationHeatmap';
+import Button from '@/components/Button/Button';
+import Count from '@/components/Count/Count';
+import ServerNotice from '@/components/Notice/Notice';
+import { useApi, type Donation } from '@/lib/api';
+import { badges } from '@/lib/badges';
+import { day, daysFrom, isoDay, plural } from '@/lib/format';
+import { useSession } from '@/lib/session';
 import styles from './impact.module.css';
 
-
+const RADIUS = 90, AROUND = 2 * Math.PI * RADIUS;
 
 export default function DonorImpactPage() {
-  const [donationsCount, setDonationsCount] = useState(7);
-  const [triggerCount, setTriggerCount] = useState(false);
-
-  useEffect(() => {
-    // Read from localStorage
-    const savedSettings = localStorage.getItem('bb_settings');
-    const userStr = localStorage.getItem('user');
-    let donations = 7;
-    if (userStr) {
-      try {
-        const parsedUser = JSON.parse(userStr);
-        if (parsedUser.role === 'donor') {
-          // Keep default mock stats
-        }
-      } catch (e) {}
-    }
-    setDonationsCount(donations);
-    setTriggerCount(true);
-
-    // Save impact metadata
-    localStorage.setItem(
-      'bb_impact',
-      JSON.stringify({
-        totalDonations: donations,
-        livesSaved: donations * 3,
-        lifetimeVolume: (donations * 0.45).toFixed(1) + 'L',
-      })
-    );
-  }, []);
-
-  // Animate counters
-  const animatedLives = useCountUp(donationsCount * 3, 1500, triggerCount);
-  const animatedDonations = useCountUp(donationsCount, 1200, triggerCount);
-  const animatedUnits = useCountUp(donationsCount * 450, 1400, triggerCount);
-  const animatedStreak = useCountUp(14, 1000, triggerCount);
-
-  // SVG progress ring
-  const RING_RADIUS = 90;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-  const LIVES_TARGET = 75;
-  const livesTotal = donationsCount * 3;
-  const ringPercent = Math.min(livesTotal / LIVES_TARGET, 1);
-  const targetOffset = RING_CIRCUMFERENCE * (1 - ringPercent);
-  const [dashOffset, setDashOffset] = useState(RING_CIRCUMFERENCE);
-
-  useEffect(() => {
-    if (!triggerCount) return;
-    // Delay slightly so the initial full-offset renders first
-    const raf = requestAnimationFrame(() => {
-      setDashOffset(targetOffset);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [triggerCount, targetOffset]);
-
-  const revealRef1 = useScrollReveal();
-  const revealRef2 = useScrollReveal();
-
-
-
-  const journeyTimeline = [
-    {
-      id: 'j1',
-      date: '2026-05-12',
-      facility: 'City Central Donor Hub',
-      context: 'Emergency surgery response (O- critical)',
-      type: 'emergency',
-    },
-    {
-      id: 'j2',
-      date: '2026-02-18',
-      facility: 'Apollo General Hospital',
-      context: 'Scheduled procedure reservation',
-      type: 'scheduled',
-    },
-    {
-      id: 'j3',
-      date: '2025-11-05',
-      facility: 'Bandra Blood Bank Center',
-      context: 'Routine blood bank storage supply',
-      type: 'stored',
-    },
-  ];
-
-  // Milestone check: Marathon donor (10)
-  const milestoneTarget = 10;
-  const milestonePercent = Math.min((donationsCount / milestoneTarget) * 100, 100);
+  const me = useSession().me!;
+  const { data, error, reload } = useApi<Donation[]>('/donations');
+  const given = data?.filter((d) => d.status === 'completed') ?? [];
+  const all = badges(me, data ?? []);
+  const goal = [1, 5, 10, 25, 50, 100].find((n) => n > given.length) ?? given.length;
+  const next = all.find((b) => b.have < b.need && b.need > 1) ?? all.find((b) => b.have < b.need);
+  const thisYear = given.filter((d) => d.date.slice(0, 4) === isoDay().slice(0, 4)).length;
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => { if (data) { const f = requestAnimationFrame(() => setDrawn(true)); return () => cancelAnimationFrame(f); } }, [data]);
+  const since = me.last_donation ? daysFrom(me.last_donation) : undefined;
 
   return (
     <div className={styles.container}>
-      {/* Header */}
-      <div className={styles.header}>
-        <h1 className={styles.title}>Your Impact Journey</h1>
-        <p className={styles.subtitle}>Supervise your active achievements and logged donations history.</p>
-      </div>
-
-      {/* Progress Ring */}
+      <div className={styles.header}><h1 className={styles.title}>Your Impact Journey</h1><p className={styles.subtitle}>Counted from donations the blood bank recorded. Nothing here is estimated.</p></div>
+      <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.ringSection}>
         <div className={styles.ringWrapper}>
-          <svg
-            className={styles.ringSvg}
-            width="220"
-            height="220"
-            viewBox="0 0 220 220"
-            aria-label={`Impact score: ${livesTotal} lives contributed out of ${LIVES_TARGET} target`}
-          >
-            {/* Track */}
-            <circle
-              className={styles.ringTrack}
-              cx="110"
-              cy="110"
-              r={RING_RADIUS}
-              fill="none"
-              strokeWidth="12"
-            />
-            {/* Progress */}
-            <circle
-              className={styles.ringProgress}
-              cx="110"
-              cy="110"
-              r={RING_RADIUS}
-              fill="none"
-              strokeWidth="12"
-              strokeLinecap="round"
-              strokeDasharray={RING_CIRCUMFERENCE}
-              strokeDashoffset={dashOffset}
-              transform="rotate(-90 110 110)"
-            />
+          <svg className={styles.ringSvg} width="220" height="220" viewBox="0 0 220 220" role="img" aria-label={`${given.length} of ${goal} donations`}>
+            <circle className={styles.ringTrack} cx="110" cy="110" r={RADIUS} fill="none" strokeWidth="12" />
+            {given.length > 0 && <circle className={styles.ringProgress} cx="110" cy="110" r={RADIUS} fill="none" strokeWidth="12" strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={drawn ? AROUND * (1 - given.length / goal) : AROUND} transform="rotate(-90 110 110)" />}
           </svg>
-          <div className={styles.ringCenter}>
-            <span className={styles.ringValue}>{animatedLives}</span>
-            <span className={styles.ringLabel}>lives impacted</span>
-          </div>
+          <div className={styles.ringCenter}><span className={styles.ringValue}><Count value={data && given.length} duration={1200} /></span><span className={styles.ringLabel}>of {goal} donations</span></div>
         </div>
-
-        {/* Breakdown Row */}
-        <div className={styles.breakdownRow}>
-          <div className={styles.breakdownItem}>
-            <span className={styles.breakdownValue}>{animatedDonations}</span>
-            <span className={styles.breakdownLabel}>Total Donations</span>
-          </div>
-          <div className={styles.breakdownItem}>
-            <span className={styles.breakdownValue}>{animatedUnits}<small className={styles.breakdownUnit}>ml</small></span>
-            <span className={styles.breakdownLabel}>Total Units</span>
-          </div>
-          <div className={styles.breakdownItem}>
-            <span className={styles.breakdownValue}>{animatedLives}</span>
-            <span className={styles.breakdownLabel}>Lives Impacted</span>
-          </div>
-          <div className={styles.breakdownItem}>
-            <span className={styles.breakdownValue}>{animatedStreak}<small className={styles.breakdownUnit}>d</small></span>
-            <span className={styles.breakdownLabel}>Streak</span>
-          </div>
-        </div>
+        <dl className={styles.breakdownRow}>
+          {([['Donations', data && given.length], ['This Year', data && thisYear], ['People Helped, at Most', data && given.length * 3], ['Days Since the Last', data && since]] as const).map(([label, value]) => (
+            <div key={label} className={styles.breakdownItem}><dd className={styles.breakdownValue}>{label.startsWith('Days') && data && since === undefined ? 'None yet' : <Count value={value} duration={1200} />}</dd><dt className={styles.breakdownLabel}>{label}</dt></div>
+          ))}
+        </dl>
+        <p className={styles.fine}>Each donation can help up to three people. Nobody can say exactly how many it did.</p>
       </div>
-
-      {/* Row 1: Hero Stats */}
-      <div className={`${styles.statsGrid} stagger`}>
-        <StatsCard value={animatedLives} label="Lives Saved (Est.)" status="critical" />
-        <StatsCard value={animatedDonations} label="Total Donations" status="adequate" />
-        <StatsCard value={`${(donationsCount * 0.45).toFixed(1)}L`} label="Lifetime Volume" status="adequate" />
-      </div>
-
-      {/* Row 2: Split Layout */}
       <div className={styles.layout}>
-        {/* Left: Donation Journey */}
-        <div ref={revealRef1 as any} className={`${styles.panel} reveal`}>
-          <h2 className={styles.panelTitle}>Donation Journey Timeline</h2>
-          <div className={`${styles.timeline} stagger`}>
-            {journeyTimeline.map((item) => (
-              <div key={item.id} className={`${styles.timelineItem} reveal`}>
-                <div
-                  className={`${styles.timelineDot} ${
-                    item.type === 'emergency'
-                      ? styles.dotEmergency
-                      : item.type === 'scheduled'
-                      ? styles.dotScheduled
-                      : styles.dotStored
-                  }`}
-                />
-                <div className={styles.timelineMeta}>
-                  <span>{item.date}</span>
-                  <span style={{ textTransform: 'uppercase', fontSize: '9px', fontWeight: 'bold' }}>{item.type}</span>
-                </div>
-                <span className={styles.facility}>{item.facility}</span>
-                <span className={styles.context}>{item.context}</span>
-              </div>
+        <section className={styles.panel} aria-labelledby="journey">
+          <h2 id="journey" className={styles.panelTitle}>Donation Journey</h2>
+          <ol className={styles.timeline}>
+            {given.slice(0, 6).map((d, i) => (
+              <li key={d.id} className={styles.timelineItem}>
+                <div className={`${styles.timelineDot} ${i === 0 ? styles.dotEmergency : styles.dotStored}`} />
+                <div className={styles.timelineMeta}><span>{day(d.date)}</span><span>{i === given.length - 1 ? 'First donation' : i === 0 ? 'Latest' : ''}</span></div>
+                <span className={styles.facility}>{d.centre?.name.replace(' (demo)', '') ?? 'Blood bank'}</span>
+                <span className={styles.context}>{d.centre?.city ?? 'Recorded by staff'}</span>
+              </li>
             ))}
-          </div>
-        </div>
-
-        {/* Right: Achievements Grid */}
-        <div ref={revealRef2 as any} className={`${styles.panel} reveal`}>
-          <BadgeGrid />
-        </div>
+          </ol>
+          {data && given.length === 0 && <div className={styles.none}><p>Your journey starts with your first donation.</p><Button size="sm" href="/dashboard/donor/donate">Donate Now</Button></div>}
+          {given.length > 6 && <Button variant="ghost" size="sm" href="/dashboard/donor/history">See all {given.length}</Button>}
+        </section>
+        <div className={styles.panel}><BadgeGrid badges={all} /></div>
       </div>
-
-      {/* Row 3: Next Milestone */}
-      <div className={styles.milestoneBox}>
-        <div className={styles.milestoneHeader}>
-          <span>Next Milestone: Marathon Giver Badge</span>
-          <span>{donationsCount} / {milestoneTarget} Donations</span>
+      {next && data && (
+        <div className={styles.milestoneBox}>
+          <div className={styles.milestoneHeader}><span>Next badge: {next.name}</span><span>{next.have} of {next.need}</span></div>
+          <div className={styles.progressBar} role="progressbar" aria-label={next.name} aria-valuenow={next.have} aria-valuemin={0} aria-valuemax={next.need}><div className={styles.progressFill} style={{ width: `${(100 * next.have) / next.need}%` }} /></div>
+          <p className={styles.fine}>{plural(next.need - next.have, 'more donation')} to go. {next.rule}.</p>
         </div>
-        <div className={styles.progressBar}>
-          <div className={styles.progressFill} style={{ width: `${milestonePercent}%` }} />
-        </div>
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 'var(--text-small)', color: 'var(--ink-muted)' }}>
-          You are <span style={{ color: 'var(--status-adequate)', fontWeight: 'bold' }}>{milestoneTarget - donationsCount} donations away</span> from achieving your Marathon Giver tier!
-        </p>
-      </div>
-
-      {/* Donation Activity Calendar */}
-      <DonationHeatmap />
+      )}
+      {data && <DonationHeatmap donations={data} rest={me.sex === 'male' ? 90 : 120} />}
     </div>
   );
 }
