@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import TopNav from '@/components/TopNav/TopNav';
 import DashboardSidebar from '@/components/DashboardSidebar/DashboardSidebar';
@@ -16,7 +16,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { me, error, refresh } = useSession();
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => setCollapsed(localStorage.getItem(COLLAPSED) === '1'), []);
-  const toggle = () => { localStorage.setItem(COLLAPSED, collapsed ? '0' : '1'); setCollapsed(!collapsed); };
+  const main = useRef<HTMLElement>(null);
+  const toggle = () => {
+    localStorage.setItem(COLLAPSED, collapsed ? '0' : '1');
+    // Slides only for this click. A permanent transition would also run when the window is resized.
+    main.current?.setAttribute('data-sliding', '');
+    setTimeout(() => main.current?.removeAttribute('data-sliding'), 300);
+    setCollapsed(!collapsed);
+  };
 
   // Each role has its own pages. The server checks this too, on every request.
   const area = path.match(/^\/dashboard\/(donor|hospital|admin)/)?.[1];
@@ -30,7 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className={styles.dashboardRoot}>
       <TopNav />
       {me && <DashboardSidebar me={me} collapsed={collapsed} onToggle={toggle} />}
-      <main id="main" tabIndex={-1} className={`${styles.mainContent} ${collapsed ? styles.wide : ''}`}>
+      <main ref={main} id="main" tabIndex={-1} className={`${styles.mainContent} ${collapsed ? styles.wide : ''}`}>
         {me && !wrong ? children : (
           <div className={styles.gate}>
             {!error && <p>{me === undefined ? 'Opening your dashboard' : 'Taking you to the right page'}</p>}
