@@ -1,342 +1,91 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import BloodTypeBadge, { BloodType } from '@/components/BloodTypeBadge/BloodTypeBadge';
+import React, { useEffect, useRef, useState } from 'react';
+import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import Button from '@/components/Button/Button';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
+import ServerNotice from '@/components/Notice/Notice';
+import { api, useApi, type Centres, type Group, type StockGroup } from '@/lib/api';
+import { givers } from '@/lib/blood';
+import { ago, nice, plural } from '@/lib/format';
+import { useAction } from '@/lib/useAction';
 import styles from './alerts.module.css';
 
-interface Alert {
-  bloodType: BloodType;
-  currentUnits: number;
-  maxCapacity: number;
-  forecastPoints: number[]; // 7 points
-  daysUntilCritical: number; // 0 if already critical, or N days
-  predictedMinUnits: number;
-  severity: 'critical' | 'warning';
-  title: string;
+interface Alert extends StockGroup { critical_at: number; per_week: number; history: number[]; ahead: number[]; days_to_critical: number | null; donors_ready: number; same_group_ready: number }
+interface Reminder { id: number; blood_group: Group; note: string; created_at: string }
+
+/** Four weeks behind and two ahead. The dashed line is the critical level. */
+function Trend({ alert }: { alert: Alert }) {
+  const w = 160, h = 56, top = Math.max(...alert.history, alert.critical_at * 1.6, 1);
+  const x = (i: number) => 4 + (i * (w - 8)) / (alert.history.length + alert.ahead.length - 1), y = (v: number) => h - 4 - (v / top) * (h - 8);
+  const now = alert.history.length - 1, color = alert.level === 'critical' ? 'var(--crimson-text)' : 'var(--status-low)';
+  const line = (values: number[], from: number) => values.map((v, i) => `${x(from + i)},${y(v)}`).join(' ');
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className={styles.sparklineWrapper} role="img" aria-label={`Stock went from ${alert.history[0]} to ${alert.units} units in four weeks, and may reach ${alert.ahead.at(-1)} in two more`}>
+      <line x1={0} x2={w} y1={y(alert.critical_at)} y2={y(alert.critical_at)} stroke="var(--ink-subtle)" strokeDasharray="3 3" />
+      <polyline fill="none" stroke={color} strokeWidth="2" points={line(alert.history, 0)} />
+      <polyline fill="none" stroke={color} strokeWidth="2" strokeDasharray="2 4" strokeLinecap="round" points={line([alert.units, ...alert.ahead], now)} />
+      <circle cx={x(now)} cy={y(alert.units)} r="3.5" fill={color} />
+    </svg>
+  );
 }
 
-interface Reminder {
-  id: string;
-  bloodType: BloodType;
-  severity: string;
-  createdAt: string;
-  note: string;
-}
-
-const THRESHOLDS = { critical: 0.2, low: 0.4 };
-
-// Mock data structure to analyze and generate alerts
-const MOCK_INVENTORY_ALERTS = [
-  { bloodType: 'O-' as BloodType, units: 9, maxCapacity: 200, forecast: [9, 8, 7, 5, 4, 3, 2] },
-  { bloodType: 'AB-' as BloodType, units: 11, maxCapacity: 100, forecast: [11, 10, 9, 8, 7, 6, 5] },
-  { bloodType: 'B-' as BloodType, units: 22, maxCapacity: 200, forecast: [22, 20, 18, 15, 12, 10, 8] },
-  { bloodType: 'A-' as BloodType, units: 48, maxCapacity: 200, forecast: [48, 45, 43, 39, 36, 33, 30] },
-  { bloodType: 'AB+' as BloodType, units: 89, maxCapacity: 200, forecast: [89, 85, 82, 77, 73, 70, 68] },
-];
-
-export default function PredictiveAlertsPage() {
-  const [alerts, setAlerts] = useState<Alert[]>([]);
-  const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [activeCampaignAlert, setActiveCampaignAlert] = useState<Alert | null>(null);
-  const [campaignText, setCampaignText] = useState<string>('');
-  const [copied, setCopied] = useState<boolean>(false);
-
-  const revealRefGrid = useScrollReveal();
-  const revealRefReminders = useScrollReveal();
-
+function Campaign({ alert, close }: { alert: Alert; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { data } = useApi<Centres>('/public/centres');
+  const [text, setText] = useState<string>();
+  const [copied, setCopied] = useState('');
+  useEffect(() => { dialog.current?.showModal(); }, []);
   useEffect(() => {
-    // Generate alerts based on threshold analysis
-    const generated: Alert[] = MOCK_INVENTORY_ALERTS.map(item => {
-      const critLimit = item.maxCapacity * THRESHOLDS.critical;
-      const warningLimit = item.maxCapacity * THRESHOLDS.low;
-      
-      let daysUntilCritical = -1;
-      let predictedMinUnits = Math.min(...item.forecast);
+    if (data && text === undefined) setText(`Subject: ${nice(alert.blood_group)} blood is needed\n\nThe blood bank holds ${plural(alert.units, 'unit')} of ${nice(alert.blood_group)}, against the ${alert.target} it aims for.\nDonors with ${givers(alert.blood_group).map(nice).join(', ')} can help patients of this group.\n\n${data.centres.length ? `Where to give:\n${data.centres.map((c) => `- ${c.name}, ${c.city}`).join('\n')}\n\n` : ''}Book a visit: ${location.origin}${process.env.NEXT_PUBLIC_BASE_PATH}/dashboard/donor/schedule/`);
+  }, [data, text, alert]);
+  const copy = async () => { try { await navigator.clipboard.writeText(text ?? ''); setCopied('Copied. Send it from your own email or messages.'); } catch { setCopied('Copying was blocked. Select the text and copy it yourself.'); } };
+  return (
+    <dialog ref={dialog} className={`${styles.modal} ${styles.dialog}`} onClose={close} aria-labelledby="campaign">
+      <h2 id="campaign" className={styles.modalTitle}>Appeal for {nice(alert.blood_group)}</h2>
+      <p className={styles.subtitle}>BloodBridge does not send messages. Edit this text, then copy it.</p>
+      <textarea aria-label="Appeal text" className={styles.textarea} value={text ?? ''} onChange={(e) => setText(e.target.value)} />
+      <p role="status" className={styles.subtitle}>{copied}</p>
+      <div className={styles.modalActions}><Button variant="outline" onClick={() => dialog.current?.close()}>Close</Button><Button disabled={!text} onClick={() => void copy()}>Copy Text</Button></div>
+    </dialog>
+  );
+}
 
-      // Find first index where forecast drops below critical limit
-      for (let d = 0; d < item.forecast.length; d++) {
-        if (item.forecast[d] < critLimit) {
-          daysUntilCritical = d;
-          break;
-        }
-      }
-
-      const isCurrentlyCritical = item.units < critLimit;
-      const isCurrentlyWarning = item.units < warningLimit;
-
-      let severity: 'critical' | 'warning' = 'warning';
-      let title = '';
-
-      if (isCurrentlyCritical || (daysUntilCritical >= 0 && daysUntilCritical <= 3)) {
-        severity = 'critical';
-        title = isCurrentlyCritical 
-          ? `CRITICAL SHORTAGE ACTIVE` 
-          : `PREDICTED CRITICAL IN ${daysUntilCritical} DAYS`;
-      } else {
-        severity = 'warning';
-        title = isCurrentlyWarning 
-          ? `LOW STOCK WARNING ACTIVE` 
-          : `PREDICTED DEPLOYMENT IN ${daysUntilCritical >= 0 ? daysUntilCritical : 7} DAYS`;
-      }
-
-      return {
-        bloodType: item.bloodType,
-        currentUnits: item.units,
-        maxCapacity: item.maxCapacity,
-        forecastPoints: item.forecast,
-        daysUntilCritical: daysUntilCritical >= 0 ? daysUntilCritical : 7,
-        predictedMinUnits,
-        severity,
-        title,
-      };
-    });
-
-    setAlerts(generated);
-
-    // Read reminders from localStorage
-    const savedReminders = localStorage.getItem('bb_reminders');
-    if (savedReminders) {
-      try {
-        setReminders(JSON.parse(savedReminders));
-      } catch (e) {}
-    } else {
-      const defaultReminders = [
-        {
-          id: 'rem-1',
-          bloodType: 'O-' as BloodType,
-          severity: 'critical',
-          createdAt: '2026-06-08 14:32',
-          note: 'Emergency donor call scheduled for O- group.'
-        }
-      ];
-      setReminders(defaultReminders);
-      localStorage.setItem('bb_reminders', JSON.stringify(defaultReminders));
-    }
-  }, []);
-
-  const handleSetReminder = (alert: Alert) => {
-    const newReminder: Reminder = {
-      id: `rem-${Date.now()}`,
-      bloodType: alert.bloodType,
-      severity: alert.severity,
-      createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      note: `Monitor stock decay. Predicted minimum: ${alert.predictedMinUnits} units.`
-    };
-    
-    const updated = [newReminder, ...reminders];
-    setReminders(updated);
-    localStorage.setItem('bb_reminders', JSON.stringify(updated));
-  };
-
-  const handleDeleteReminder = (id: string) => {
-    const updated = reminders.filter(r => r.id !== id);
-    setReminders(updated);
-    localStorage.setItem('bb_reminders', JSON.stringify(updated));
-  };
-
-  const openCampaignModal = (alert: Alert) => {
-    setActiveCampaignAlert(alert);
-    const template = `Subject: Urgent Blood Donation Drive — Type ${alert.bloodType} Needed
-
-BloodBridge is projecting a critical shortage of ${alert.bloodType} within ${alert.daysUntilCritical} days.
-Your donation today can directly save lives.
-
-Nearest centre: City Central Donor Hub
-Walk-ins accepted daily 8AM–6PM
-Register at bloodbridge.app/donate`;
-    setCampaignText(template);
-    setCopied(false);
-  };
-
-  const copyCampaignToClipboard = () => {
-    navigator.clipboard.writeText(campaignText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  // Renders the mini sparkline SVG
-  const renderSparkline = (points: number[], maxCapacity: number, severity: 'critical' | 'warning') => {
-    const width = 120;
-    const height = 40;
-    const padding = 4;
-    
-    // Scale points to fit the height
-    const maxVal = maxCapacity;
-    const minVal = 0;
-    const yRange = maxVal - minVal;
-    
-    const xStep = (width - padding * 2) / (points.length - 1);
-    
-    const svgPoints = points.map((p, i) => {
-      const x = padding + i * xStep;
-      const y = height - padding - ((p - minVal) / yRange) * (height - padding * 2);
-      return `${x},${y}`;
-    }).join(' ');
-
-    // Threshold lines
-    const threshPercent = severity === 'critical' ? THRESHOLDS.critical : THRESHOLDS.low;
-    const threshVal = maxCapacity * threshPercent;
-    const threshY = height - padding - ((threshVal - minVal) / yRange) * (height - padding * 2);
-
-    const strokeColor = severity === 'critical' ? 'var(--status-critical)' : 'var(--status-low)';
-
-    return (
-      <svg width={width} height={height} className={styles.sparklineWrapper}>
-        {/* Threshold indicator line */}
-        <line 
-          x1={0} 
-          y1={threshY} 
-          x2={width} 
-          y2={threshY} 
-          stroke="var(--hairline-strong)" 
-          strokeDasharray="3 3" 
-        />
-        {/* Trend Polyline */}
-        <polyline
-          fill="none"
-          stroke={strokeColor}
-          strokeWidth="2"
-          points={svgPoints}
-        />
-        {/* Last data point dot */}
-        {points.length > 0 && (
-          <circle
-            cx={padding + (points.length - 1) * xStep}
-            cy={height - padding - ((points[points.length - 1] - minVal) / yRange) * (height - padding * 2)}
-            r="3"
-            fill={strokeColor}
-          />
-        )}
-      </svg>
-    );
-  };
+export default function AlertsPage() {
+  const { data, error, reload } = useApi<Alert[]>('/admin/alerts');
+  const reminders = useApi<Reminder[]>('/admin/reminders');
+  const [appeal, setAppeal] = useState<Alert>();
+  const { busy, error: failed, run } = useAction();
+  const title = (a: Alert) => (a.level === 'critical' ? 'Critical now' : a.days_to_critical !== null ? `Critical in about ${plural(a.days_to_critical, 'day')}` : 'Low');
+  const remind = (a: Alert) => void run(async () => { await api('POST', '/admin/reminders', { blood_group: a.blood_group, note: `Check the stock. It was ${plural(a.units, 'unit')}, with ${a.per_week} leaving each week.` }); await reminders.reload(); });
+  const resolve = (r: Reminder) => void run(async () => { await api('DELETE', `/admin/reminders/${r.id}`); await reminders.reload(); });
 
   return (
     <div className={styles.container}>
-      {/* Header */}
-      <div className={styles.header}>
-        <h1 className={styles.title}>Predictive Shortage Alerts</h1>
-        <p className={styles.subtitle}>
-          Machine learning algorithms forecasting demand trends. Below alerts reflect simulated inventory drops within the next 14 days.
-        </p>
-      </div>
-
-      {/* Alerts Grid */}
-      <div ref={revealRefGrid as any} className={`${styles.alertsGrid} stagger reveal`}>
-        {alerts.map((alert) => {
-          const isCritical = alert.severity === 'critical';
-          const cardBorderColor = isCritical ? 'var(--status-critical)' : 'var(--status-low)';
-          
+      <div className={styles.header}><h1 className={styles.title}>Shortage Alerts</h1><p className={styles.subtitle}>Groups that are short now, or will be within two weeks if blood keeps leaving at the average of the last four weeks and none comes in. It is a warning, not a prediction.</p></div>
+      <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
+      {failed && <p role="alert" className={styles.problem}>{failed.message}</p>}
+      <div className={`${styles.alertsGrid} stagger`}>
+        {data?.map((a) => {
+          const bad = a.level === 'critical', tone = bad ? 'var(--status-critical)' : 'var(--status-low)';
           return (
-            <div 
-              key={alert.bloodType} 
-              className={`${styles.alertCard} reveal`}
-              style={{ borderLeft: `3px solid ${cardBorderColor}` }}
-            >
-              <div className={styles.cardHeader}>
-                <BloodTypeBadge type={alert.bloodType} size="md" />
-                <span className={`${styles.severityChip} ${isCritical ? styles.chipCritical : styles.chipWarning}`}>
-                  {alert.title}
-                </span>
-              </div>
-
+            <article key={a.blood_group} className={`${styles.alertCard} reveal`} style={{ borderLeft: `3px solid ${tone}` }}>
+              <div className={styles.cardHeader}><BloodTypeBadge type={a.blood_group} /><h2 className={`${styles.severityChip} ${bad ? styles.chipCritical : styles.chipWarning}`}>{title(a)}</h2></div>
               <div className={styles.cardBody}>
-                <div className={styles.metrics}>
-                  <span className={styles.metricLabel}>Current stock level</span>
-                  <span className={styles.metricValue}>{alert.currentUnits} / {alert.maxCapacity} units</span>
-                  
-                  <span className={styles.metricLabel} style={{ marginTop: 'var(--space-2)' }}>Forecasted minimum</span>
-                  <span className={styles.metricValue} style={{ color: cardBorderColor }}>
-                    {alert.predictedMinUnits} units
-                  </span>
-                </div>
-
-                {renderSparkline(alert.forecastPoints, alert.maxCapacity, alert.severity)}
+                <dl className={styles.metrics}><dt className={styles.metricLabel}>In stock</dt><dd className={styles.metricValue}>{a.units} of {a.target}</dd><dt className={styles.metricLabel}>Leaving each week</dt><dd className={styles.metricValue}>{a.per_week}</dd><dt className={styles.metricLabel}>Donors ready to help</dt><dd className={styles.metricValue}>{a.donors_ready}{a.same_group_ready ? `, ${a.same_group_ready} of this group` : ''}</dd></dl>
+                <Trend alert={a} />
               </div>
-
-              <div className={styles.cardActions}>
-                <Button 
-                  variant="primary" 
-                  size="sm"
-                  onClick={() => openCampaignModal(alert)}
-                >
-                  Launch Campaign
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => handleSetReminder(alert)}
-                >
-                  Set Reminder
-                </Button>
-              </div>
-            </div>
+              <div className={styles.cardActions}><Button size="sm" onClick={() => setAppeal(a)}>Write an Appeal</Button><Button variant="outline" size="sm" disabled={busy} onClick={() => remind(a)}>Add Reminder</Button></div>
+            </article>
           );
         })}
       </div>
-
-      {/* Reminders List */}
-      <div ref={revealRefReminders as any} className={`${styles.remindersSection} reveal`}>
-        <h2 className={styles.remindersTitle}>Active Monitoring Reminders</h2>
-        {reminders.length === 0 ? (
-          <p style={{ fontFamily: 'var(--font-ui)', color: 'var(--ink-muted)', fontSize: 'var(--text-small)' }}>
-            No monitoring reminders set.
-          </p>
-        ) : (
-          <div className={styles.reminderTimeline}>
-            {reminders.map((rem) => (
-              <div key={rem.id} className={styles.reminderItem}>
-                <div 
-                  className={styles.reminderDot} 
-                  style={{ backgroundColor: rem.severity === 'critical' ? 'var(--status-critical)' : 'var(--status-low)' }}
-                />
-                <div className={styles.reminderContent}>
-                  <span className={styles.reminderText}>
-                    Verify supply for Group <strong style={{ fontFamily: 'var(--font-mono)' }}>{rem.bloodType}</strong>. {rem.note}
-                  </span>
-                  <span className={styles.reminderMeta}>Created: {rem.createdAt}</span>
-                </div>
-                <button 
-                  className={styles.deleteBtn}
-                  onClick={() => handleDeleteReminder(rem.id)}
-                >
-                  Resolve
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Campaign Draft Modal */}
-      {activeCampaignAlert && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalTitle}>Campaign Draft (Type {activeCampaignAlert.bloodType})</div>
-            <textarea
-              className={styles.textarea}
-              value={campaignText}
-              onChange={(e) => setCampaignText(e.target.value)}
-            />
-            <div className={styles.modalActions}>
-              <Button 
-                variant="outline" 
-                onClick={() => setActiveCampaignAlert(null)}
-              >
-                Close
-              </Button>
-              <Button 
-                variant="primary" 
-                onClick={copyCampaignToClipboard}
-              >
-                {copied ? 'Copied!' : 'Copy to Clipboard'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      {data?.length === 0 && <p className={styles.clear}>No group is short, and none should be in the next two weeks.</p>}
+      <section className={styles.remindersSection} aria-labelledby="reminders">
+        <h2 id="reminders" className={styles.remindersTitle}>Reminders</h2>
+        {reminders.data?.length === 0 && <p className={styles.subtitle}>Nothing to follow up. Every administrator sees the same list.</p>}
+        <div className={styles.reminderTimeline}>{reminders.data?.map((r) => <div key={r.id} className={styles.reminderItem}><div className={styles.reminderDot} style={{ backgroundColor: 'var(--status-low)' }} /><div className={styles.reminderContent}><span className={styles.reminderText}><strong>{nice(r.blood_group)}</strong> {r.note}</span><span className={styles.reminderMeta}>Added {ago(r.created_at)}</span></div><button className={styles.deleteBtn} disabled={busy} onClick={() => resolve(r)} aria-label={`Mark the ${nice(r.blood_group)} reminder as done`}>Done</button></div>)}</div>
+      </section>
+      {appeal && <Campaign alert={appeal} close={() => setAppeal(undefined)} />}
     </div>
   );
 }

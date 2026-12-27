@@ -61,7 +61,7 @@
 .activeChip {
   background-color: var(--crimson-ghost);
   border-color: var(--crimson);
-  color: var(--crimson-soft);
+  color: var(--crimson-text);
 }
 
 .chartWrapper {
@@ -86,3 +86,12 @@
   color: var(--ink);
   margin-bottom: var(--space-1);
 }
+
+.explain { font-size: var(--text-small); color: var(--ink-muted); max-width: 80ch; }
+.explain strong { color: var(--ink); font-weight: var(--weight-semibold); }
+.header { flex-wrap: wrap; gap: var(--space-3); }
+.chips { flex-wrap: wrap; }
+.chip { min-height: 28px; }
+
+/* A chart learns its new width a moment after the page does. Until then it stays inside its box. */
+.chartWrapper { overflow: hidden; min-width: 0; }

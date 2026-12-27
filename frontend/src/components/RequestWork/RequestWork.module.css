@@ -1,0 +1,21 @@
+.card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--hairline); border-left: 3px solid var(--status-adequate); border-radius: var(--radius-lg); background-color: var(--canvas-raised); font-size: var(--text-small); }
+.card[data-level='critical'] { border-left-color: var(--status-critical); }
+.card[data-level='urgent'] { border-left-color: var(--status-low); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.top h3 { flex: 1; font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--ink); }
+.level { font-size: var(--text-micro); font-weight: var(--weight-bold); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--status-adequate); }
+.card[data-level='critical'] .level { color: var(--crimson-text); }
+.card[data-level='urgent'] .level { color: var(--status-low); }
+.meta, .note { color: var(--ink-muted); }
+.note { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background-color: var(--canvas); color: var(--ink-body); }
+.offers { list-style: none; display: grid; gap: var(--space-2); }
+.offers li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--ink); }
+.offers a { font-family: var(--font-mono); color: var(--crimson-text); text-decoration: underline; text-underline-offset: 3px; }
+.issue { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
+.issue label { display: grid; gap: 2px; justify-items: center; font-family: var(--font-mono); font-weight: var(--weight-bold); color: var(--ink); }
+.issue input { width: 56px; height: 40px; border: 1px solid var(--hairline-mid); border-radius: var(--radius-sm); background-color: var(--canvas); color: var(--ink); color-scheme: dark; font: inherit; text-align: center; }
+.issue small { font-weight: 400; font-size: var(--text-micro); color: var(--ink-muted); }
+.send { display: grid; gap: 4px; margin-left: auto; justify-items: end; }
+.error { color: var(--crimson-text); }
+
+.issue label { position: relative; }

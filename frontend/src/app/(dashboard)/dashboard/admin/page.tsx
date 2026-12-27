@@ -1,290 +1,156 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import StatsCard from '@/components/StatsCard/StatsCard';
-import ForecastChart from '@/components/ForecastChart/ForecastChart';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
+import Button from '@/components/Button/Button';
+import Confirm from '@/components/Confirm/Confirm';
+import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
+import Field, { Form } from '@/components/Field/Field';
+import ForecastChart, { type Forecast } from '@/components/ForecastChart/ForecastChart';
 import LiveBadge from '@/components/LiveBadge/LiveBadge';
-import { MOCK_INVENTORY, MOCK_EMERGENCY_REQUESTS } from '@/lib/mockData';
+import ServerNotice from '@/components/Notice/Notice';
+import RequestWork from '@/components/RequestWork/RequestWork';
+import StatsCard from '@/components/StatsCard/StatsCard';
+import { api, useApi, type Group, type RareType, type Role, type StaffRequest } from '@/lib/api';
+import { ago, day, GROUPS, isoDay, nice, plural } from '@/lib/format';
+import { useOverview } from '@/lib/session';
+import { useAction } from '@/lib/useAction';
 import styles from './admin.module.css';
 
-interface UserItem {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  bloodType: string;
-  status: string;
+interface Admin {
+  hospitals: { id: number; name: string; email: string; phone: string; city: string; verified: boolean }[];
+  donations: { id: number; date: string; slot: string | null; name: string; phone: string; blood_group: Group; city: string; centre: { name: string } | null }[];
+  stock: { blood_group: Group; units: number; issued_per_week: number }[]; donors: number;
+  changes: { at: string; blood_group: Group; change: number; reason: string }[];
 }
+interface Person { id: number; name: string; email: string; role: Role; city: string; blood_group: Group | null; verified: boolean; available: boolean; donations: number; rare_type: RareType | null; rare_confirmed: boolean; registered: string }
+interface Event { kind: 'joined' | 'request' | 'issued' | 'donation' | 'stock'; at: string; text: string; blood_group?: Group }
 
-interface RequestLogItem {
-  id: string;
-  hospital: string;
-  bloodType: string;
-  units: number;
-  urgency: string;
-  status: string;
-}
+const TABS = [['requests', 'Requests'], ['hospitals', 'Hospitals'], ['visits', 'Visits'], ['stock', 'Stock'], ['people', 'People']] as const;
+const KIND = { joined: ['New registration', 'var(--status-surplus)'], request: ['Request', 'var(--status-critical)'], issued: ['Units issued', 'var(--status-low)'], donation: ['Donation', 'var(--status-adequate)'], stock: ['Stock change', 'var(--ink-muted)'] } as const;
 
-interface InventoryLogItem {
-  id: string;
-  facility: string;
-  bloodType: string;
-  units: number;
-  status: string;
+function StockTools({ done }: { done: () => Promise<void> }) {
+  const move = useAction(), goal = useAction();
+  const [note, setNote] = useState('');
+  const groups = (p: object) => <select {...p} name="blood_group" defaultValue=""><option value="" disabled>Choose</option>{GROUPS.map((g) => <option key={g} value={g}>{nice(g)}</option>)}</select>;
+  return (
+    <div className={styles.tools}>
+      <Form key={`m${note}`} error={move.error} className={styles.tool} submit={(v) => void move.run(async () => { await api('POST', '/stock', { blood_group: v.blood_group, change: Number(v.change), reason: v.reason }); await done(); setNote(`Stock of ${nice(v.blood_group)} changed by ${v.change}.`); })}>
+        <h3>Correct the Stock</h3>
+        <div className={styles.toolRow}><Field label="Group" error={move.error?.fields.blood_group}>{groups}</Field><Field label="Change" hint="Such as 5 or -2" error={move.error?.fields.change}>{(p) => <input {...p} name="change" type="number" min={-100} max={100} />}</Field></div>
+        <Field label="Reason" error={move.error?.fields.reason}>{(p) => <input {...p} name="reason" maxLength={100} placeholder="Expired units removed" />}</Field>
+        {move.error && <p role="alert" className={styles.problem}>{move.error.message}</p>}
+        <Button type="submit" variant="outline" size="sm" loading={move.busy}>Save Change</Button>
+      </Form>
+      <Form key={`t${note}`} error={goal.error} className={styles.tool} submit={(v) => void goal.run(async () => { await api('POST', '/stock/target', { blood_group: v.blood_group, target: Number(v.target) }); await done(); setNote(`Target for ${nice(v.blood_group)} is now ${v.target}.`); })}>
+        <h3>Set a Target</h3>
+        <div className={styles.toolRow}><Field label="Group" error={goal.error?.fields.blood_group}>{groups}</Field><Field label="Units to hold" error={goal.error?.fields.target}>{(p) => <input {...p} name="target" type="number" min={1} max={1000} />}</Field></div>
+        <p className={styles.quiet}>A group is low at 40% of its target and critical at 20%.</p>
+        {goal.error && <p role="alert" className={styles.problem}>{goal.error.message}</p>}
+        <Button type="submit" variant="outline" size="sm" loading={goal.busy}>Save Target</Button>
+      </Form>
+      <p role="status" className={styles.saved}>{note && `✓ ${note}`}</p>
+    </div>
+  );
 }
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'users' | 'requests' | 'inventory'>('users');
-  const [user, setUser] = useState({ name: 'Admin', email: 'admin@bloodbridge.net' });
+  const overview = useOverview();
+  const admin = useApi<Admin>('/admin');
+  const requests = useApi<StaffRequest[]>('/requests');
+  const people = useApi<Person[]>('/admin/people');
+  const activity = useApi<Event[]>('/admin/activity');
+  const analytics = useApi<{ forecast: Forecast }>('/admin/analytics?days=30');
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('requests');
+  const everything = async () => { await Promise.all([admin.reload(), requests.reload(), people.reload(), activity.reload(), overview.reload()]); };
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        setUser({
-          name: parsed.name || 'Admin',
-          email: parsed.email || 'admin@bloodbridge.net',
-        });
-      } catch (e) {}
-    }
-  }, []);
+  const data = admin.data;
+  const open = requests.data?.filter((r) => r.status === 'open'), closed = requests.data?.filter((r) => r.status !== 'open');
+  const waiting = data?.hospitals.filter((h) => !h.verified);
+  const today = data?.donations.filter((d) => d.date <= isoDay());
+  const short = overview.data?.groups.filter((g) => g.level === 'critical' || g.level === 'low').sort((a, b) => a.units / a.target - b.units / b.target);
+  const error = admin.error ?? requests.error;
+  const counts = { requests: open?.length, hospitals: waiting?.length, visits: today?.length, stock: short?.length, people: people.data?.length };
 
-  // Tabs Data
-  const usersData: UserItem[] = [
-    { id: '1', name: 'John Doe', email: 'john@gmail.com', role: 'Donor', bloodType: 'O-', status: 'Active' },
-    { id: '2', name: 'City General Hospital', email: 'contact@citygeneral.org', role: 'Hospital', bloodType: 'N/A', status: 'Verified' },
-    { id: '3', name: 'Jane Smith', email: 'jane.smith@yahoo.com', role: 'Donor', bloodType: 'A+', status: 'Active' },
-    { id: '4', name: 'Apollo Emergency Care', email: 'info@apolloemergency.com', role: 'Hospital', bloodType: 'N/A', status: 'Verified' },
-    { id: '5', name: 'Robert Johnson', email: 'robert.j@gmail.com', role: 'Donor', bloodType: 'B-', status: 'Inactive' },
+  const hospitalColumns = [
+    { key: 'name' as const, header: 'Hospital', sortable: true }, { key: 'city' as const, header: 'City', sortable: true }, { key: 'email' as const, header: 'Email' }, { key: 'phone' as const, header: 'Phone' },
+    { key: 'verified' as const, header: 'Status', render: (v: boolean, h: Admin['hospitals'][number]) => (v ? <span style={{ color: 'var(--status-adequate)' }}>Confirmed</span> : <Confirm label="Confirm" ask={`Confirm ${h.name}?`} yes="Confirm" variant="primary" act={async () => { await api('POST', `/hospitals/${h.id}/verify`); await everything(); }} />) },
   ];
-
-  const requestsData: RequestLogItem[] = MOCK_EMERGENCY_REQUESTS.map((req, idx) => ({
-    id: req.id,
-    hospital: req.hospital,
-    bloodType: req.bloodType as any,
-    units: req.unitsNeeded,
-    urgency: req.urgency,
-    status: idx === 0 ? 'Pending Matches' : idx === 2 ? 'In Transit' : 'Completed',
-  }));
-
-  const inventoryData: InventoryLogItem[] = [
-    { id: '1', facility: 'City General Hospital', bloodType: 'O-', units: 9, status: 'Critical' },
-    { id: '2', facility: 'City General Hospital', bloodType: 'A+', units: 245, status: 'Adequate' },
-    { id: '3', facility: 'Apollo Emergency Care', bloodType: 'O-', units: 15, status: 'Low' },
-    { id: '4', facility: 'Apollo Emergency Care', bloodType: 'AB+', units: 89, status: 'Adequate' },
-    { id: '5', facility: 'Bandra Blood Bank Center', bloodType: 'O-', units: 3, status: 'Critical' },
+  const visitColumns = [
+    { key: 'date' as const, header: 'Day', sortable: true, render: (v: string, d: Admin['donations'][number]) => `${v === isoDay() ? 'Today' : day(v)}${d.slot ? `, ${d.slot}` : ''}` },
+    { key: 'name' as const, header: 'Donor' }, { key: 'blood_group' as const, header: 'Group', render: (v: Group) => <BloodTypeBadge type={v} size="sm" /> },
+    { key: 'centre' as const, header: 'Centre', render: (v: { name: string } | null) => v?.name.replace(' (demo)', '') ?? 'Not chosen' }, { key: 'phone' as const, header: 'Phone' },
+    { key: 'actions' as const, header: 'Record', render: (_: unknown, d: Admin['donations'][number]) => (d.date > isoDay() ? <span className={styles.quiet}>On the day</span> : <span className={styles.pair}><Confirm label="Received" ask="Add one unit to the stock?" yes="Yes, received" variant="primary" act={async () => { await api('POST', `/donations/${d.id}/complete`); await everything(); }} /><Confirm label="No Show" ask="Cancel this visit?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/donations/${d.id}/cancel`); await everything(); }} /></span>) },
   ];
-
-  // Render Table Columns
-  const userColumns = [
-    { key: 'name' as keyof UserItem, header: 'Name' },
-    { key: 'email' as keyof UserItem, header: 'Email' },
-    { key: 'role' as keyof UserItem, header: 'Role' },
-    { key: 'bloodType' as keyof UserItem, header: 'Blood Type' },
-    {
-      key: 'status' as keyof UserItem,
-      header: 'Status',
-      render: (val: any) => (
-        <span
-          style={{
-            color:
-              val === 'Active' || val === 'Verified'
-                ? 'var(--status-adequate)'
-                : 'var(--ink-muted)',
-            fontWeight: 'semibold',
-          }}
-        >
-          {val}
-        </span>
-      ),
-    },
+  const peopleColumns = [
+    { key: 'name' as const, header: 'Name', sortable: true }, { key: 'role' as const, header: 'Role', sortable: true, render: (v: string) => <span style={{ textTransform: 'capitalize' }}>{v}</span> }, { key: 'city' as const, header: 'City', sortable: true },
+    { key: 'blood_group' as const, header: 'Group', render: (v: Group | null) => (v ? <BloodTypeBadge type={v} size="sm" /> : <span className={styles.quiet}>None</span>) }, { key: 'donations' as const, header: 'Donations', sortable: true },
+    { key: 'actions' as const, header: 'Status', render: (_: unknown, p: Person) => (p.rare_type && !p.rare_confirmed ? <Confirm label={`Confirm ${p.rare_type === 'bombay' ? 'Bombay' : 'Rh-null'}`} ask="Has a laboratory test shown this?" yes="Yes, confirm" variant="primary" act={async () => { await api('POST', `/donors/${p.id}/confirm-rare`); await people.reload(); }} />
+      : p.role === 'hospital' ? (p.verified ? 'Confirmed' : 'Waiting') : `${p.verified ? 'Met by staff' : 'Not met yet'}${p.rare_type ? `, ${p.rare_type === 'bombay' ? 'Bombay' : 'Rh-null'}` : ''}${p.available ? '' : ', unavailable'}`) },
   ];
-
-  const requestColumns = [
-    { key: 'hospital' as keyof RequestLogItem, header: 'Facility' },
-    { key: 'bloodType' as keyof RequestLogItem, header: 'Blood Type' },
-    { key: 'units' as keyof RequestLogItem, header: 'Units' },
-    {
-      key: 'urgency' as keyof RequestLogItem,
-      header: 'Urgency',
-      render: (val: any) => (
-        <span
-          style={{
-            color:
-              val === 'critical'
-                ? 'var(--status-critical)'
-                : val === 'urgent'
-                ? 'var(--status-low)'
-                : 'var(--status-adequate)',
-            fontWeight: 'bold',
-            textTransform: 'uppercase',
-          }}
-        >
-          {val}
-        </span>
-      ),
-    },
-    { key: 'status' as keyof RequestLogItem, header: 'Status' },
+  const closedColumns = [
+    { key: 'hospital' as const, header: 'Hospital', sortable: true }, { key: 'blood_group' as const, header: 'Group', render: (v: Group) => <BloodTypeBadge type={v} size="sm" /> }, { key: 'units' as const, header: 'Units', sortable: true },
+    { key: 'closed_at' as const, header: 'Closed', sortable: true, render: (v: string) => ago(v) }, { key: 'status' as const, header: 'Result', render: (v: string) => (v === 'fulfilled' ? <span style={{ color: 'var(--status-adequate)' }}>Issued</span> : 'Cancelled') },
   ];
-
-  const inventoryColumns = [
-    { key: 'facility' as keyof InventoryLogItem, header: 'Facility' },
-    { key: 'bloodType' as keyof InventoryLogItem, header: 'Blood Type' },
-    { key: 'units' as keyof InventoryLogItem, header: 'Units' },
-    {
-      key: 'status' as keyof InventoryLogItem,
-      header: 'Status',
-      render: (val: any) => (
-        <span
-          style={{
-            color:
-              val === 'Critical'
-                ? 'var(--status-critical)'
-                : val === 'Low'
-                ? 'var(--status-low)'
-                : 'var(--status-adequate)',
-            fontWeight: 'semibold',
-          }}
-        >
-          {val}
-        </span>
-      ),
-    },
+  const changeColumns = [
+    { key: 'at' as const, header: 'When', render: (v: string) => ago(v) }, { key: 'blood_group' as const, header: 'Group', render: (v: Group) => <BloodTypeBadge type={v} size="sm" /> },
+    { key: 'change' as const, header: 'Change', render: (v: number) => <span style={{ fontFamily: 'var(--font-mono)', color: v > 0 ? 'var(--status-adequate)' : 'var(--status-low)' }}>{v > 0 ? `+${v}` : `−${-v}`}</span> }, { key: 'reason' as const, header: 'Reason' },
   ];
 
   return (
     <div>
-      {/* Header */}
-      <div className={styles.header}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          <h1 className={styles.title}>System Control Center</h1>
-          <LiveBadge connected={true} />
-        </div>
-        <p className={styles.subtitle}>Supervise user registrations, emergency alerts matching, and ML forecast demand models.</p>
-      </div>
-
-      {/* Row 1 — Stats */}
+      <div className={styles.header}><div className={styles.headline}><h1 className={styles.title}>Blood Bank Control Centre</h1><LiveBadge source={admin} /></div><p className={styles.subtitle}>Issue blood, confirm hospitals, record donations and keep the stock right.</p></div>
+      <ServerNotice error={error} waiting={!data || !requests.data} stale={!!data} retry={() => void everything()} />
       <div className={styles.statsGrid}>
-        <StatsCard value="12,847" label="Total Donors" status="adequate" />
-        <StatsCard value="847" label="Total Hospitals" />
-        <StatsCard value="3" label="Active Requests" status="critical" />
-        <StatsCard value="18" label="Donations Today" status="adequate" />
-        <StatsCard value="2" label="Critical Shortages" status="critical" />
-        <StatsCard value="0" label="System Alerts" status="adequate" />
+        <StatsCard value={<Count value={data?.donors} duration={900} />} label="Donors" status="adequate" />
+        <StatsCard value={<Count value={data?.hospitals.length} duration={900} />} label="Hospitals" />
+        <StatsCard value={<Count value={open?.length} duration={700} />} label="Open Requests" status={open?.length ? 'critical' : 'adequate'} />
+        <StatsCard value={<Count value={today?.length} duration={700} />} label="Visits to Record" status={today?.length ? 'low' : 'adequate'} />
+        <StatsCard value={<Count value={overview.data?.groups.filter((g) => g.level === 'critical').length} duration={700} />} label="Critical Groups" status="critical" />
+        <StatsCard value={<Count value={waiting?.length} duration={700} />} label="Hospitals to Confirm" status={waiting?.length ? 'low' : 'adequate'} />
       </div>
 
-      {/* Row 2 — Forecast Chart */}
-      <div className={styles.forecastSection}>
-        <h2 className={styles.sectionTitle}>Demand Forecasting (ML Prediction Model)</h2>
-        <ForecastChart />
-      </div>
+      <section className={styles.tabsSection} aria-label="Work">
+        <div className={styles.tabHeader} role="tablist" onKeyDown={(e) => {
+          const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!step) return;
+          const i = (TABS.findIndex(([k]) => k === tab) + step + TABS.length) % TABS.length;
+          setTab(TABS[i][0]); document.getElementById(`tab-${TABS[i][0]}`)?.focus();
+        }}>
+          {TABS.map(([key, label]) => <button key={key} id={`tab-${key}`} role="tab" aria-selected={tab === key} aria-controls="panel" tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)} className={`${styles.tabBtn} ${tab === key ? styles.tabBtnActive : ''}`}>{label} ({counts[key] ?? '…'})</button>)}
+        </div>
+        <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className={styles.panelBody}>
+          {tab === 'requests' && <>
+            <h2 className="sr">Open Requests</h2>
+            {open?.length === 0 && <p className={styles.quiet}>No hospital is waiting. New requests appear here by themselves.</p>}
+            <div className={styles.work}>{open?.map((r) => <RequestWork key={`${r.id}-${r.stock.map((s) => s.units).join()}`} request={r} done={everything} />)}</div>
+            {!!closed?.length && <><h2 className={styles.sectionTitle}>Closed Requests</h2><DataTable data={[...closed].sort((a, b) => b.closed_at!.localeCompare(a.closed_at!))} columns={closedColumns} rowsPerPage={6} /></>}
+          </>}
+          {tab === 'hospitals' && <DataTable data={data?.hospitals ?? []} columns={hospitalColumns} loading={!data && !admin.error} emptyTitle="No hospitals yet" emptyMessage="They appear here when they register." />}
+          {tab === 'visits' && <DataTable data={data?.donations ?? []} columns={visitColumns} loading={!data && !admin.error} emptyTitle="No visits booked" emptyMessage="Donors book a visit from their dashboard." />}
+          {tab === 'stock' && <>
+            <h2 className="sr">Stock tools</h2>
+            <StockTools done={everything} />
+            <h2 className={styles.sectionTitle}>Latest Stock Changes</h2>
+            <DataTable data={data?.changes ?? []} columns={changeColumns} loading={!data && !admin.error} rowsPerPage={8} />
+          </>}
+          {tab === 'people' && <DataTable data={people.data ?? []} columns={peopleColumns} loading={!people.data && !people.error} />}
+        </div>
+      </section>
 
-      {/* Row 3 — Split Section */}
       <div className={styles.rowSplit}>
-        {/* Left: Recent Activity */}
-        <div className={styles.activityPanel}>
-          <h2 className={styles.sectionTitle}>Recent Network Activities</h2>
-          <div className={styles.timeline}>
-            <div className={styles.timelineItem}>
-              <div className={styles.timelineMarker} />
-              <div className={styles.timelineHeader}>
-                <span>DONATION RECORDED</span>
-                <span>2 min ago</span>
-              </div>
-              <p className={styles.timelineContent}>
-                Jane Smith (A+) completed donation at Apollo Emergency Care.
-              </p>
-            </div>
-            <div className={styles.timelineItem}>
-              <div className={styles.timelineMarker} style={{ backgroundColor: 'var(--status-low)' }} />
-              <div className={styles.timelineHeader}>
-                <span>REQUEST UPDATED</span>
-                <span>8 min ago</span>
-              </div>
-              <p className={styles.timelineContent}>
-                Lilavati Hospital matched 8 donor response accepts for O+ emergency.
-              </p>
-            </div>
-            <div className={styles.timelineItem}>
-              <div className={styles.timelineMarker} />
-              <div className={styles.timelineHeader}>
-                <span>NEW REGISTRATION</span>
-                <span>15 min ago</span>
-              </div>
-              <p className={styles.timelineContent}>
-                Holy Family Hospital registered as partner facility.
-              </p>
-            </div>
-            <div className={styles.timelineItem}>
-              <div className={styles.timelineMarker} style={{ backgroundColor: 'var(--status-critical)' }} />
-              <div className={styles.timelineHeader}>
-                <span>CRITICAL BROADCAST</span>
-                <span>45 min ago</span>
-              </div>
-              <p className={styles.timelineContent}>
-                Tata Memorial Center dispatched critical emergency alert for AB- blood type.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: System alerts feed */}
-        <div className={styles.alertsPanel}>
-          <h2 className={styles.sectionTitle}>Real-time Socket Warnings</h2>
+        <section className={styles.activityPanel} aria-labelledby="activity"><h2 id="activity" className={styles.sectionTitle}>Recent Activity</h2>
+          <ol className={styles.timeline}>{activity.data?.map((e, i) => <li key={i} className={styles.timelineItem}><div className={styles.timelineMarker} style={{ backgroundColor: KIND[e.kind][1] }} /><div className={styles.timelineHeader}><span>{KIND[e.kind][0]}{e.blood_group && ` ${nice(e.blood_group)}`}</span><span>{ago(e.at)}</span></div><p className={styles.timelineContent}>{e.text}</p></li>)}</ol></section>
+        <section className={styles.alertsPanel} aria-labelledby="short"><h2 id="short" className={styles.sectionTitle}>Shortages</h2>
           <div className={styles.alertList}>
-            <div className={styles.alertItem}>
-              <div className={styles.alertHeader} style={{ color: 'var(--status-critical)' }}>
-                <span>CRITICAL SHORTAGE</span>
-                <span>Just Now</span>
-              </div>
-              <p className={styles.alertDesc}>
-                O- supply under threshold limit (9 units remaining globally).
-              </p>
-            </div>
-            <div className={styles.alertItem} style={{ borderLeftColor: 'var(--status-low)' }}>
-              <div className={styles.alertHeader} style={{ color: 'var(--status-low)' }}>
-                <span>INVENTORY WARNING</span>
-                <span>24m ago</span>
-              </div>
-              <p className={styles.alertDesc}>
-                B- reserves dropping at Bandra Blood Bank Center (3 units remaining).
-              </p>
-            </div>
+            {short?.map((g) => <div key={g.blood_group} className={styles.alertItem} style={g.level === 'low' ? { borderLeftColor: 'var(--status-low)' } : undefined}><div className={styles.alertHeader} style={{ color: g.level === 'low' ? 'var(--status-low)' : 'var(--crimson-text)' }}><span>{nice(g.blood_group)} {g.level}</span><span>{g.changed_at && ago(g.changed_at)}</span></div><p className={styles.alertDesc}>{plural(g.units, 'unit')} against a target of {g.target}{g.requested ? `, with ${g.requested} asked for` : ''}.</p></div>)}
+            {short?.length === 0 && <p className={styles.quiet}>Every group is above 40% of its target.</p>}
           </div>
-        </div>
+          <Link href="/dashboard/admin/alerts" className={styles.more}>See what is ahead →</Link></section>
       </div>
-
-      {/* Row 4 — Management Tables */}
-      <div className={styles.tabsSection}>
-        <div className={styles.tabHeader}>
-          <button
-            onClick={() => setActiveTab('users')}
-            className={`${styles.tabBtn} ${activeTab === 'users' ? styles.tabBtnActive : ''}`}
-          >
-            Manage Users ({usersData.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('requests')}
-            className={`${styles.tabBtn} ${activeTab === 'requests' ? styles.tabBtnActive : ''}`}
-          >
-            All Broadcasts ({requestsData.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('inventory')}
-            className={`${styles.tabBtn} ${activeTab === 'inventory' ? styles.tabBtnActive : ''}`}
-          >
-            Facilities Stock ({inventoryData.length})
-          </button>
-        </div>
-
-        <div>
-          {activeTab === 'users' && <DataTable data={usersData} columns={userColumns} />}
-          {activeTab === 'requests' && <DataTable data={requestsData} columns={requestColumns} />}
-          {activeTab === 'inventory' && <DataTable data={inventoryData} columns={inventoryColumns} />}
-        </div>
-      </div>
+      <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand Forecast</h2><ForecastChart data={analytics.data?.forecast} /></section>
     </div>
   );
 }

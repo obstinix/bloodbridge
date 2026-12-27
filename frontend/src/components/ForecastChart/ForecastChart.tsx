@@ -1,147 +1,53 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  ResponsiveContainer,
-  ComposedChart,
-  Line,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from 'recharts';
-import { BloodType } from '../BloodTypeBadge/BloodTypeBadge';
-import { MOCK_FORECAST_DATA } from '@/lib/mockData';
+import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import type { Group } from '@/lib/api';
+import { GROUPS, nice, spoken } from '@/lib/format';
 import styles from './ForecastChart.module.css';
 
-interface ForecastChartProps {
-  className?: string;
-}
+export interface Series { actual: number[]; would_have_said: number[]; next: number; error: number; average: number }
+export interface Forecast { weeks: string[]; basis: number; ahead: number; groups: Record<Group | 'all', Series> }
 
-export default function ForecastChart({
-  className = '',
-}: ForecastChartProps) {
-  const [selectedType, setSelectedType] = useState<BloodType>('O-');
-  const bloodTypes: BloodType[] = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
+const short = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
-  // Custom tooltips
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className={styles.tooltip}>
-          <div className={styles.tooltipTitle}>{data.date}</div>
-          {data.historical !== null && (
-            <div>Actual Demand: <strong>{data.historical} units</strong></div>
-          )}
-          {data.predicted !== null && (
-            <div>Forecast: <strong>{data.predicted} units</strong></div>
-          )}
-          {data.lower !== null && data.upper !== null && (
-            <div style={{ color: 'var(--ink-muted)' }}>
-              Confidence Band: {data.lower} - {data.upper} units
-            </div>
-          )}
-        </div>
-      );
-    }
-    return null;
-  };
+/** A plain average, drawn beside what it would have said in every past week, so its mistakes can be seen. */
+export default function ForecastChart({ data }: { data?: Forecast }) {
+  const [type, setType] = useState<Group | 'all'>('all');
+  const s = data?.groups[type];
+  const points = data && s ? data.weeks.map((week, i) => {
+    const past = i < s.actual.length;
+    return { week: short(week), issued: past ? s.actual[i] : null, forecast: past ? s.would_have_said[i] : s.next, band: past ? null : [Math.max(0, +(s.next - s.error).toFixed(1)), +(s.next + s.error).toFixed(1)] };
+  }) : [];
+  // The band starts at the last known week, so it opens out of the line instead of floating.
+  const joint = s ? s.actual.length - 1 : -1;
+  if (points[joint]) points[joint].band = [points[joint].forecast, points[joint].forecast];
 
   return (
-    <div className={`${styles.container} ${className}`}>
+    <div className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.titleArea}>
-          <h3 className={styles.title}>ML Demand Forecast</h3>
-          <span className={styles.subtitle}>
-            14-day predictive modeling of emergency requests volume
-          </span>
-        </div>
-
-        {/* Blood type selectors */}
-        <div className={styles.chips}>
-          {bloodTypes.map((type) => (
-            <button
-              key={type}
-              onClick={() => setSelectedType(type)}
-              className={`${styles.chip} ${
-                selectedType === type ? styles.activeChip : ''
-              }`}
-            >
-              {type}
-            </button>
-          ))}
+        <div className={styles.titleArea}><h3 className={styles.title}>Units issued each week</h3><span className={styles.subtitle}>The dashed line is the average of the {data?.basis ?? 4} weeks before</span></div>
+        <div className={styles.chips} role="group" aria-label="Blood group">
+          {(['all', ...GROUPS] as const).map((g) => <button key={g} aria-label={g === 'all' ? 'All groups' : spoken(g)} aria-pressed={type === g} onClick={() => setType(g)} className={`${styles.chip} ${type === g ? styles.activeChip : ''}`}>{g === 'all' ? 'All' : nice(g)}</button>)}
         </div>
       </div>
-
-      <div className={styles.chartWrapper}>
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart
-            data={MOCK_FORECAST_DATA}
-            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-          >
-            <defs>
-              <linearGradient id="predictionArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--crimson)" stopOpacity={0.15}/>
-                <stop offset="95%" stopColor="var(--crimson)" stopOpacity={0}/>
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              stroke="var(--hairline)"
-              strokeDasharray="4 4"
-              vertical={false}
-            />
-            <XAxis
-              dataKey="date"
-              stroke="var(--ink-subtle)"
-              fontSize={10}
-              tickLine={false}
-              fontFamily="var(--font-mono)"
-            />
-            <YAxis
-              stroke="var(--ink-subtle)"
-              fontSize={10}
-              tickLine={false}
-              fontFamily="var(--font-mono)"
-            />
-            <Tooltip content={<CustomTooltip />} />
-            
-            {/* Confidence Band Area */}
-            <Area
-              type="monotone"
-              dataKey={(d) => [d.lower, d.upper]}
-              stroke="none"
-              fill="var(--crimson)"
-              fillOpacity={0.08}
-              name="Confidence Band"
-            />
-            
-            {/* Historical series line */}
-            <Line
-              type="monotone"
-              dataKey="historical"
-              stroke="var(--ink-muted)"
-              strokeWidth={1.5}
-              dot={false}
-              activeDot={{ r: 4 }}
-              name="Historical Volume"
-            />
-            
-            {/* Predicted series line */}
-            <Line
-              type="monotone"
-              dataKey="predicted"
-              stroke="var(--crimson)"
-              strokeWidth={2}
-              strokeDasharray="6 3"
-              dot={false}
-              activeDot={{ r: 4, stroke: 'var(--crimson-soft)', strokeWidth: 2 }}
-              name="ML Prediction"
-            />
+      <div className={styles.chartWrapper} role="img" aria-label={s ? `Weekly units issued: ${s.actual.join(', ')}. Forecast for each of the next two weeks: ${s.next}, give or take ${s.error}.` : 'Loading the forecast'}>
+        {s && <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={points} margin={{ top: 10, right: 10, left: -20, bottom: 0 }} accessibilityLayer={false}>
+            <CartesianGrid stroke="var(--hairline-mid)" strokeDasharray="4 4" vertical={false} />
+            <XAxis dataKey="week" stroke="var(--ink-subtle)" fontSize={11} tickLine={false} fontFamily="var(--font-mono)" minTickGap={16} />
+            <YAxis stroke="var(--ink-subtle)" fontSize={11} tickLine={false} axisLine={false} fontFamily="var(--font-mono)" allowDecimals={false} />
+            <Tooltip content={({ active, payload }) => {
+              const p = active && payload?.[0]?.payload as (typeof points)[number] | undefined;
+              return p ? <div className={styles.tooltip}><div className={styles.tooltipTitle}>Week of {p.week}</div>{p.issued !== null ? <><div>Issued: <strong>{p.issued}</strong></div><div>Forecast then: <strong>{p.forecast}</strong></div></> : <div>Forecast: <strong>{p.forecast}</strong>, likely {p.band?.[0]} to {p.band?.[1]}</div>}</div> : null;
+            }} />
+            <Area type="linear" dataKey="band" stroke="none" fill="var(--crimson)" fillOpacity={0.18} isAnimationActive={false} />
+            <Line type="monotone" dataKey="issued" stroke="var(--ink)" strokeWidth={2} dot={{ r: 2.5, fill: 'var(--ink)', strokeWidth: 0 }} animationDuration={800} />
+            <Line type="monotone" dataKey="forecast" stroke="var(--crimson-text)" strokeWidth={2} strokeDasharray="6 4" dot={false} animationDuration={800} />
           </ComposedChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer>}
       </div>
+      <p className={styles.explain}>{s && data ? <><strong>Next {data.ahead} weeks: about {s.next} units a week.</strong> This is a simple average, not machine learning. Over the last {s.actual.length} weeks it missed by {s.error} units a week on average, against a usual {s.average}, so read it as {Math.max(0, +(s.next - s.error).toFixed(1))} to {(s.next + s.error).toFixed(1)}.</> : 'Reading the stock record'}</p>
     </div>
   );
 }
