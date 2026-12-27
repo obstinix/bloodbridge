@@ -1,13 +1,15 @@
-"""Creates the tables and, when DEMO=1, fills an empty database with invented people."""
+"""Creates the tables and, when DEMO=1, fills the database with invented people, afresh each day."""
 import random
 import secrets
+import time
 from datetime import date, timedelta
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func, update
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .auth import hash_password
 from .commands import admin_from_environment
-from .models import Centre, Donation, Offer, Reminder, Request, Stock, StockChange, User, db, now
+from .models import Centre, DemoDay, Donation, Offer, Reminder, Request, Session, Stock, StockChange, User, db, now
 from .routes import new_label
 from .rules import CITIES, GROUPS, SLOTS, can_give
 
@@ -19,14 +21,57 @@ LAST = "Sharma Iyer Khan Patel Das Nair Singh Joshi Rao Fernandes".split()
 def prepare(app):
     db.create_all()
     admin_from_environment()
-    if app.config["DEMO"] and not User.query.filter_by(demo=True).first():
-        try:
-            seed(date.today())
-        except IntegrityError:  # another instance got there first
-            db.session.rollback()
+    refresh(app)
 
 
-def seed(today):
+def refresh(app):
+    """On the first request of a day (UTC), starts the demonstration afresh. Everyone else that day finds it done."""
+    today = date.today()
+    if not app.config["DEMO"] or app.config.get("DEMO_FRESH") == today or time.monotonic() < app.config.get("DEMO_RETRY", 0):
+        return
+    try:
+        if claim(today):
+            codes = clear()
+            seed(today, codes)
+        db.session.commit()  # all of it, or none of it
+    except IntegrityError:  # another instance claimed the very first day
+        db.session.rollback()
+    except SQLAlchemyError:
+        db.session.rollback()
+        app.config["DEMO_RETRY"] = time.monotonic() + 300
+        app.logger.exception("The demonstration could not be reset, so yesterday's stays")
+        return
+    app.config["DEMO_FRESH"] = today
+
+
+def claim(today):
+    """True for one caller a day. Others wait here until that one has finished, then find nothing left to do."""
+    if db.session.execute(update(DemoDay).where(DemoDay.day < today).values(day=today)).rowcount:
+        return True
+    if db.session.get(DemoDay, 1):
+        return False
+    db.session.add(DemoDay(id=1, day=today))
+    db.session.flush()
+    return True
+
+
+def clear():
+    """Removes the invented people, everything they did, and the shared stock. People who registered keep their account, donations and requests."""
+    people = db.session.query(User.id).filter(User.demo.is_(True))
+    asked = db.session.query(Request.id).filter(Request.hospital_id.in_(people))
+    real = db.session.query(Request.id).filter(Request.hospital_id.not_in(people))
+    codes = dict(db.session.query(User.email, User.card_code).filter(User.demo.is_(True), User.role == "donor").all())
+    for model, condition in (
+            (StockChange, StockChange.request_id.is_(None) | StockChange.request_id.not_in(real)),
+            (Offer, Offer.donor_id.in_(people) | Offer.request_id.in_(asked)), (Donation, Donation.donor_id.in_(people)), (Request, Request.hospital_id.in_(people)),
+            (Session, Session.user_id.in_(people)), (Stock, True), (Reminder, True), (User, User.demo.is_(True))):
+        query = model.query if condition is True else model.query.filter(condition)
+        query.delete(synchronize_session=False)
+    db.session.expire_all()
+    return codes
+
+
+def seed(today, codes=None):
     pick = random.Random(7)
     unusable = hash_password(secrets.token_urlsafe(24))  # demo accounts open only through /api/demo-login
     phone = lambda: "+9190000" + "".join(str(pick.randrange(10)) for _ in range(5))
@@ -35,7 +80,9 @@ def seed(today):
     hospitals = [person(role="hospital", name=n, email=f"hospital{i}@demo.example", city=c, verified=i < 4) for i, (n, c) in enumerate([
         ("Lakeside Hospital (demo)", "Pune"), ("Harbour Clinic (demo)", "Mumbai"), ("Hillview Hospital (demo)", "Bengaluru"),
         ("Northgate Hospital (demo)", "Delhi"), ("Riverbank Clinic (demo)", "Pune")])]
-    centres = {city: Centre(name=f"{name} (demo)", city=city) for city, name in (
+    # Centres stay from day to day, because registered donors may have booked there.
+    known = {c.name: c for c in Centre.query}
+    centres = {city: known.get(f"{name} (demo)") or Centre(name=f"{name} (demo)", city=city) for city, name in (
         ("Pune", "Riverside Donor Centre"), ("Mumbai", "Seaview Donor Centre"), ("Bengaluru", "Garden City Donor Centre"), ("Delhi", "Northgate Donor Centre"))}
     donors = []
     # Weights follow the usual order in India: O+ and B+ are common, negatives are rare.
@@ -45,6 +92,8 @@ def seed(today):
     for i, (group, city) in enumerate(zip(groups, cities)):
         donors.append(person(role="donor", name=f"{pick.choice(FIRST)} {pick.choice(LAST)}", email=f"donor{i}@demo.example", city=city, blood_group=group,
                              sex=pick.choice(["male", "female"]), birth_date=today - timedelta(days=pick.randrange(19 * 366, 60 * 365))))
+        if codes and donors[-1].email in codes:
+            donors[-1].card_code = codes[donors[-1].email]  # a card someone saved yesterday still scans
     db.session.add_all(hospitals + donors + list(centres.values()))
     db.session.flush()
     centre_near = lambda donor: centres.get(donor.city) or centres["Pune"]
@@ -88,8 +137,12 @@ def seed(today):
         if group != "O-" or week >= 5:
             events.append((week * 7 + 7, group, units, "Collected from walk-in donors", None))
     stock = {"O-": 5, "O+": 36, "A-": 8, "A+": 35, "B-": 7, "B+": 36, "AB-": 4, "AB+": 12}
+    # Units issued to registered hospitals stay on record, and the opening stock makes room for them.
+    kept = dict(db.session.query(StockChange.blood_group, func.sum(StockChange.change)).group_by(StockChange.blood_group).all())
+    first = db.session.query(func.min(StockChange.at)).scalar()
+    opened = max(RECORD_DAYS, (now() - first).days + 1 if first else 0)
     for group, units in stock.items():
-        events.append((RECORD_DAYS, group, units - sum(e[2] for e in events if e[1] == group), "Opening stock", None))
+        events.append((opened, group, units - int(kept.get(group, 0)) - sum(e[2] for e in events if e[1] == group), "Opening stock", None))
     db.session.flush()
     for days, group, change, reason, r in sorted(events, key=lambda e: -e[0]):
         db.session.add(StockChange(blood_group=group, change=change, reason=reason, at=now() - timedelta(days=days), request_id=r and r.id))
@@ -110,4 +163,4 @@ def seed(today):
         db.session.add(Donation(donor_id=donor.id, on=today + timedelta(days=days), centre_id=centre_near(donor).id, slot=slot()))
     db.session.add_all(Stock(blood_group=g, units=n) for g, n in stock.items())
     db.session.add(Reminder(blood_group="O-", note="Call the Pune donors who are ready to give.", created_at=now() - timedelta(hours=20)))
-    db.session.commit()
+    db.session.flush()

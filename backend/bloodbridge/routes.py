@@ -22,6 +22,8 @@ DONATION = "Donation received"
 def need_database():
     if not current_app.config["DATABASE_READY"]:
         abort(503, "This server has no database yet.")
+    from .demo import refresh  # demo.py uses this file, so it cannot be imported at the top
+    refresh(current_app)
 
 
 # --- reading input ---------------------------------------------------------

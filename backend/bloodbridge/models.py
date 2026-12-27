@@ -127,6 +127,13 @@ class Reminder(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=now)
 
 
+class DemoDay(db.Model):
+    """One row: the day the demonstration was last filled."""
+    __tablename__ = "demo_day"
+    id = db.Column(db.Integer, primary_key=True)
+    day = db.Column(db.Date, nullable=False)
+
+
 class Stock(db.Model):
     __tablename__ = "stock"
     blood_group = db.Column(db.String(3), primary_key=True)
