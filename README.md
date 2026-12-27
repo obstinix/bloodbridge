@@ -88,7 +88,7 @@ flowchart LR
   A --> D[(PostgreSQL)]
 ```
 
-The site is exported to plain files, so it loads even while the API is starting. Pages ask for fresh data every 20 seconds while they are visible. "Live" is shown only while those refreshes succeed, with the time of the last one.
+The site is exported to plain files, so it loads even while the API is starting. Pages ask for fresh data every 20 seconds while they are visible. If a refresh fails, the page keeps the last figures and says they may be out of date.
 
 ```mermaid
 sequenceDiagram
