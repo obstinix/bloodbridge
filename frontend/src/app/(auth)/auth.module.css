@@ -71,13 +71,11 @@
 .statRow dt { color: var(--ink-muted); }
 .statRow dd { color: var(--ink); font-weight: var(--weight-bold); }
 .statRow .statHot { color: var(--crimson-text); }
-.statRow .statGood { color: var(--status-adequate); }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
 
 .demo { display: grid; gap: var(--space-3); }
-.demoTitle { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--text-micro); font-weight: var(--weight-normal); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--ink-muted); }
-.demoTitle::before, .demoTitle::after { content: ''; flex: 1; height: 1px; background-color: var(--hairline-mid); }
+.demoTitle { font-size: var(--text-small); font-weight: var(--weight-medium); color: var(--ink-body); }
 .demoNote { font-size: var(--text-caption); color: var(--ink-muted); }
 
 .consent { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-small); color: var(--ink-body); cursor: pointer; }
@@ -198,19 +196,13 @@
   background-color: var(--crimson-ghost);
 }
 
-.roleIcon {
-  color: var(--ink-muted);
-}
 
-.roleCardActive .roleIcon {
-  color: var(--crimson-text);
-}
 
 .roleLabel {
   font-family: var(--font-ui);
-  font-size: var(--text-caption);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
-  color: var(--ink-muted);
+  color: var(--ink-body);
 }
 
 .roleCardActive .roleLabel {
@@ -227,7 +219,7 @@
 .bloodPill {
   background-color: var(--canvas);
   border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: var(--space-2) 0;
   text-align: center;
   font-family: var(--font-mono);

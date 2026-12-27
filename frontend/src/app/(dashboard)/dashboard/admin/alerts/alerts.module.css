@@ -56,24 +56,11 @@
   align-items: center;
 }
 
-.severityChip {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: var(--weight-bold);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  text-transform: uppercase;
-}
+.severity { font-size: var(--text-small); font-weight: var(--weight-semibold); }
 
-.chipCritical {
-  background-color: rgba(196, 30, 58, 0.12);
-  color: var(--crimson-text);
-}
+.critical { color: var(--crimson-text); }
 
-.chipWarning {
-  background-color: rgba(232, 130, 26, 0.12);
-  color: var(--status-low);
-}
+.warning { color: var(--status-low); }
 
 .cardBody {
   display: flex;
@@ -257,7 +244,6 @@
 .dialog .textarea { min-height: 260px; }
 .cardBody { flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
 .metrics { display: grid; grid-template-columns: auto auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
-.severityChip { font-family: var(--font-mono); }
 .cardActions { flex-wrap: wrap; }
 .reminderText strong { font-family: var(--font-mono); color: var(--ink); }
 .deleteBtn { min-height: 32px; padding-inline: var(--space-3); }

@@ -4,14 +4,13 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useOverview, useSession } from '@/lib/session';
-import { time } from '@/lib/format';
 import styles from './auth.module.css';
 
 /** The split screen shared by sign-in and registration, with three figures from the database. */
 export default function AuthShell({ title, desc, tagline, children }: { title: string; desc: string; tagline: string; children: React.ReactNode }) {
   const router = useRouter();
   const { me } = useSession();
-  const { data, error, updatedAt } = useOverview();
+  const { data } = useOverview();
   useEffect(() => { if (me) router.replace(`/dashboard/${me.role}`); }, [me, router]);
   const critical = data?.groups.filter((g) => g.level === 'critical').length;
   return (
@@ -31,7 +30,7 @@ export default function AuthShell({ title, desc, tagline, children }: { title: s
           <dl className={styles.miniStats}>
             <div className={styles.statRow}><dt>Open requests</dt><dd className={styles.statHot}>{data?.totals.open_requests ?? '—'}</dd></div>
             <div className={styles.statRow}><dt>Critical blood groups</dt><dd>{critical ?? '—'}</dd></div>
-            <div className={styles.statRow}><dt>Blood bank server</dt><dd className={error ? styles.statHot : data ? styles.statGood : undefined}>{error ? 'Not answering' : data && updatedAt ? `Up at ${time(updatedAt)}` : 'Connecting'}</dd></div>
+            <div className={styles.statRow}><dt>Units in stock</dt><dd>{data?.groups.reduce((n, g) => n + g.units, 0) ?? '—'}</dd></div>
           </dl>
         </div>
       </aside>

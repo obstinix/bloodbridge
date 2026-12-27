@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { HeartHandshake, Hospital } from 'lucide-react';
 import { api, useApi, type Group, type Me } from '@/lib/api';
 import { GROUPS, isoDay, nice, spoken } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
@@ -32,9 +31,8 @@ export default function RegisterPage() {
         <div className={styles.inputGroup} role="group" aria-labelledby="join">
           <span id="join" className={styles.label}>Join As</span>
           <div className={styles.roleGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
-            {([['donor', 'Donor', HeartHandshake], ['hospital', 'Hospital', Hospital]] as const).map(([value, label, Icon]) => (
-              <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)} className={`${styles.roleCard} ${role === value ? styles.roleCardActive : ''}`}>
-                <Icon className={styles.roleIcon} size={22} aria-hidden="true" /><span className={styles.roleLabel}>{label}</span>
+            {([['donor', 'Donor'], ['hospital', 'Hospital']] as const).map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)} className={`${styles.roleCard} ${role === value ? styles.roleCardActive : ''}`}><span className={styles.roleLabel}>{label}</span>
               </button>
             ))}
           </div>

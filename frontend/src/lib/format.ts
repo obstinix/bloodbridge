@@ -9,7 +9,7 @@ export const plural = (n: number, one: string, many = one + 's') => `${n.toLocal
 
 const at = (iso: string) => new Date(iso.length === 10 ? iso + 'T00:00' : iso);
 export const day = (iso: string) => at(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-export const time = (d: Date) => d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+export const time = (d: Date) => d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
 export const isoDay = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + offset); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 export const daysFrom = (iso: string) => Math.round((at(isoDay()).getTime() - at(iso).getTime()) / 86_400_000);
 

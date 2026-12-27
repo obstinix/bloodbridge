@@ -38,7 +38,7 @@ export default function SubmitRequestPage() {
           <h2>Request Sent</h2>
           <p>{plural(sent.units, 'unit')} of {nice(sent.blood_group)}, {by(sent.needed_by)}. It is now on the open list, and donors who offer will appear on your dashboard.</p>
           <div className={styles.doneId}>Request {sent.id}</div>
-          <div className={styles.doneRow}><Button variant="outline" size="sm" onClick={() => { setSent(undefined); setDraft(blank()); }}>Send Another</Button><Button size="sm" href="/dashboard/hospital">Follow It →</Button></div>
+          <div className={styles.doneRow}><Button variant="outline" size="sm" onClick={() => { setSent(undefined); setDraft(blank()); }}>Send Another</Button><Button size="sm" href="/dashboard/hospital">Follow It</Button></div>
         </div>
       ) : (
         <div className={styles.layout}>

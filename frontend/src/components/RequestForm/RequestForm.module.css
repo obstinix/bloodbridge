@@ -4,7 +4,7 @@
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
 .blood { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: var(--space-2); }
 .blood button, .urgency button { min-height: 40px; background-color: var(--canvas); border: 1px solid var(--hairline-mid); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--ink-muted); transition: border-color var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), transform 160ms var(--ease-out); }
-.blood button { border-radius: var(--radius-pill); font-family: var(--font-mono); }
+.blood button { border-radius: var(--radius-sm); font-family: var(--font-mono); }
 .urgency { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .urgency button { border-radius: var(--radius-md); text-transform: capitalize; }
 .blood button:hover, .urgency button:hover { border-color: var(--hairline-strong); color: var(--ink); }

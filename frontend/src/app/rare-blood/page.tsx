@@ -64,12 +64,11 @@ export default function RareBloodPage() {
           <div className={`${styles.cardsGrid} stagger`}>
             {TYPES.map((t) => (
               <article key={t.type} className={`${styles.rareCard} reveal`} style={{ borderTop: `3px solid ${t.color}` }}>
-                <svg className={styles.cardIcon} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={t.color} strokeWidth="2" aria-hidden="true"><path d="M12 2L2 12l10 10 10-10L12 2z" /></svg>
                 <h2 className={styles.cardName}>{t.name}</h2>
                 <span className={styles.cardFreq}>{t.freq}</span>
                 <p className={styles.cardDesc}>{t.desc}</p>
                 <a className={styles.source} href={t.source}>{t.type === 'AB-' || t.type === 'B-' ? 'Estimated from' : 'Source:'} {t.from}</a>
-                {(t.type === 'bombay' || t.type === 'rhnull') && <button className={styles.cardLink} onClick={() => { setStart(t.type); go('declare'); }}>Register this type →</button>}
+                {(t.type === 'bombay' || t.type === 'rhnull') && <button className={styles.cardLink} onClick={() => { setStart(t.type); go('declare'); }}>Register this type</button>}
               </article>
             ))}
           </div>

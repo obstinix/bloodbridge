@@ -5,17 +5,16 @@ import Link from 'next/link';
 import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
-import LiveBadge from '@/components/LiveBadge/LiveBadge';
 import ServerNotice from '@/components/Notice/Notice';
 import { useApi, type Centres } from '@/lib/api';
-import { ago, nice, plural } from '@/lib/format';
+import { ago, nice, plural, time } from '@/lib/format';
 import { useOverview } from '@/lib/session';
 import styles from './inventory.module.css';
 
 const FAMILIES = ['all', 'O', 'A', 'B', 'AB'] as const;
 
 export default function InventoryPage() {
-  const { data, error, reload } = useOverview();
+  const { data, error, updatedAt, reload } = useOverview();
   const places = useApi<Centres>('/public/centres');
   const [family, setFamily] = useState<(typeof FAMILIES)[number]>('all');
   const groups = data?.groups;
@@ -29,8 +28,8 @@ export default function InventoryPage() {
       <TopNav />
       <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}>
-          <div className={styles.headerLeft}><h1 className={styles.title}>Blood Bank Inventory</h1><LiveBadge /></div>
-          <span className={styles.timestamp}>{data ? `${plural(units, 'unit')} of red cells in stock` : 'Counting the units in stock'}</span>
+          <h1 className={styles.title}>Blood Bank Inventory</h1>
+          <span className={styles.timestamp}>{data ? `${plural(units, 'unit')} of red cells in stock${updatedAt ? `, checked at ${time(updatedAt)}` : ''}` : 'Counting the units in stock'}</span>
         </div>
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         <div className={styles.filterRow}>
@@ -67,7 +66,7 @@ export default function InventoryPage() {
               <h2 className={styles.panelTitle}>Where to Give</h2>
               <ul className={styles.places}>{!places.data && !places.error && [0, 1, 2, 3].map((i) => <li key={i} aria-hidden="true"><strong>&nbsp;</strong><span>&nbsp;</span></li>)}{places.data?.centres.map((c) => <li key={c.id}><strong>{c.name}</strong><span>{c.city}</span></li>)}</ul>
               {places.data?.centres.length === 0 && <p className={styles.explain}>No donation centre is listed yet.</p>}
-              <Link href="/dashboard/donor/schedule" className={styles.more}>Book a visit →</Link>
+              <Link href="/dashboard/donor/schedule" className={styles.more}>Book a visit</Link>
             </section>
           </aside>
         </div>

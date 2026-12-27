@@ -9,7 +9,6 @@ import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
 import Field, { Form } from '@/components/Field/Field';
 import ForecastChart, { type Forecast } from '@/components/ForecastChart/ForecastChart';
-import LiveBadge from '@/components/LiveBadge/LiveBadge';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestWork from '@/components/RequestWork/RequestWork';
 import StatsCard from '@/components/StatsCard/StatsCard';
@@ -101,7 +100,7 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <div className={styles.header}><div className={styles.headline}><h1 className={styles.title}>Blood Bank Control Centre</h1><LiveBadge source={admin} /></div><p className={styles.subtitle}>Issue blood, confirm hospitals, record donations and keep the stock right.</p></div>
+      <div className={styles.header}><h1 className={styles.title}>Blood Bank Control Centre</h1><p className={styles.subtitle}>Issue blood, confirm hospitals, record donations and keep the stock right.</p></div>
       <ServerNotice error={error} waiting={!data || !requests.data} stale={!!data} retry={() => void everything()} />
       <div className={styles.statsGrid}>
         <StatsCard value={<Count value={data?.donors} duration={900} />} label="Donors" status="adequate" />
@@ -148,7 +147,7 @@ export default function AdminDashboard() {
             {short?.map((g) => <div key={g.blood_group} className={styles.alertItem} style={g.level === 'low' ? { borderLeftColor: 'var(--status-low)' } : undefined}><div className={styles.alertHeader} style={{ color: g.level === 'low' ? 'var(--status-low)' : 'var(--crimson-text)' }}><span>{nice(g.blood_group)} {g.level}</span><span>{g.changed_at && ago(g.changed_at)}</span></div><p className={styles.alertDesc}>{plural(g.units, 'unit')} against a target of {g.target}{g.requested ? `, with ${g.requested} asked for` : ''}.</p></div>)}
             {short?.length === 0 && <p className={styles.quiet}>Every group is above 40% of its target.</p>}
           </div>
-          <Link href="/dashboard/admin/alerts" className={styles.more}>See what is ahead →</Link></section>
+          <Link href="/dashboard/admin/alerts" className={styles.more}>See what is ahead</Link></section>
       </div>
       <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand Forecast</h2><ForecastChart data={analytics.data?.forecast} /></section>
     </div>

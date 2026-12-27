@@ -47,7 +47,7 @@ export default function HospitalDashboard() {
   const columns = [
     { key: 'blood_group' as const, header: 'Group', render: (v: StaffRequest['blood_group']) => <BloodTypeBadge type={v} size="sm" /> },
     { key: 'units' as const, header: 'Units', sortable: true },
-    { key: 'urgency' as const, header: 'Urgency', render: (v: keyof typeof TONE) => <span style={{ color: TONE[v], fontWeight: 700, textTransform: 'uppercase', fontSize: 'var(--text-caption)' }}>{v}</span> },
+    { key: 'urgency' as const, header: 'Urgency', render: (v: keyof typeof TONE) => <span style={{ color: TONE[v], fontWeight: 600, textTransform: 'capitalize' }}>{v}</span> },
     { key: 'created_at' as const, header: 'Sent', sortable: true, render: (v: string) => <span style={{ whiteSpace: 'nowrap' }}>{ago(v)}</span> },
     { key: 'status' as const, header: 'Status', render: (v: string, r: StaffRequest) => (v === 'open' ? (r.offers.length ? plural(r.offers.length, 'offer') : 'Waiting') : v === 'fulfilled' ? <span style={{ color: 'var(--status-adequate)', whiteSpace: 'nowrap' }}>Issued {ago(r.closed_at!)}</span> : 'Cancelled') },
     { key: 'donors_ready' as const, header: 'Donors Ready', render: (v: number | null) => v ?? <span aria-label="Closed">—</span> },

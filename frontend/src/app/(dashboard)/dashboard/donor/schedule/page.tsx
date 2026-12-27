@@ -46,7 +46,7 @@ export default function SchedulePage() {
       <div className={styles.header}>
         <h1 className={styles.title}>Schedule a Donation</h1>
         <p className={styles.subtitle}>{me.last_donation ? `Your last donation was on ${day(me.last_donation)}. ` : ''}{me.sex === 'male' ? 'Men wait 90 days' : 'Women wait 120 days'} between donations under India&apos;s national guidelines, and you can book up to 60 days ahead.</p>
-        <span className={`${styles.state} ${wait > 0 ? '' : styles.ready}`}>{wait > 0 ? `You can give again from ${day(me.eligible_from!)}` : '✓ You can give now'}</span>
+        <span className={`${styles.state} ${wait > 0 ? '' : styles.ready}`}>{wait > 0 ? `You can give again from ${day(me.eligible_from!)}` : 'You can give now'}</span>
       </div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.timelineRow}>

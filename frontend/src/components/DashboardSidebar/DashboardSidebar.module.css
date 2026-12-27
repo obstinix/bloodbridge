@@ -148,39 +148,12 @@
 
 /* ── Live Activity Feed ────────────────────────── */
 
-.activityFeed {
-  height: 100px;
-  overflow: hidden;
-  background-color: var(--canvas-high);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-}
 
-.activityTrack {
-  display: flex;
-  flex-direction: column;
-  animation: feed calc(var(--rows) * 3.5s) linear infinite;
-}
 
-.activityItem {
-  font-size: var(--text-micro);
-  font-family: var(--font-mono);
-  color: var(--ink-subtle);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.6;
-  padding-bottom: var(--space-1);
-}
+.activityItem { padding-bottom: var(--space-2); font-size: var(--text-caption); line-height: 1.5; color: var(--ink-body); }
 
-.activityFeed:hover .activityTrack { animation-play-state: paused; }
-.activityTitle { padding: 0 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-micro); font-weight: var(--weight-normal); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--ink-muted); }
-.activityItem time { display: block; padding-left: 14px; color: var(--ink-subtle); }
-.activityItem i { display: inline-block; width: 6px; height: 6px; margin-right: var(--space-2); border-radius: 50%; background-color: var(--status-surplus); vertical-align: 1px; }
-.activityItem .request { background-color: var(--status-critical); }
-.activityItem .donation { background-color: var(--status-adequate); }
-.activityItem .issued { background-color: var(--status-low); }
-@keyframes feed { to { transform: translateY(-50%); } }
+.activityTitle { padding: 0 0 var(--space-2); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--ink-muted); }
+.activityItem time { display: block; color: var(--ink-muted); }
 
 .tabs { display: none; }
 

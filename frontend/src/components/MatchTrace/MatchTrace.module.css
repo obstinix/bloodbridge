@@ -24,7 +24,8 @@
 .request[data-level='critical'] { border-top-color: var(--status-critical); }
 .request[data-level='urgent'] { border-top-color: var(--status-low); }
 @keyframes arrive { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-.tag { font-family: var(--font-mono); font-size: var(--text-micro); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--ink-muted); }
+.tag { display: block; font-size: var(--text-caption); color: var(--ink-muted); }
+.tag::first-letter { text-transform: uppercase; }
 .need { display: flex; align-items: center; gap: var(--space-3); }
 .need strong { font-family: var(--font-display); font-weight: 400; font-style: italic; font-size: 30px; line-height: 1; color: var(--ink); }
 .request p { font-weight: var(--weight-semibold); color: var(--ink); }
@@ -51,7 +52,7 @@
 .trace[data-step='4'] .answer { color: var(--ink); }
 
 .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
-.picks button { min-width: 48px; min-height: 32px; padding: 0 var(--space-3); border: 1px solid var(--hairline-mid); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-muted); transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast); }
+.picks button { min-width: 48px; min-height: 32px; padding: 0 var(--space-3); border: 1px solid var(--hairline-mid); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-muted); transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast); }
 .picks button:hover { border-color: var(--hairline-strong); color: var(--ink); }
 .picks button[aria-pressed='true'] { border-color: var(--crimson); background-color: var(--crimson-ghost); color: var(--ink); }
 

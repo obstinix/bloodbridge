@@ -24,7 +24,6 @@
 /* Left Accent borders */
 .critical {
   border-left-color: var(--status-critical);
-  animation: pulseBorder 1.5s ease-in-out infinite;
 }
 
 .urgent {
@@ -35,11 +34,6 @@
   border-left-color: var(--status-adequate);
 }
 
-@keyframes pulseBorder {
-  0%, 100% { border-left-color: var(--status-critical); }
-  50% { border-left-color: rgba(196, 30, 58, 0.4); }
-}
-
 .topRow {
   display: flex;
   align-items: center;
@@ -48,8 +42,8 @@
 
 .badgeGroup {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--space-3);
 }
 
 .unitsLabel {
@@ -59,30 +53,13 @@
   color: var(--ink);
 }
 
-.urgencyPill {
-  font-family: var(--font-ui);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-}
+.urgency { font-size: var(--text-small); font-weight: var(--weight-semibold); text-transform: capitalize; }
 
-.urgencyPillCritical {
-  background-color: var(--crimson-ghost);
-  color: var(--crimson-text);
-}
+.urgencyCritical { color: var(--crimson-text); }
 
-.urgencyPillUrgent {
-  background-color: rgba(232, 130, 26, 0.1);
-  color: var(--status-low);
-}
+.urgencyUrgent { color: var(--status-low); }
 
-.urgencyPillStandard {
-  background-color: rgba(39, 174, 150, 0.1);
-  color: var(--status-adequate);
-}
+.urgencyStandard { color: var(--status-adequate); }
 
 .middleSection {
   display: flex;
@@ -105,9 +82,6 @@
   gap: var(--space-2);
 }
 
-.bullet {
-  color: var(--ink-subtle);
-}
 
 .bottomRow {
   display: flex;

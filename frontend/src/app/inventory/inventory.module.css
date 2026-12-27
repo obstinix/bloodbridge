@@ -20,11 +20,6 @@
   padding-bottom: var(--space-4);
 }
 
-.headerLeft {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
 
 .title {
   font-family: var(--font-display);
@@ -32,11 +27,7 @@
   color: var(--ink);
 }
 
-.timestamp {
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  color: var(--ink-muted);
-}
+.timestamp { font-size: var(--text-small); color: var(--ink-muted); }
 
 /* Filter Row */
 .filterRow {
@@ -49,30 +40,28 @@
 
 .chips {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-5);
   flex-wrap: wrap;
 }
 
 .chip {
-  background-color: var(--canvas-raised);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
-  padding: var(--space-1) var(--space-3);
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   font-family: var(--font-ui);
   font-size: var(--text-small);
+  font-weight: var(--weight-medium);
   color: var(--ink-muted);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
-.chip:hover {
-  border-color: var(--hairline-strong);
-}
+.chip:hover { color: var(--ink); }
 
 .chipActive {
-  background-color: var(--canvas-high);
   color: var(--ink);
-  border-color: var(--hairline-strong);
+  border-color: var(--crimson);
 }
 
 .selectors {
@@ -191,7 +180,7 @@
 }
 @media (max-width: 768px) { .content { padding-inline: var(--space-4); } .chips { flex-wrap: wrap; } }
 
-.header, .headerLeft { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.header { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
 .timestamp { white-space: nowrap; }
 
 .content { min-height: 100vh; }

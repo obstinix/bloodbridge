@@ -389,8 +389,8 @@
   }
 }
 
-.state { display: inline-flex; margin-top: var(--space-3); padding: var(--space-1) var(--space-3); border: 1px solid var(--hairline-mid); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-muted); }
-.ready { border-color: var(--status-adequate); background-color: rgba(39, 174, 96, 0.1); color: var(--status-adequate); }
+.state { display: block; margin-top: var(--space-2); font-size: var(--text-small); color: var(--ink-muted); }
+.ready { color: var(--status-adequate); }
 .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
 .month { display: grid; gap: var(--space-3); align-content: start; }
 .dayCell { min-height: 36px; padding: 0; }

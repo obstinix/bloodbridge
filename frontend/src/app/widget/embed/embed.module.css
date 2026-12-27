@@ -44,19 +44,9 @@
   color: #161A1D;
 }
 
-.badge {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  background-color: var(--canvas-high);
-  color: var(--ink-muted);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
-}
+.checked { font-size: 11px; color: var(--ink-muted); }
 
-.badgeLight {
-  background-color: #E0E0E0;
-  color: #555555;
-}
+.checkedLight { color: #555555; }
 
 .grid {
   display: flex;

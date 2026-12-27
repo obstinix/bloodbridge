@@ -25,7 +25,7 @@ export default function WidgetEmbedPage() {
         <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/`} target="_blank" rel="noopener" className={`${styles.brand} ${light ? styles.brandLight : ''}`}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="#C41E3A" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg><span>BloodBridge</span><span className="sr"> (opens in a new tab)</span>
         </a>
-        <span className={`${styles.badge} ${light ? styles.badgeLight : ''}`}>{updatedAt ? `${error ? 'As of' : 'Live'} ${time(updatedAt)}` : error ? 'Offline' : 'Connecting'}</span>
+        <span className={`${styles.checked} ${light ? styles.checkedLight : ''}`}>{updatedAt ? `${error ? 'Last checked' : 'Checked'} at ${time(updatedAt)}` : ''}</span>
       </div>
       <div className={styles.grid}>
         {data?.groups.filter((g) => types.includes(g.blood_group)).map((g) => {

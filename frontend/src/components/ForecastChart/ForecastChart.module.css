@@ -37,31 +37,27 @@
 .chips {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-5);
 }
 
 .chip {
-  background-color: var(--canvas-high);
-  border: 1px solid var(--hairline-mid);
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-bold);
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  transition: all var(--duration-fast) var(--ease-out);
   cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
-.chip:hover {
-  border-color: var(--hairline-strong);
-  color: var(--ink);
-}
+.chip:hover { color: var(--ink); }
 
 .activeChip {
-  background-color: var(--crimson-ghost);
+  color: var(--ink);
   border-color: var(--crimson);
-  color: var(--crimson-text);
 }
 
 .chartWrapper {

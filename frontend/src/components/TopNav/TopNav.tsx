@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from '@/lib/session';
 import Button from '../Button/Button';
-import LiveBadge from '../LiveBadge/LiveBadge';
 import { here, initials, MEMBER, SIDEBAR, VISITOR } from './links';
 import styles from './TopNav.module.css';
 
@@ -46,7 +45,6 @@ export default function TopNav() {
             {links.map((l) => <Link key={l.path} href={l.path} className={`${styles.navLink} ${active(l.path) ? styles.activeLink : ''}`} aria-current={active(l.path) ? 'page' : undefined}>{l.label}</Link>)}
           </nav>
           <div className={styles.rightActions}>
-            <LiveBadge className={styles.wide} />
             {me ? <>
               <Button size="sm" href={action.path} className={styles.wide}>{action.label}</Button>
               <Link href="/dashboard/settings" className={styles.avatar}><span aria-hidden="true">{initials(me.name)}</span><span className="sr">Settings for {me.name}</span></Link>
@@ -67,7 +65,6 @@ export default function TopNav() {
           {!me && <Link href="/login" className={styles.mobileDrawerLink}>Sign In</Link>}
         </nav>
         {me && <button className={styles.drawerSignOut} onClick={() => { setOpen(false); void signOut(); }}>Sign out</button>}
-        <LiveBadge />
       </div>
     </>
   );

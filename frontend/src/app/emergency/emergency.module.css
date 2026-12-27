@@ -26,7 +26,7 @@
 
 .bannerTitleGroup {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
 }
 
@@ -37,14 +37,7 @@
   font-weight: var(--weight-semibold);
 }
 
-.countBadge {
-  background-color: rgba(0, 0, 0, 0.35);
-  color: white;
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-}
+.count { font-size: var(--text-body); color: white; }
 
 .content {
   max-width: var(--content-max);
@@ -68,30 +61,27 @@
 
 .chips {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-5);
 }
 
 .chip {
-  background-color: var(--canvas-raised);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
-  padding: var(--space-1) var(--space-3);
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   font-family: var(--font-ui);
   font-size: var(--text-small);
+  font-weight: var(--weight-medium);
   color: var(--ink-muted);
   cursor: pointer;
-  text-transform: uppercase;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
-.chip:hover {
-  border-color: var(--hairline-strong);
-}
+.chip:hover { color: var(--ink); }
 
 .chipActive {
-  background-color: var(--canvas-high);
   color: var(--ink);
-  border-color: var(--hairline-strong);
+  border-color: var(--crimson);
 }
 
 .selectors {
@@ -146,7 +136,7 @@
 
 .banner { position: static; height: auto; padding: calc(var(--nav-height) + var(--space-5)) 0 var(--space-5); }
 .bannerContent { flex-wrap: wrap; gap: var(--space-3); }
-.chip { text-transform: capitalize; font-variant: normal; }
+.chip { text-transform: capitalize; }
 .feedCard, .feedCard > article { height: 100%; }
 .note { font-size: var(--text-caption); color: var(--ink-muted); }
 .empty { padding: var(--space-8) 0; text-align: center; color: var(--ink-muted); }
@@ -159,7 +149,6 @@
 }
 
 /* On crimson, the badge needs its own dark ground. */
-.bannerContent > div:last-child { background-color: rgba(8, 8, 8, 0.75); border-color: transparent; }
 .selectors { gap: var(--space-2); }
 
 .content { min-height: 100vh; }
