@@ -41,7 +41,7 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
-          <p className={styles.demoNote}>One click, no password. These accounts are shared, and the people in them are invented.</p>
+          <p className={styles.demoNote}>One click, no password. These accounts are shared, the people in them are invented, and they start afresh each day.</p>
         </section>
       )}
       <p className={styles.footerLink}>Don&apos;t have an account? <Link href="/register">Register now</Link></p>

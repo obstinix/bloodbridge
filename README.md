@@ -350,6 +350,8 @@ The site goes to GitHub Pages through [the CI workflow](.github/workflows/ci.yml
 | `NEXT_PUBLIC_API_URL` | Site build | Address of the API |
 | `BASE_PATH` | Site build | Folder the site is served from, such as `/bloodbridge` |
 
+With `DEMO=1`, the first request of each day (UTC) puts the demonstration back as it was, with new dates. It replaces the invented people and everything they did, the shared stock with its targets, and the reminders. Accounts that people registered stay, with their donations and requests. An offer they made to an invented hospital goes with that hospital's request. It all happens in one step, or not at all.
+
 Tables are created at first start. A database made by an earlier version has to be created again, because there are no migrations.
 
 ## Limits
@@ -357,7 +359,7 @@ Tables are created at first start. A database made by an earlier version has to 
 - It counts whole units of red cells by group. It does not track plasma, platelets, expiry dates or single bags.
 - It sends no email, text messages or push notifications.
 - There is one blood bank with one stock.
-- Demo dates are set when the database is first filled, so an old demonstration will show requests that are overdue.
+- The demonstration is one shared blood bank, and it starts afresh each day (see [Deployment](#deployment)).
 
 ## Sources
 
