@@ -50,7 +50,7 @@ One route is added: `/verify`, where the card's QR code leads.
 
 ## Changes to the database
 
-- `stock_targets`: the level each group should be at. The percentages and "critical" labels need it. Below 20% is critical and below 40% is low, as in the old design.
+- `stock` gains a target: the level each group should be at. The percentages and "critical" labels need it. Below 20% is critical and below 40% is low, as in the old design.
 - `centres`: invented demo donation centres, one per main city. `donations` gains a centre and a time slot.
 - `users` gains a card code, staff check, rare type, and leaderboard opt-in with its label.
 - `requests` gains notes and a contact name.

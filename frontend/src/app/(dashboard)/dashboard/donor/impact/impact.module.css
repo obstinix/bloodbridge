@@ -150,7 +150,7 @@
 }
 
 .badgeIcon {
-  color: var(--crimson);
+  color: var(--crimson-text);
 }
 
 .badgeName {

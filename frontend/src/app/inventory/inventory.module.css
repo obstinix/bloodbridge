@@ -162,7 +162,7 @@
   font-family: var(--font-ui);
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
-  color: var(--status-critical);
+  color: var(--crimson-text);
   margin-bottom: var(--space-1);
 }
 

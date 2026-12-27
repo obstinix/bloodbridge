@@ -82,7 +82,7 @@
 }
 
 .rank1 .podiumNumber {
-  color: var(--crimson);
+  color: var(--crimson-text);
 }
 
 .avatar {

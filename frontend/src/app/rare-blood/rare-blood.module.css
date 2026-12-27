@@ -97,7 +97,7 @@
 .cardLink {
   font-family: var(--font-ui);
   font-size: var(--text-small);
-  color: var(--crimson);
+  color: var(--crimson-text);
   text-decoration: none;
   font-weight: var(--weight-semibold);
   margin-top: var(--space-2);

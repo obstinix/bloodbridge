@@ -161,7 +161,7 @@
 .urgencyCardCriticalActive {
   border-color: var(--status-critical);
   background-color: rgba(196, 30, 58, 0.08);
-  color: var(--status-critical);
+  color: var(--crimson-text);
 }
 
 .urgencyCardUrgentActive {
@@ -244,7 +244,7 @@
 }
 
 .previewValCritical {
-  color: var(--crimson);
+  color: var(--crimson-text);
   font-weight: var(--weight-bold);
 }
 

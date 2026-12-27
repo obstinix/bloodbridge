@@ -99,7 +99,7 @@
 .downloadBtn {
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--crimson);
+  color: var(--crimson-text);
   background: none;
   border: none;
   cursor: pointer;
