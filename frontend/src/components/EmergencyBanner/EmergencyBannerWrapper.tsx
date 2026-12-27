@@ -20,7 +20,7 @@ export default function EmergencyBannerWrapper() {
 
   const worst = data?.groups.filter((g) => g.level === 'critical').sort((a, b) => a.units / a.target - b.units / b.target)[0];
   const id = worst && `${worst.blood_group}:${worst.units}`;
-  if (!worst || !id || seen === undefined || seen === id || QUIET.includes(path)) return null;
+  if (!worst || !id || me?.show_banner === false || seen === undefined || seen === id || QUIET.includes(path)) return null;
   const dismiss = () => { sessionStorage.setItem(SEEN, id); setSeen(id); };
   return <EmergencyBanner key={id} stock={worst} seconds={SECONDS} onDismiss={dismiss} respond={me?.role === 'donor' ? '/dashboard/donor#requests' : '/emergency'} />;
 }

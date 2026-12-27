@@ -41,7 +41,7 @@
 }
 
 .sortedActive {
-  color: var(--crimson-soft);
+  color: var(--crimson-text);
 }
 
 .td {
@@ -72,7 +72,7 @@
     var(--canvas-raised) 75%
   );
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite linear;
+  animation: var(--kf-shimmer) 1.5s infinite linear;
 }
 
 .shimmerCell {
@@ -152,3 +152,5 @@
   .tr .td { display: flex; justify-content: space-between; gap: var(--space-4); padding: 0; border: none; text-align: right; }
   .tr .td::before { content: attr(data-label); color: var(--ink-muted); text-align: left; }
 }
+
+.wrapper, .td { position: relative; }

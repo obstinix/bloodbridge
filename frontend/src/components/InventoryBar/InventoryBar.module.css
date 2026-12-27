@@ -38,12 +38,12 @@
   height: 100%;
   border-radius: var(--radius-pill);
   width: 0%;
-  animation: fillBar 600ms var(--ease-out) forwards;
+  animation: var(--kf-fillBar) 600ms var(--ease-out) forwards;
 }
 
 .critical {
   background-color: var(--status-critical);
-  animation: fillBar 600ms var(--ease-out) forwards, pulse-crimson 1.5s ease-in-out infinite;
+  animation: var(--kf-fillBar) 600ms var(--ease-out) forwards, var(--kf-pulse-crimson) 1.5s ease-in-out infinite;
 }
 
 .low {
@@ -80,4 +80,4 @@
 .changed { animation: changed 1200ms var(--ease-out); }
 @keyframes changed { 0% { border-color: var(--crimson); box-shadow: 0 0 24px var(--crimson-ghost-strong); } }
 
-.skeleton { height: 92px; background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: shimmer 1.8s infinite linear; }
+.skeleton { height: 92px; background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: var(--kf-shimmer) 1.8s infinite linear; }

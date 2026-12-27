@@ -26,7 +26,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   // Each role has its own pages. The server checks this too, on every request.
-  const area = path.match(/^\/dashboard\/(donor|hospital|admin)/)?.[1];
+  const area = path.startsWith('/donor-card') ? 'donor' : path.startsWith('/analytics') ? 'admin' : path.match(/^\/dashboard\/(donor|hospital|admin)/)?.[1];
   const wrong = me && area && area !== me.role;
   useEffect(() => {
     if (me === null) router.replace('/login');

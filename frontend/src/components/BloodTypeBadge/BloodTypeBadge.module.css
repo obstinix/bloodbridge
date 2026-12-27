@@ -57,3 +57,6 @@
   border-color: var(--crimson) !important;
   color: var(--ink-on-crimson) !important;
 }
+
+/* Keeps the hidden label inside, or it would widen the page from within a scrolling row. */
+.badge { position: relative; }

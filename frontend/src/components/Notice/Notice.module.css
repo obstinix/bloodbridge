@@ -14,4 +14,4 @@
 }
 .notice strong { color: var(--ink); font-weight: var(--weight-semibold); }
 .waking { border-left-color: var(--status-low); }
-.pulse { width: 8px; height: 8px; border-radius: 50%; background-color: var(--status-low); animation: pulse-crimson 1.2s ease-in-out infinite; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background-color: var(--status-low); animation: var(--kf-pulse-crimson) 1.2s ease-in-out infinite; }

@@ -116,6 +116,18 @@
   --duration-base: 220ms;
   --duration-slow: 400ms;
 
+  /* Shared animations, for use in component styles. Written there by name they would be renamed by the build and never run. */
+  --kf-fadeSlideUp: fadeSlideUp;
+  --kf-fillBar: fillBar;
+  --kf-flashUpdate: flashUpdate;
+  --kf-holoSheen: holoSheen;
+  --kf-lineFlow: lineFlow;
+  --kf-marquee: marquee;
+  --kf-pulse-crimson: pulse-crimson;
+  --kf-pulse-ring: pulse-ring;
+  --kf-shimmer: shimmer;
+  --kf-slideDown: slideDown;
+
   /* --- LAYOUT --- */
   --nav-height: 60px;
   --banner-height: 0px;       /* set by the emergency banner while it is open */

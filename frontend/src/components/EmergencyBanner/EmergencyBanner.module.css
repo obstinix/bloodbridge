@@ -13,7 +13,7 @@
   color: var(--ink-on-crimson);
   letter-spacing: var(--tracking-wide);
   box-shadow: 0 4px 12px rgba(196, 30, 58, 0.25);
-  animation: slideDown var(--duration-slow) var(--ease-out);
+  animation: var(--kf-slideDown) var(--duration-slow) var(--ease-out);
   border-bottom: 2px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -31,7 +31,7 @@
 
 .icon {
   flex-shrink: 0;
-  animation: pulse-crimson 1.5s ease-in-out infinite;
+  animation: var(--kf-pulse-crimson) 1.5s ease-in-out infinite;
 }
 
 .separator {

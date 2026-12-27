@@ -8,7 +8,6 @@ import './globals.css';
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
 import EmergencyBannerWrapper from '@/components/EmergencyBanner/EmergencyBannerWrapper';
 import PageTransition from '@/components/PageTransition';
-import Pending from '@/components/Pending';
 import Reveal from '@/components/Reveal/Reveal';
 import { Providers } from '@/lib/session';
 
@@ -32,7 +31,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <EmergencyBannerWrapper />
           <PageTransition>{children}</PageTransition>
-          <Pending />
         </Providers>
       </body>
     </html>

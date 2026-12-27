@@ -32,7 +32,7 @@
 
 .dotConnected {
   background-color: #27AE60;
-  animation: pulse-ring 1.5s ease-in-out infinite;
+  animation: var(--kf-pulse-ring) 1.5s ease-in-out infinite;
 }
 
 .dotDisconnected {

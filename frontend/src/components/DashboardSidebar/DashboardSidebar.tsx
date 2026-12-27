@@ -38,7 +38,7 @@ export default function DashboardSidebar({ me, collapsed, onToggle }: { me: Me; 
         </div>
         <div className={styles.bottomSection}>
           {!collapsed && feed.length > 0 && (
-            <section className={styles.activity} aria-label="Recent activity">
+            <section className={styles.activity} aria-label="Latest stock and requests">
               <h2 className={styles.activityTitle}>Recent activity</h2>
               <div className={styles.activityFeed}>
                 <div className={styles.activityTrack} style={{ '--rows': feed.length } as React.CSSProperties}>
