@@ -97,7 +97,7 @@
   margin-top: 4px;
 }
 
-.dotCritical { background-color: var(--status-critical); animation: pulse-crimson 1.5s ease-in-out infinite; }
+.dotCritical { background-color: var(--status-critical); animation: var(--kf-pulse-crimson) 1.5s ease-in-out infinite; }
 .dotUrgent   { background-color: var(--status-low); }
 .dotStandard { background-color: var(--status-adequate); }
 
@@ -131,14 +131,27 @@
   background-color: var(--canvas);
 }
 
-@keyframes pulse-crimson {
-  0% {
-    box-shadow: 0 0 0 0 rgba(196, 30, 58, 0.4);
-  }
-  70% {
-    box-shadow: 0 0 0 6px rgba(196, 30, 58, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(196, 30, 58, 0);
-  }
+
+.container { height: calc(100vh - var(--banner-height)); height: calc(100svh - var(--banner-height)); }
+.sidebar > div:not(.pinList) { flex-shrink: 0; }
+.filters { padding: 0 var(--space-4) var(--space-4); border-bottom: 1px solid var(--hairline); }
+.filters summary { padding: var(--space-3) 0; font-size: var(--text-small); font-weight: var(--weight-semibold); color: var(--ink); cursor: pointer; }
+.filters > div + div { margin-top: var(--space-4); }
+.pinList { overflow: visible; }
+.pinListItem { width: 100%; text-align: left; }
+.pinListLeft > span:last-child { display: grid; gap: 2px; }
+.pinCity { font-size: var(--text-caption); color: var(--ink-muted); }
+.dotCalm { background-color: var(--status-surplus); }
+.none { padding: var(--space-5) var(--space-4); color: var(--ink-muted); font-size: var(--text-small); }
+.mapWrapper { padding: var(--space-4) var(--space-4) 44px; background: radial-gradient(ellipse at 50% 45%, rgba(196, 30, 58, 0.07), transparent 65%); }
+.credit { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-3); text-align: center; font-size: var(--text-caption); color: var(--ink-muted); }
+.credit a { text-decoration: underline; text-underline-offset: 2px; }
+.back { position: absolute; top: var(--space-4); left: var(--space-4); padding: 10px 16px; background-color: var(--canvas-raised); border: 1px solid var(--hairline-mid); border-radius: var(--radius-pill); font-size: var(--text-small); color: var(--ink); }
+.back:hover { border-color: var(--crimson); }
+
+@media (max-width: 900px) {
+  .container { height: auto; overflow: visible; }
+  .layout { flex-direction: column-reverse; overflow: visible; }
+  .sidebar { width: 100%; border-right: none; border-top: 1px solid var(--hairline); overflow: visible; }
+  .mapWrapper { flex: none; height: min(118vw, 74vh); padding-bottom: 56px; }
 }

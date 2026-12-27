@@ -90,7 +90,7 @@
 .activeType {
   background-color: var(--crimson-ghost);
   border-color: var(--crimson);
-  color: var(--crimson-soft);
+  color: var(--crimson-text);
 }
 
 .rangeSlider {
