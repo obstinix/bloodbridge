@@ -202,3 +202,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+.waiting { margin-bottom: var(--space-5); padding: var(--space-4); border: 1px solid var(--hairline-mid); border-left: 3px solid var(--status-low); border-radius: var(--radius-lg); background-color: var(--canvas-raised); font-size: var(--text-small); }
+.waiting strong { color: var(--ink); }
+.rowSplit { grid-template-columns: minmax(300px, 2fr) minmax(0, 3.4fr); align-items: start; }
+.side { display: grid; gap: var(--space-6); min-width: 0; }
+.tableContainer { min-width: 0; overflow-x: auto; }
+.sent { min-height: 20px; color: var(--status-adequate); font-size: var(--text-small); }
+.closed { font-size: var(--text-caption); color: var(--ink-muted); }
+.donorSection { display: grid; gap: var(--space-3); }
+.donors { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-lg); background-color: var(--canvas-raised); font-size: var(--text-small); }
+.donors header { display: flex; align-items: center; gap: var(--space-3); }
+.donors h3 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--ink); }
+.donors p { color: var(--ink-muted); }
+.offers { list-style: none; display: grid; gap: var(--space-2); }
+.offers li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--hairline-mid); border-radius: var(--radius-md); }
+.offers li > span:nth-child(2) { flex: 1; display: grid; }
+.offers strong { color: var(--ink); }
+.offers small { color: var(--ink-muted); }
+.offers a { font-family: var(--font-mono); color: var(--crimson-text); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1200px) { .rowSplit { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 768px) { .statsGrid { grid-template-columns: 1fr 1fr; gap: var(--space-3); } .statsGrid > * { padding: var(--space-4); } }

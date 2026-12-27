@@ -1,309 +1,85 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import StatsCard from '@/components/StatsCard/StatsCard';
+import React, { useState } from 'react';
 import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
-import DataTable from '@/components/DataTable/DataTable';
+import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import Button from '@/components/Button/Button';
-import { BloodType } from '@/components/BloodTypeBadge/BloodTypeBadge';
-import { useRealTimeInventory } from '@/lib/useRealTimeSimulation';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
+import Confirm from '@/components/Confirm/Confirm';
+import Count from '@/components/Count/Count';
+import DataTable from '@/components/DataTable/DataTable';
+import ServerNotice from '@/components/Notice/Notice';
+import RequestForm, { blank, type Draft } from '@/components/RequestForm/RequestForm';
+import StatsCard from '@/components/StatsCard/StatsCard';
+import { api, useApi, type Match, type StaffRequest } from '@/lib/api';
+import { ago, by, nice, plural } from '@/lib/format';
+import { useOverview, useSession } from '@/lib/session';
+import { useAction } from '@/lib/useAction';
 import styles from './hospital.module.css';
 
-interface RequestItem {
-  id: string;
-  bloodType: BloodType;
-  unitsNeeded: number;
-  urgency: 'critical' | 'urgent' | 'standard';
-  postedAt: string;
-  status: string;
-  matchedDonors: number;
+const TONE = { critical: 'var(--crimson-text)', urgent: 'var(--status-low)', routine: 'var(--status-adequate)' };
+const hours = (r: StaffRequest) => (new Date(r.closed_at!).getTime() - new Date(r.created_at).getTime()) / 3_600_000;
+
+/** Where suitable donors live, and who has offered. Names appear only for donors who offered. */
+function Donors({ request }: { request: StaffRequest }) {
+  const { data, error, reload } = useApi<Match[]>(`/requests/${request.id}/matches`);
+  return (
+    <article className={styles.donors}>
+      <header><BloodTypeBadge type={request.blood_group} /><h3>{plural(request.units, 'unit')}, {by(request.needed_by)}</h3></header>
+      {request.offers.length > 0 ? <ul className={styles.offers}>{request.offers.map((o) => <li key={o.phone}><BloodTypeBadge type={o.blood_group} size="sm" /><span><strong>{o.name}</strong><small>{o.city}</small></span><a href={`tel:${o.phone}`}>{o.phone}</a></li>)}</ul> : <p>No donor has offered yet. Names and numbers appear here when they do.</p>}
+      {!data && error && <ServerNotice error={error} waiting={false} retry={() => void reload()} />}
+      {data && <p>{data.length ? `Ready to give, nearest first: ${data.slice(0, 4).map((m) => `${m.donors} in ${m.city}${m.distance_km ? ` (${m.distance_km} km)` : ''}`).join(', ')}${data.length > 4 ? `, and ${data.slice(4).reduce((n, m) => n + m.donors, 0)} in ${data.length - 4} more cities` : ''}.` : 'No suitable donor is ready right now.'}</p>}
+    </article>
+  );
 }
 
 export default function HospitalDashboard() {
-  const inventory = useRealTimeInventory();
-  const [user, setUser] = useState({ name: 'City General Hospital', email: 'hospital@example.com' });
-  const [bloodType, setBloodType] = useState<BloodType>('O-');
-  const [units, setUnits] = useState(4);
-  const [urgency, setUrgency] = useState<'critical' | 'urgent' | 'standard'>('critical');
-  const [notes, setNotes] = useState('');
-  const [requestsList, setRequestsList] = useState<RequestItem[]>([
-    { id: '1', bloodType: 'O-', unitsNeeded: 4, urgency: 'critical', postedAt: '5 min ago', status: 'Pending Matches', matchedDonors: 14 },
-    { id: '2', bloodType: 'A+', unitsNeeded: 12, urgency: 'urgent', postedAt: '2 hours ago', status: 'In Transit', matchedDonors: 8 },
-    { id: '3', bloodType: 'B-', unitsNeeded: 3, urgency: 'standard', postedAt: '1 day ago', status: 'Completed', matchedDonors: 4 },
-  ]);
-
-  const inventoryRef = useScrollReveal();
-  const tableRef = useScrollReveal();
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        setUser({
-          name: parsed.name || 'City General Hospital',
-          email: parsed.email || 'hospital@example.com',
-        });
-      } catch (e) {}
-    }
-  }, []);
-
-  const handleCreateRequest = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const newRequest: RequestItem = {
-      id: String(requestsList.length + 1),
-      bloodType,
-      unitsNeeded: units,
-      urgency,
-      postedAt: 'Just now',
-      status: 'Dispatching Alerts',
-      matchedDonors: Math.floor(Math.random() * 25) + 3,
-    };
-
-    setRequestsList([newRequest, ...requestsList]);
-    setNotes('');
-    setUnits(4);
-    alert(`Emergency alert dispatched for ${units} units of ${bloodType}!`);
-  };
-
-  const handleDeleteRequest = (id: string) => {
-    if (confirm('Are you sure you want to cancel this emergency request?')) {
-      setRequestsList(requestsList.filter(r => r.id !== id));
-    }
-  };
-
-  const getMatchedCount = () => {
-    switch (bloodType) {
-      case 'O-': return 14;
-      case 'O+': return 42;
-      case 'A-': return 12;
-      case 'A+': return 38;
-      case 'B-': return 8;
-      case 'B+': return 28;
-      case 'AB-': return 4;
-      case 'AB+': return 22;
-      default: return 0;
-    }
-  };
-
-  const activeRequestsCount = requestsList.filter(r => r.status !== 'Completed').length;
+  const me = useSession().me!;
+  const stock = useOverview();
+  const { data, error, reload } = useApi<StaffRequest[]>('/requests');
+  const [draft, setDraft] = useState<Draft>(blank);
+  const [sent, setSent] = useState('');
+  const action = useAction();
+  const open = data?.filter((r) => r.status === 'open');
+  const recent = data?.filter((r) => r.status === 'fulfilled' && r.closed_at && Date.now() - new Date(r.closed_at).getTime() < 30 * 86_400_000);
+  const average = recent?.length ? recent.reduce((n, r) => n + hours(r), 0) / recent.length : undefined;
+  const send = () => void action.run(async () => { await api('POST', '/requests', draft); setSent(`Request sent for ${plural(draft.units, 'unit')} of ${nice(draft.blood_group!)}.`); setDraft(blank()); await Promise.all([reload(), stock.reload()]); });
 
   const columns = [
-    { key: 'bloodType' as keyof RequestItem, header: 'Blood Type' },
-    { key: 'unitsNeeded' as keyof RequestItem, header: 'Units' },
-    {
-      key: 'urgency' as keyof RequestItem,
-      header: 'Urgency',
-      render: (val: any) => (
-        <span
-          style={{
-            color:
-              val === 'critical'
-                ? 'var(--status-critical)'
-                : val === 'urgent'
-                ? 'var(--status-low)'
-                : 'var(--status-adequate)',
-            fontWeight: 'bold',
-            textTransform: 'uppercase',
-            fontSize: 'var(--text-caption)',
-          }}
-        >
-          {val}
-        </span>
-      ),
-    },
-    { key: 'postedAt' as keyof RequestItem, header: 'Posted' },
-    {
-      key: 'status' as keyof RequestItem,
-      header: 'Status',
-      render: (val: any) => (
-        <span
-          style={{
-            color: val === 'Completed' ? 'var(--ink-muted)' : 'var(--ink)',
-            fontStyle: val === 'Completed' ? 'italic' : 'normal',
-          }}
-        >
-          {val}
-        </span>
-      ),
-    },
-    { key: 'matchedDonors' as keyof RequestItem, header: 'Matches' },
-    {
-      key: 'id' as keyof RequestItem,
-      header: 'Actions',
-      render: (val: any, row: any) => (
-        row.status !== 'Completed' ? (
-          <Button variant="ghost" size="sm" onClick={() => handleDeleteRequest(val)}>
-            Cancel
-          </Button>
-        ) : (
-          <span style={{ color: 'var(--ink-subtle)', fontStyle: 'italic', fontSize: 'var(--text-caption)' }}>Archived</span>
-        )
-      ),
-    },
+    { key: 'blood_group' as const, header: 'Group', render: (v: StaffRequest['blood_group']) => <BloodTypeBadge type={v} size="sm" /> },
+    { key: 'units' as const, header: 'Units', sortable: true },
+    { key: 'urgency' as const, header: 'Urgency', render: (v: keyof typeof TONE) => <span style={{ color: TONE[v], fontWeight: 700, textTransform: 'uppercase', fontSize: 'var(--text-caption)' }}>{v}</span> },
+    { key: 'created_at' as const, header: 'Sent', sortable: true, render: (v: string) => <span style={{ whiteSpace: 'nowrap' }}>{ago(v)}</span> },
+    { key: 'status' as const, header: 'Status', render: (v: string, r: StaffRequest) => (v === 'open' ? (r.offers.length ? plural(r.offers.length, 'offer') : 'Waiting') : v === 'fulfilled' ? <span style={{ color: 'var(--status-adequate)', whiteSpace: 'nowrap' }}>Issued {ago(r.closed_at!)}</span> : 'Cancelled') },
+    { key: 'donors_ready' as const, header: 'Donors Ready', render: (v: number | null) => v ?? <span aria-label="Closed">—</span> },
+    { key: 'actions' as const, header: 'Actions', render: (_: unknown, r: StaffRequest) => (r.status === 'open' ? <Confirm label="Cancel" ask="Cancel this request?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/requests/${r.id}/cancel`); await Promise.all([reload(), stock.reload()]); }} /> : <span className={styles.closed}>Closed</span>) },
   ];
 
   return (
     <div>
-      {/* Header */}
-      <div className={styles.header}>
-        <h1 className={styles.title}>{user.name} Portal</h1>
-        <p className={styles.subtitle}>Coordinate and monitor emergency blood reserve requirements.</p>
-      </div>
-
-      {/* Row 1 — Stats */}
+      <div className={styles.header}><h1 className={styles.title}>{me.name}</h1><p className={styles.subtitle}>Ask for blood, follow each request, and reach donors who offered to help.</p></div>
+      {!me.verified && <p className={styles.waiting} role="status"><strong>An administrator is checking your hospital.</strong> You can ask for blood once it is confirmed. This page will show it.</p>}
+      <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.statsGrid}>
-        <StatsCard value={activeRequestsCount} label="Active Requests" status={activeRequestsCount > 0 ? 'critical' : 'adequate'} />
-        <StatsCard value="27" label="Fulfilled Requests (30d)" />
-        <StatsCard value="2.4h" label="Avg. Fulfillment Time" />
-        <StatsCard value="12" label="Matched Donors (Live)" status="adequate" />
+        <StatsCard value={<Count value={open?.length} duration={800} />} label="Open Requests" status={open?.length ? 'critical' : 'adequate'} />
+        <StatsCard value={<Count value={recent?.length} duration={800} />} label="Fulfilled in 30 Days" />
+        <StatsCard value={!data ? '—' : average === undefined ? 'None yet' : `${average.toFixed(average < 10 ? 1 : 0)} h`} label="Average Time to Fulfil" />
+        <StatsCard value={<Count value={open?.reduce((n, r) => n + r.offers.length, 0)} duration={800} />} label="Donors Who Offered" status="adequate" />
       </div>
-
-      {/* Row 2 — Current Inventory */}
-      <div ref={inventoryRef as any} className={`${styles.inventorySection} reveal`}>
-        <h2 className={styles.sectionTitle}>Hospital Blood Supply Reserve</h2>
-        <BloodInventoryGrid inventory={inventory} />
-      </div>
-
-      {/* Row 3 — Split Section */}
+      <section className={styles.inventorySection} aria-labelledby="stock"><h2 id="stock" className={styles.sectionTitle}>Blood Bank Stock</h2>
+        <BloodInventoryGrid inventory={stock.data?.groups.map((g) => ({ bloodType: g.blood_group, units: g.units, maxCapacity: g.target, lastUpdated: g.changed_at ? ago(g.changed_at) : 'no movement yet' }))} /></section>
       <div className={styles.rowSplit}>
-        {/* Left: Dispatch Emergency Request */}
-        <div className={styles.formContainer}>
-          <h2 className={styles.sectionTitle} style={{ marginBottom: 0 }}>Dispatch Emergency Request</h2>
-          <p className={styles.subtitle} style={{ marginBottom: '10px' }}>Instantly broadcast emergency blood requests to local donors.</p>
-
-          <form className={styles.form} onSubmit={handleCreateRequest}>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Required Blood Type</label>
-              <select
-                className={styles.select}
-                value={bloodType}
-                onChange={(e) => setBloodType(e.target.value as BloodType)}
-              >
-                <option value="O-">O- (Universal)</option>
-                <option value="O+">O+</option>
-                <option value="A-">A-</option>
-                <option value="A+">A+</option>
-                <option value="B-">B-</option>
-                <option value="B+">B+</option>
-                <option value="AB-">AB-</option>
-                <option value="AB+">AB+</option>
-              </select>
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Units Required</label>
-              <input
-                type="number"
-                min="1"
-                max="50"
-                className={styles.input}
-                value={units}
-                onChange={(e) => setUnits(Number(e.target.value))}
-                required
-              />
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Urgency Level</label>
-              <div className={styles.radioGrid}>
-                <button
-                  type="button"
-                  onClick={() => setUrgency('critical')}
-                  className={`${styles.radioCard} ${
-                    urgency === 'critical' ? styles.radioCardCritical : ''
-                  }`}
-                >
-                  Critical
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUrgency('urgent')}
-                  className={`${styles.radioCard} ${
-                    urgency === 'urgent' ? styles.radioCardUrgent : ''
-                  }`}
-                >
-                  Urgent
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUrgency('standard')}
-                  className={`${styles.radioCard} ${
-                    urgency === 'standard' ? styles.radioCardStandard : ''
-                  }`}
-                >
-                  Standard
-                </button>
-              </div>
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Special Delivery Instructions / Notes</label>
-              <textarea
-                className={styles.textarea}
-                placeholder="Include medical facility gate entrance, contact info, or emergency case reference..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-
-            <div className={styles.previewBox}>
-              Broadcasting alerts to <span className={styles.previewHighlight}>{getMatchedCount()} compatible donors</span> within a 10km radius.
-            </div>
-
-            <Button variant="danger" size="md" type="submit">
-              Broadcast Request
-            </Button>
-          </form>
-        </div>
-
-        {/* Right: Active Requests Table */}
-        <div ref={tableRef as any} className={`${styles.tableContainer} reveal`} style={{ minWidth: 0 }}>
-          <h2 className={styles.sectionTitle}>Active Emergency Broadcasts</h2>
-          {requestsList.length === 0 ? (
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 'var(--space-9) var(--space-5)',
-              gap: 'var(--space-4)',
-              border: '1px dashed var(--hairline-strong)',
-              borderRadius: 'var(--radius-lg)',
-              textAlign: 'center',
-            }}>
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
-                stroke="var(--ink-subtle)" strokeWidth="1.5" strokeLinecap="round">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              <div>
-                <p style={{ fontFamily: 'var(--font-ui)', fontWeight: 'var(--weight-semibold)',
-                  color: 'var(--ink)', marginBottom: 'var(--space-1)' }}>
-                  No active requests
-                </p>
-                <p style={{ fontFamily: 'var(--font-ui)', fontSize: 'var(--text-small)',
-                  color: 'var(--ink-muted)' }}>
-                  Submit your first emergency blood request to begin tracking fulfillment.
-                </p>
-              </div>
-              <Button variant="primary" size="sm" onClick={() => {
-                // Focus on the first input inside form container as a fallback action
-                const inputEl = document.querySelector('select');
-                if (inputEl) inputEl.focus();
-              }}>
-                Start Request →
-              </Button>
-            </div>
-          ) : (
-            <DataTable data={requestsList} columns={columns} />
-          )}
+        <section className={styles.formContainer} aria-labelledby="ask">
+          <h2 id="ask" className={styles.sectionTitle}>Request Blood</h2>
+          <RequestForm draft={draft} change={(d) => { setSent(''); setDraft((old) => ({ ...old, ...d })); }} send={send} busy={action.busy} error={action.error} disabled={!me.verified} />
+          <p role="status" className={styles.sent}>{sent && `✓ ${sent}`}</p>
+        </section>
+        <div className={styles.side}>
+          <section className={styles.tableContainer} aria-labelledby="requests"><h2 id="requests" className={styles.sectionTitle}>Your Requests</h2>
+            <DataTable data={[...(open ?? []), ...(data ?? []).filter((r) => r.status !== 'open').sort((a, b) => b.closed_at!.localeCompare(a.closed_at!))]} columns={columns} loading={!data && !error} rowsPerPage={8} emptyTitle="No requests yet" emptyMessage={me.verified ? 'Use the form to ask for blood.' : 'You can send one once your hospital is confirmed.'} /></section>
+          {!!open?.length && <section aria-labelledby="donors" className={styles.donorSection}><h2 id="donors" className={styles.sectionTitle}>Donors for Open Requests</h2>{open.map((r) => <Donors key={r.id} request={r} />)}</section>}
         </div>
       </div>
+      <p className={styles.subtitle}>For more room and a preview, use <Button variant="ghost" size="sm" href="/dashboard/hospital/submit-request">Submit Request</Button></p>
     </div>
   );
 }
