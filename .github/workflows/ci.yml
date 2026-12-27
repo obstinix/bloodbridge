@@ -46,10 +46,10 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
-        env: { BASE_PATH: /bloodbridge/, VITE_API_URL: "https://bloodbridge-nu.vercel.app" }
+        env: { BASE_PATH: /bloodbridge, NEXT_PUBLIC_API_URL: "https://bloodbridge-nu.vercel.app" }
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
-        with: { path: frontend/dist }
+        with: { path: frontend/out }
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: [backend, frontend]
