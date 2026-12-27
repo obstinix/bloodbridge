@@ -10,3 +10,9 @@ instance/
 .env
 .vercel/
 *.log
+
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
