@@ -1,0 +1,172 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+const API = 'http://localhost:5055/api';
+
+async function check(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow at ${width}`).toBeLessThanOrEqual(0);
+  }
+}
+const demo = async (page: Page, role: string) => { await page.goto('login/'); await page.getByRole('button', { name: role, exact: true }).click(); };
+const overview = async (request: APIRequestContext) => (await request.get(`${API}/public/overview`)).json();
+
+test('the landing page shows the figures the database holds', async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  const { groups, totals } = await overview(request);
+  await page.goto('./');
+  await expect(page.locator('main')).toContainText(`${groups.reduce((n: number, g: { units: number }) => n + g.units, 0)}`);
+  await expect(page.getByRole('region', { name: 'Totals' })).toContainText(`${totals.hospitals}`);
+  await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
+  await expect(page.getByText('This is a demonstration, not a blood bank.')).toHaveCount(1);
+  await expect(page.locator('body')).not.toContainText(/99\.2|12,847|38,421|Apollo|Fortis|AIIMS|Dr\. R\. Mehta/);
+  await check(page);
+  expect(errors).toEqual([]);
+});
+
+test('no section is ever blank, with or without motion', async ({ browser }) => {
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    const page = await (await browser.newContext({ reducedMotion })).newPage();
+    await page.goto('./');
+    await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
+    expect(await page.locator('.reveal').evaluateAll((all) => all.filter((e) => Number(getComputedStyle(e).opacity) < 0.25).length)).toBe(0);
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.close();
+  }
+});
+
+test('the shortage banner is true, covers nothing and stays dismissed', async ({ page, request }) => {
+  const critical = (await overview(request)).groups.filter((g: { level: string }) => g.level === 'critical');
+  await demo(page, 'Donor');
+  const banner = page.getByRole('region', { name: 'Blood shortage' });
+  if (!critical.length) return expect(banner).toHaveCount(0);
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(async () => {
+      const b = (await banner.boundingBox())!, h = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+      expect(h.y).toBeGreaterThanOrEqual(b.y + b.height);
+    }).toPass();
+  }
+  await banner.getByRole('button', { name: 'Dismiss alert' }).click();
+  await expect(banner).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome back');
+  await expect(banner).toHaveCount(0);
+});
+
+test('sign-in checks the account', async ({ page }) => {
+  await page.goto('login/');
+  await page.getByLabel('Email').fill('nobody@example.com');
+  await page.getByLabel('Password').fill('not the password');
+  await page.getByRole('button', { name: 'Sign In' }).click();
+  await expect(page.getByRole('alert').first()).toHaveText('The email or password is not right.');
+  await check(page);
+  await page.goto('dashboard/donor/');
+  await expect(page).toHaveURL(/login/);
+});
+
+test('each demo card opens its own dashboard, and no other', async ({ browser }) => {
+  for (const [name, role] of [['Donor', 'donor'], ['Hospital', 'hospital'], ['Admin', 'admin']]) {
+    const page = await (await browser.newContext()).newPage();
+    await demo(page, name);
+    await expect(page).toHaveURL(new RegExp(`dashboard/${role}`));
+    await page.goto(`dashboard/${role === 'donor' ? 'admin' : 'donor'}/`);
+    await expect(page).toHaveURL(new RegExp(`dashboard/${role}`));
+    await page.close();
+  }
+});
+
+test('a new donor registers, offers, and can take it back', async ({ page }) => {
+  await page.goto('register/');
+  await page.getByRole('button', { name: 'Register' }).click();
+  await expect(page.getByText('Enter a name.')).toBeVisible();
+  await expect(page.getByLabel('Full Name')).toBeFocused();
+  await check(page);
+  await page.getByLabel('Full Name').fill('Test Person');
+  await page.getByLabel('Email').fill(`person${Date.now()}@example.com`);
+  await page.getByLabel('Password').fill('made up password');
+  await page.getByLabel('Mobile Number').fill('98765 01234');
+  await page.getByLabel('City').selectOption('Nagpur');
+  await page.getByRole('button', { name: 'O negative' }).click();
+  await page.getByLabel('Date of Birth').fill('1995-03-04');
+  await page.getByLabel('Sex').selectOption('female');
+  await page.getByLabel(/may keep these details/).check();
+  await page.getByRole('button', { name: 'Register' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Test Person');
+  await expect(page.getByText('No donations yet')).toBeVisible();
+  await expect(page.locator('main')).toContainText('Registered donor');
+  await expect(page.locator('main')).not.toContainText('Confirmed by staff');
+
+  const need = page.locator('#requests').getByRole('article').first();
+  await need.getByRole('button', { name: 'Offer Help' }).click();
+  await need.getByRole('button', { name: 'Yes, share' }).click();
+  await expect(need).toContainText('can now see your name and number');
+  await page.reload();
+  await expect(need).toContainText('can now see your name and number');
+  await need.getByRole('button', { name: 'Withdraw' }).click();
+  await expect(need.getByRole('button', { name: 'Offer Help' })).toBeVisible();
+  await check(page);
+});
+
+test('the card can be saved, and its code confirms it without naming anyone', async ({ page, request }) => {
+  const { token, user } = await (await request.post(`${API}/demo-login`, { data: { role: 'donor' } })).json();
+  const { code } = await (await request.get(`${API}/me/card`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  await demo(page, 'Donor');
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Card' }).click();
+  expect((await saved).suggestedFilename()).toBe('bloodbridge-donor-card.png');
+  await page.goto(`verify/?card=${code}`);
+  await expect(page.getByRole('heading', { name: 'This card is valid' })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(user.name);
+  await check(page);
+  await page.goto('verify/?card=made-up');
+  await expect(page.getByRole('heading', { name: 'Not a current card' })).toBeVisible();
+});
+
+test('the server being down is explained, and trying again works', async ({ page }) => {
+  await page.route('**/api/public/overview', (r) => r.abort());
+  await page.goto('./');
+  await expect(page.locator('#stock').getByRole('alert')).toContainText('cannot reach its server');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText(/^Live/)).toHaveCount(0);
+  await page.unroute('**/api/public/overview');
+  await page.locator('#stock').getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
+});
+
+test('stock moves on the page when it moves in the database', async ({ page, request }) => {
+  await page.goto('./');
+  const { token } = await (await request.post(`${API}/demo-login`, { data: { role: 'admin' } })).json();
+  const move = (change: number) => request.post(`${API}/stock`, { headers: { Authorization: `Bearer ${token}` }, data: { blood_group: 'AB+', change, reason: 'Browser test' } });
+  const units = (await overview(request)).groups.find((g: { blood_group: string }) => g.blood_group === 'AB+').units;
+  await expect(page.locator('#stock')).toContainText(`${units} units`);
+  await move(7);
+  await expect(page.locator('#stock')).toContainText(`${units + 7} units`, { timeout: 25_000 });
+  await move(-7);
+});
+
+test('the phone menu works from the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await demo(page, 'Donor');
+  await expect(page.getByRole('navigation', { name: 'Dashboard tabs' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open menu' }).press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Home' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/login/);
+});
+
+test('refresh, old addresses and unknown addresses work', async ({ page }) => {
+  await page.goto('sign-in/');
+  await expect(page).toHaveURL(/login/);
+  await page.goto('nowhere');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await check(page);
+});
