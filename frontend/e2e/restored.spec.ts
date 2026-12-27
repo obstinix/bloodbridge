@@ -211,3 +211,30 @@ test('pointing at a blood group shows who it can help', async ({ page }) => {
   await page.getByRole('link', { name: /^O negative/ }).focus();
   await expect(page.locator('[data-helped=true]')).toHaveCount(8);
 });
+
+test('a light follows the mouse in the hero, but not on touch or with reduced motion', async ({ browser }) => {
+  const errors: string[] = [];
+  for (const [options, lit] of [[{ reducedMotion: 'no-preference' }, true], [{ reducedMotion: 'reduce' }, false], [{ reducedMotion: 'no-preference', hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }, false]] as const) {
+    const page = await (await browser.newContext(options)).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./');
+    await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
+    const lamp = page.locator('[class*=lamp]');
+    const centre = async () => { const b = (await lamp.boundingBox())!; return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]; };
+    if (options.reducedMotion === 'no-preference' && lit) {
+      await page.mouse.move(300, 300);
+      await expect(lamp).toHaveCSS('opacity', '1');
+      await page.mouse.move(700, 420);
+      await expect.poll(centre).toEqual([700, 420]);
+      await page.locator('[data-glow]').first().hover();
+      await expect(lamp).toHaveCSS('opacity', '0');
+    } else {
+      if ('hasTouch' in options) await page.touchscreen.tap(20, 300); else await page.mouse.move(300, 300);
+      await page.waitForTimeout(300);
+      await expect(lamp).toHaveCSS('opacity', '0');
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.close();
+  }
+  expect(errors).toEqual([]);
+});

@@ -8,6 +8,7 @@ import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGr
 import MatchTrace from '@/components/MatchTrace/MatchTrace';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import ServerNotice from '@/components/Notice/Notice';
+import CursorLight from '@/components/CursorLight/CursorLight';
 import Count from '@/components/Count/Count';
 import Footer from '@/components/Footer/Footer';
 import { REFRESH_SECONDS, type Group } from '@/lib/api';
@@ -68,6 +69,7 @@ export default function LandingPage() {
         {/* ═══ HERO ═══ */}
         <section className={styles.hero}>
           <div className={styles.hexGrid} aria-hidden="true" />
+          <CursorLight />
           <div className={styles.lineCanvas} aria-hidden="true">
             <svg viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice">
               {/* A faint track, a long soft pulse and a short bright one on the same path. All loop without a jump. */}
@@ -82,7 +84,7 @@ export default function LandingPage() {
           </div>
 
           <div className={styles.heroContent}>
-            <h1 className={styles.headline}>Every Second<br /><span className={styles.headlineCrimson}>Counts.</span></h1>
+            <h1 className={styles.headline} data-shade>Every Second<br /><span className={styles.headlineCrimson}>Counts.</span></h1>
             <p className={styles.subHeadline}>BloodBridge connects hospitals that need blood with a blood bank&apos;s stock, and with donors who can help.</p>
             <div className={styles.ctaRow}>
               {me ? <Button size="lg" href={respond}>{me.role === 'donor' ? 'See Who Needs You' : 'Go to Your Work'}</Button> : <Button size="lg" href="/register">Become a Donor</Button>}
@@ -129,7 +131,7 @@ export default function LandingPage() {
             {STEPS.map((s, i) => (
               <React.Fragment key={s.title}>
                 {i > 0 && <Connector />}
-                <div className={`${styles.stepCard} reveal`}>
+                <div className={`${styles.stepCard} reveal`} data-glow>
                   <span className={styles.stepNum} aria-hidden="true">{i + 1}</span>
                   <h3 className={styles.stepTitle}>{s.title}</h3>
                   <p className={styles.stepDesc}>{s.text}</p>
@@ -171,7 +173,7 @@ export default function LandingPage() {
           <div className={`${styles.requestsGrid} stagger`}>
             {!requests && !error && [0, 1, 2].map((i) => <div key={i} className={styles.cardSkeleton} />)}
             {requests?.map((r) => (
-              <div key={r.id} className="reveal">
+              <div key={r.id} className="reveal" data-glow>
                 <RequestCard id={r.id} bloodType={r.blood_group} unitsNeeded={r.units} urgency={r.urgency} hospital={r.hospital} location={`${r.city}, ${by(r.needed_by)}`} postedAt={ago(r.created_at)}>
                   <Button size="sm" href={respond}>{me && me.role !== 'donor' ? 'Open' : 'Offer Help'}</Button>
                 </RequestCard>
@@ -196,7 +198,7 @@ export default function LandingPage() {
             {BLOOD_TYPES.map(({ type, label, note }) => {
               const color = HUE[type.slice(0, -1) as keyof typeof HUE];
               return (
-                <Link key={type} href="/compatibility" onMouseEnter={() => setGiver(type)} onMouseLeave={() => setGiver(undefined)} onFocus={() => setGiver(type)} onBlur={() => setGiver(undefined)} data-helped={giver ? canGive(giver, type) : undefined} className={`${styles.awarenessCard} reveal`} style={{ '--hue': color } as React.CSSProperties}>
+                <Link key={type} href="/compatibility" onMouseEnter={() => setGiver(type)} onMouseLeave={() => setGiver(undefined)} onFocus={() => setGiver(type)} onBlur={() => setGiver(undefined)} data-helped={giver ? canGive(giver, type) : undefined} data-glow className={`${styles.awarenessCard} reveal`} style={{ '--hue': color } as React.CSSProperties}>
                   <span className={styles.awarenessType}><span aria-hidden="true">{nice(type)}</span><span className="sr">{spoken(type)}</span></span>
                   <span className={styles.awarenessCardBody}><span className={styles.awarenessCardLabel}>{label}</span><span className={styles.awarenessCardNote}>{note}</span></span>
                 </Link>
