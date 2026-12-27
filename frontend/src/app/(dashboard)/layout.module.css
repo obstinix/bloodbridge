@@ -1,35 +1,16 @@
-.dashboardRoot {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--canvas);
-}
-
-.dashboardBody {
-  display: flex;
-  flex: 1;
-  margin-top: 0; /* Nav height is offset inside navigation layout or content container */
-  position: relative;
-}
+.dashboardRoot { min-height: 100vh; background-color: var(--canvas); }
 
 .mainContent {
-  flex: 1;
-  padding: var(--space-6);
-  overflow-y: auto;
-  min-height: calc(100vh - var(--nav-height));
-  margin-top: var(--nav-height);
   margin-left: var(--sidebar-width);
-  background-color: var(--canvas);
+  padding: calc(var(--nav-height) + var(--space-6)) var(--space-6) var(--space-8);
+  min-height: 100vh;
+  outline: none;
   transition: margin-left var(--duration-base) var(--ease-out);
 }
+.mainContent > * { max-width: 1320px; margin-inline: auto; }
+.wide { margin-left: var(--sidebar-collapsed); }
+.gate { display: grid; gap: var(--space-4); padding-top: var(--space-9); max-width: 520px !important; text-align: center; color: var(--ink-muted); }
 
 @media (max-width: 768px) {
-  .dashboardBody {
-    flex-direction: column;
-  }
-  .mainContent {
-    max-width: 100%;
-    margin-top: var(--nav-height);
-    margin-left: 0 !important;
-  }
+  .mainContent, .wide { margin-left: 0; transition: none; padding: calc(var(--nav-height) + var(--space-5)) var(--space-4) calc(72px + var(--space-6)); }
 }

@@ -38,3 +38,6 @@
 .dotDisconnected {
   background-color: var(--ink-subtle);
 }
+
+.badge { white-space: nowrap; }
+.time { color: var(--ink-muted); letter-spacing: 0; font-variant-numeric: tabular-nums; }

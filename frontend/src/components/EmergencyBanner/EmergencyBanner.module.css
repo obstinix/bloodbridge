@@ -13,9 +13,7 @@
   color: var(--ink-on-crimson);
   letter-spacing: var(--tracking-wide);
   box-shadow: 0 4px 12px rgba(196, 30, 58, 0.25);
-  animation:
-    slideDown var(--duration-slow) var(--ease-out) forwards,
-    pulse-crimson 1.5s ease-in-out infinite;
+  animation: slideDown var(--duration-slow) var(--ease-out);
   border-bottom: 2px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -33,8 +31,7 @@
 
 .icon {
   flex-shrink: 0;
-  font-size: 1rem;
-  line-height: 1;
+  animation: pulse-crimson 1.5s ease-in-out infinite;
 }
 
 .separator {
@@ -74,8 +71,10 @@
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast), border-color var(--duration-fast), background-color var(--duration-fast);
   line-height: 1;
+  margin-left: var(--space-3);
+  flex-shrink: 0;
 }
 
 .dismissBtn:hover {
@@ -101,6 +100,21 @@
   background-color: rgba(255, 255, 255, 0.7);
   transform-origin: left center;
   animation: drain var(--dismiss-duration, 8000ms) linear forwards;
+}
+
+.banner:hover .progressBar,
+.banner:focus-within .progressBar { animation-play-state: paused; }
+
+/* Without the moving bar there is no countdown, so the banner waits to be dismissed. */
+@media (prefers-reduced-motion: reduce) {
+  .progressBar { animation: none !important; }
+}
+
+@media (max-width: 480px) {
+  .banner { padding: var(--space-2) var(--space-4); }
+  .left { flex-wrap: wrap; row-gap: 0; }
+  .separator { display: none; }
+  .dismissBtn { min-width: 40px; min-height: 32px; }
 }
 
 @keyframes drain {

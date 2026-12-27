@@ -1,65 +1,43 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import TopNav from '@/components/TopNav/TopNav';
 import DashboardSidebar from '@/components/DashboardSidebar/DashboardSidebar';
+import ServerNotice from '@/components/Notice/Notice';
+import { useSession } from '@/lib/session';
 import styles from './layout.module.css';
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const COLLAPSED = 'bloodbridge.sidebar';
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const path = usePathname();
+  const { me, error, refresh } = useSession();
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => setCollapsed(localStorage.getItem(COLLAPSED) === '1'), []);
+  const toggle = () => { localStorage.setItem(COLLAPSED, collapsed ? '0' : '1'); setCollapsed(!collapsed); };
 
+  // Each role has its own pages. The server checks this too, on every request.
+  const area = path.match(/^\/dashboard\/(donor|hospital|admin)/)?.[1];
+  const wrong = me && area && area !== me.role;
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (!storedUser) {
-      router.replace('/login');
-    } else {
-      setAuthorized(true);
-    }
-  }, [router]);
-
-  if (!authorized) {
-    return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: 'var(--canvas)',
-        color: 'var(--ink-muted)',
-        fontFamily: 'var(--font-ui)',
-        fontSize: 'var(--text-body)'
-      }}>
-        <span>Authenticating dashboard session...</span>
-      </div>
-    );
-  }
+    if (me === null) router.replace('/login');
+    else if (wrong) router.replace(`/dashboard/${me.role}`);
+  }, [me, wrong, router]);
 
   return (
     <div className={styles.dashboardRoot}>
       <TopNav />
-      <div className={styles.dashboardBody}>
-        <DashboardSidebar
-          collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed((c) => !c)}
-        />
-        <main
-          className={styles.mainContent}
-          style={{
-            marginLeft: sidebarCollapsed
-              ? 'var(--sidebar-collapsed)'
-              : 'var(--sidebar-width)',
-          }}
-        >
-          {children}
-        </main>
-      </div>
+      {me && <DashboardSidebar me={me} collapsed={collapsed} onToggle={toggle} />}
+      <main id="main" tabIndex={-1} className={`${styles.mainContent} ${collapsed ? styles.wide : ''}`}>
+        {me && !wrong ? children : (
+          <div className={styles.gate}>
+            {!error && <p>{me === undefined ? 'Opening your dashboard' : 'Taking you to the right page'}</p>}
+            <ServerNotice error={error} waiting={me === undefined} retry={() => void refresh()} />
+          </div>
+        )}
+      </main>
     </div>
   );
 }

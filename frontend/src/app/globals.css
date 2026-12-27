@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&display=swap');
-
 :root {
   /* --- BRAND ACCENT --- */
   --crimson: #C41E3A;
   --crimson-deep: #9B1530;
   --crimson-soft: #E8304C;
+  --crimson-text: #EC4F6B;     /* small crimson text, readable on every dark surface */
   --crimson-ghost: rgba(196, 30, 58, 0.12);
   --crimson-ghost-strong: rgba(196, 30, 58, 0.25);
 
@@ -25,8 +24,8 @@
   /* --- TEXT HIERARCHY (dark surfaces) --- */
   --ink: #F4F0EC;             
   --ink-body: #BFBAB4;        
-  --ink-muted: #7A7570;       
-  --ink-subtle: #4A4540;      
+  --ink-muted: #98928C;       
+  --ink-subtle: #87817B;      
   --ink-on-crimson: #FFFFFF;  
 
   /* --- TEXT (light surfaces) --- */
@@ -36,7 +35,7 @@
   /* --- BLOOD TYPE SEMANTIC COLORS --- */
   --blood-a: #E8A838;         
   --blood-b: #38A8E8;         
-  --blood-ab: #9B59E8;        
+  --blood-ab: #AA68EF;        
   --blood-o: #C41E3A;         
   --blood-positive: rgba(255,255,255,0.9);
   --blood-negative: rgba(255,255,255,0.55);
@@ -50,7 +49,7 @@
 
   /* --- TYPOGRAPHY SCALE --- */
   --font-display: 'Instrument Serif', 'Playfair Display', Georgia, serif;
-  --font-ui: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --font-ui: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Font sizes */
@@ -119,6 +118,8 @@
 
   /* --- LAYOUT --- */
   --nav-height: 60px;
+  --banner-height: 0px;       /* set by the emergency banner while it is open */
+  --top: calc(var(--nav-height) + var(--banner-height));
   --sidebar-width: 240px;
   --sidebar-collapsed: 64px;
   --content-max: 1280px;
@@ -129,6 +130,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -154,6 +156,7 @@ body {
   font-size: var(--text-body);
   line-height: var(--leading-normal);
   min-height: 100vh;
+  padding-top: var(--banner-height);
 }
 
 /* Selection */
@@ -169,7 +172,9 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--ink-subtle); }
 
 a { color: inherit; text-decoration: none; }
-button { cursor: pointer; border: none; background: none; font-family: var(--font-ui); }
+/* Instrument Serif has one weight. Without this, headings get a smeared imitation of bold. */
+h1, h2, h3, em, i { font-synthesis-weight: none; }
+button { cursor: pointer; border: none; background: none; color: inherit; font-family: var(--font-ui); }
 img { max-width: 100%; display: block; }
 
 /* KEYFRAME ANIMATIONS */
@@ -221,48 +226,21 @@ img { max-width: 100%; display: block; }
    PHASE 2 — SCROLL REVEAL SYSTEM
    ============================================================ */
 
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    transform var(--duration-slow) var(--ease-out);
+/* Set by components/Reveal on elements that start below the screen. */
+.reveal[data-reveal] {
+  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
 }
-.reveal.is-revealed { opacity: 1; transform: translateY(0); }
+.reveal[data-reveal='wait'] { opacity: 0.3; transform: translateY(28px); }
+.reveal-scale[data-reveal='wait'] { transform: scale(0.94); }
 
-.reveal-left {
-  opacity: 0;
-  transform: translateX(-32px);
-  transition: opacity var(--duration-slow) var(--ease-out),
-              transform var(--duration-slow) var(--ease-out);
-}
-.reveal-left.is-revealed { opacity: 1; transform: translateX(0); }
-
-.reveal-right {
-  opacity: 0;
-  transform: translateX(32px);
-  transition: opacity var(--duration-slow) var(--ease-out),
-              transform var(--duration-slow) var(--ease-out);
-}
-.reveal-right.is-revealed { opacity: 1; transform: translateX(0); }
-
-.reveal-scale {
-  opacity: 0;
-  transform: scale(0.92);
-  transition: opacity var(--duration-slow) var(--ease-out),
-              transform var(--duration-slow) var(--ease-out);
-}
-.reveal-scale.is-revealed { opacity: 1; transform: scale(1); }
-
-/* Stagger delays — apply .stagger to parent */
-.stagger > *:nth-child(1) { transition-delay: 0ms; }
-.stagger > *:nth-child(2) { transition-delay: 80ms; }
-.stagger > *:nth-child(3) { transition-delay: 160ms; }
-.stagger > *:nth-child(4) { transition-delay: 240ms; }
-.stagger > *:nth-child(5) { transition-delay: 320ms; }
-.stagger > *:nth-child(6) { transition-delay: 400ms; }
-.stagger > *:nth-child(7) { transition-delay: 480ms; }
-.stagger > *:nth-child(8) { transition-delay: 560ms; }
+/* Cards in a row follow each other. The delay goes away afterwards, so hover stays instant. */
+.stagger > [data-reveal='play']:nth-child(2) { transition-delay: 60ms; }
+.stagger > [data-reveal='play']:nth-child(3) { transition-delay: 120ms; }
+.stagger > [data-reveal='play']:nth-child(4) { transition-delay: 180ms; }
+.stagger > [data-reveal='play']:nth-child(5) { transition-delay: 240ms; }
+.stagger > [data-reveal='play']:nth-child(6) { transition-delay: 300ms; }
+.stagger > [data-reveal='play']:nth-child(7) { transition-delay: 360ms; }
+.stagger > [data-reveal='play']:nth-child(8) { transition-delay: 420ms; }
 
 .tilt-card {
   transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
@@ -341,10 +319,10 @@ img { max-width: 100%; display: block; }
 
 /* ── VIEW TRANSITIONS ── */
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) {
+  ::view-transition-old(.page) {
     animation: 220ms cubic-bezier(0.4, 0, 1, 1) both fade-out;
   }
-  ::view-transition-new(root) {
+  ::view-transition-new(.page) {
     animation: 280ms cubic-bezier(0, 0, 0.2, 1) both fade-in-up;
   }
 
@@ -358,3 +336,28 @@ img { max-width: 100%; display: block; }
     to   { opacity: 1; transform: translateY(0); }
   }
 }
+
+:focus-visible { outline: 2px solid var(--crimson-text); outline-offset: 3px; border-radius: 2px; }
+[id] { scroll-margin-top: calc(var(--top) + var(--space-5)); }
+
+/* For screen readers only */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 200;
+  padding: var(--space-3) var(--space-4);
+  background: var(--ink);
+  color: var(--canvas);
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }

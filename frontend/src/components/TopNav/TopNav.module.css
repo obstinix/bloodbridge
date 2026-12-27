@@ -11,7 +11,7 @@
   z-index: 100;
   display: flex;
   align-items: center;
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-5);
   transition: background-color var(--duration-base) var(--ease-out);
 }
 
@@ -48,14 +48,14 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: var(--weight-normal);
-  color: var(--crimson);
+  color: var(--crimson-text);
 }
 
 .centerMenu {
   display: none;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 961px) {
   .centerMenu {
     display: flex;
     align-items: center;
@@ -93,12 +93,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 20px;
-  height: 14px;
+  width: 44px;
+  height: 44px;
+  padding: 15px 12px;
+  margin-right: -12px;
   background: transparent;
   border: none;
   cursor: pointer;
-  z-index: 110;
 }
 
 .hamburger span {
@@ -122,7 +123,7 @@
   transform: translateY(-6px) rotate(-45deg);
 }
 
-@media (min-width: 769px) {
+@media (min-width: 961px) {
   .hamburger {
     display: none;
   }
@@ -131,19 +132,20 @@
 /* Mobile Drawer */
 .mobileDrawer {
   position: fixed;
-  top: 0;
+  top: var(--nav-height);
+  bottom: 0;
   left: 0;
-  width: 280px;
-  height: 100vh;
+  width: min(300px, 84vw);
+  overflow-y: auto;
   background-color: var(--canvas-raised);
   border-right: 1px solid var(--hairline-mid);
-  z-index: 105;
-  padding: var(--space-8) var(--space-6);
+  z-index: 99;
+  padding: var(--space-4) var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   transform: translateX(-100%);
-  transition: transform var(--duration-slow) var(--ease-out);
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
   box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
 }
 
@@ -153,7 +155,8 @@
 
 .mobileDrawerLink {
   font-family: var(--font-ui);
-  font-size: var(--text-subtitle);
+  display: block;
+  font-size: var(--text-body);
   font-weight: var(--weight-medium);
   color: var(--ink-body);
   padding: var(--space-3) 0;
@@ -179,4 +182,30 @@
   font-weight: var(--weight-bold);
   color: var(--ink);
   cursor: pointer;
+}
+
+.drawerActive { color: var(--ink); border-bottom-color: var(--crimson); }
+.drawerSignOut { align-self: flex-start; padding: var(--space-3) 0; font-size: var(--text-body); color: var(--crimson-text); }
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background-color: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.scrimOpen { opacity: 1; pointer-events: auto; }
+.navLink { white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .centerMenu { gap: var(--space-4); }
+}
+/* Six links, a badge and two buttons need more room than a tablet has. */
+@media (max-width: 960px) {
+  .centerMenu, .wide { display: none; }
+  .hamburger { display: flex; }
+}
+@media (max-width: 480px) {
+  .nav { padding: 0 var(--space-4); }
 }

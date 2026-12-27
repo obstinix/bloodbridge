@@ -2,28 +2,12 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from '@/lib/session';
 
+/** Sends each role to its own dashboard. The layout sends everyone else to sign in. */
 export default function DashboardIndexPage() {
   const router = useRouter();
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        const parsed = JSON.parse(storedUser);
-        const role = parsed.role || 'donor';
-        router.replace(`/dashboard/${role}`);
-      } catch (e) {
-        router.replace('/login');
-      }
-    } else {
-      router.replace('/login');
-    }
-  }, [router]);
-
-  return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh', color: 'var(--ink-muted)', fontFamily: 'var(--font-ui)' }}>
-      <span>Redirecting to dashboard portal...</span>
-    </div>
-  );
+  const { me } = useSession();
+  useEffect(() => { if (me) router.replace(`/dashboard/${me.role}`); }, [me, router]);
+  return <p style={{ color: 'var(--ink-muted)' }}>Opening your dashboard</p>;
 }
