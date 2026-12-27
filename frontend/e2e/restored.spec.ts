@@ -1,16 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { API, check } from './helpers';
 
-const API = 'http://localhost:5055/api';
-
-async function check(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-  for (const width of [390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 850 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow at ${width}`).toBeLessThanOrEqual(0);
-  }
-}
 const demo = async (page: Page, role: string) => { await page.goto('login/'); await page.getByRole('button', { name: role, exact: true }).click(); };
 const overview = async (request: APIRequestContext) => (await request.get(`${API}/public/overview`)).json();
 
@@ -169,4 +159,21 @@ test('refresh, old addresses and unknown addresses work', async ({ page }) => {
   await page.goto('nowhere');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await check(page);
+});
+
+test('every animation named in the styles exists', async ({ browser }) => {
+  // Component styles rename what they mention, so a shared animation can silently stop running and leave things hidden.
+  const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
+  for (const path of ['./', 'login/', 'emergency/', 'inventory/', 'map/', 'rare-blood/']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => {
+      const known = new Set([...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSKeyframesRule).map((r) => (r as CSSKeyframesRule).name));
+      return [...new Set([...document.querySelectorAll('*')].flatMap((e) => getComputedStyle(e).animationName.split(', ')))].filter((n) => n !== 'none' && !known.has(n));
+    }), path).toEqual([]);
+  }
+  await page.goto('./');
+  const ticker = page.getByRole('group', { name: 'Blood stock' }).locator('ul').first();
+  const x = (await ticker.boundingBox())!.x;
+  await expect.poll(async () => (await ticker.boundingBox())!.x).toBeLessThan(x - 5);
 });
