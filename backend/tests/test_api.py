@@ -115,7 +115,9 @@ def test_accounts_are_separate(app, join, hospital, admin):
     ("GET", "/me", "dha"), ("GET", "/donations", "d"), ("POST", "/donations", "d"), ("GET", "/opportunities", "d"), ("POST", "/requests/1/offer", "d"),
     ("GET", "/requests", "ha"), ("POST", "/requests", "h"), ("POST", "/requests/1/cancel", "h"), ("GET", "/requests/1/matches", "ha"),
     ("POST", "/requests/1/fulfil", "a"), ("GET", "/admin", "a"), ("POST", "/hospitals/1/verify", "a"), ("POST", "/donations/1/complete", "a"), ("POST", "/stock", "a"),
-    ("GET", "/me/card", "d"), ("POST", "/stock/target", "a")])
+    ("GET", "/me/card", "d"), ("POST", "/stock/target", "a"), ("GET", "/matches", "h"), ("POST", "/me/password", "dha"), ("GET", "/me/export", "dha"),
+    ("GET", "/admin/analytics", "a"), ("GET", "/admin/alerts", "a"), ("GET", "/admin/reminders", "a"), ("POST", "/admin/reminders", "a"), ("DELETE", "/admin/reminders/1", "a"),
+    ("GET", "/admin/people", "a"), ("GET", "/admin/activity", "a"), ("POST", "/donors/1/confirm-rare", "a")])
 def test_every_route_checks_the_role(anyone, join, hospital, admin, method, path, roles):
     assert anyone(method, path, {})[0] == 401
     for key, client in (("d", join()), ("h", hospital), ("a", admin)):
@@ -283,6 +285,10 @@ def test_demo_data_obeys_the_rules(tmp_path):
     with app.app_context():
         for s in Stock.query:
             assert s.units == sum(c.change for c in StockChange.query.filter_by(blood_group=s.blood_group)) >= 0
+            level = 0
+            for c in StockChange.query.filter_by(blood_group=s.blood_group).order_by(StockChange.at):
+                level += c.change
+                assert level >= 0, (s.blood_group, c.at)
         for donor in User.query.filter_by(role="donor"):
             days = [d.on for d in Donation.query.filter_by(donor_id=donor.id).order_by(Donation.on)]
             assert all((b - a).days >= 90 for a, b in zip(days, days[1:]))

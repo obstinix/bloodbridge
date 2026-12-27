@@ -33,6 +33,14 @@ class User(db.Model):
     sex = db.Column(db.String(6))
     birth_date = db.Column(db.Date)
     available = db.Column(db.Boolean, nullable=False, default=True)
+    max_km = db.Column(db.Integer)  # how far this donor will travel; empty means any distance
+    centre_id = db.Column(db.ForeignKey("centres.id", ondelete="SET NULL"))
+    # A phenotype outside ABO and RhD. Self-declared until staff confirm it with a test.
+    rare_type = db.Column(db.String(10))
+    rare_confirmed = db.Column(db.Boolean, nullable=False, default=False)
+    # Shown on the public leaderboard instead of a name. Empty means not taking part.
+    public_label = db.Column(db.String(20), unique=True)
+    show_banner = db.Column(db.Boolean, nullable=False, default=True)
     # In the donor card's QR code. Random, so it says nothing about the person and cannot be guessed.
     card_code = db.Column(db.String(32), unique=True, nullable=False, default=new_card_code)
     # Staff have confirmed a hospital, which lets it ask for blood, or have met a donor and recorded a donation
@@ -71,6 +79,7 @@ class Donation(db.Model):
     on = db.Column("donation_date", db.Date, nullable=False)
     status = db.Column(db.String(10), nullable=False, default="scheduled")
     centre_id = db.Column(db.ForeignKey("centres.id", ondelete="SET NULL"))
+    slot = db.Column(db.String(5))
     donor = db.relationship(User)
     centre = db.relationship(Centre)
     __table_args__ = (CheckConstraint("status IN ('scheduled', 'completed', 'cancelled')"),)
@@ -84,6 +93,9 @@ class Request(db.Model):
     units = db.Column(db.Integer, nullable=False)
     urgency = db.Column(db.String(8), nullable=False)
     needed_by = db.Column(db.Date, nullable=False)
+    # For the blood bank only. Never shown to donors or on public pages.
+    contact = db.Column(db.String(100))
+    notes = db.Column(db.String(300))
     status = db.Column(db.String(10), nullable=False, default="open", index=True)
     created_at = db.Column(db.DateTime, nullable=False, default=now)
     closed_at = db.Column(db.DateTime)
@@ -104,6 +116,15 @@ class Offer(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=now)
     donor = db.relationship(User)
     __table_args__ = (UniqueConstraint("request_id", "donor_id"),)
+
+
+class Reminder(db.Model):
+    """A note administrators leave each other about one blood group."""
+    __tablename__ = "reminders"
+    id = db.Column(db.Integer, primary_key=True)
+    blood_group = db.Column(db.String(3), nullable=False)
+    note = db.Column(db.String(200), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=now)
 
 
 class Stock(db.Model):

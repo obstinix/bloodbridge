@@ -1,13 +1,16 @@
 import re
+import secrets
 from datetime import date, timedelta
 
 from flask import Blueprint, abort, current_app, g, jsonify, request
 from sqlalchemy import func, text, update
 from sqlalchemy.exc import IntegrityError
 
+from werkzeug.exceptions import Unauthorized
+
 from .auth import check_login, end_session, hash_password, signed_in, start_session
-from .models import Donation, Offer, Request, Session, Stock, StockChange, User, db, now
-from .rules import CITIES, DEFAULT_TARGETS, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, age_on, can_give, distance_km, donors_for, next_donation, stock_level
+from .models import Centre, Donation, Offer, Reminder, Request, Session, Stock, StockChange, User, db, now
+from .rules import CITIES, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, age_on, can_give, distance_km, donors_for, next_donation
 
 api = Blueprint("api", __name__, url_prefix="/api")
 URGENCY = ("critical", "urgent", "routine")
@@ -43,6 +46,21 @@ class Form:
         value = self.data.get(key)
         if not isinstance(value, str) or value not in options:
             self.errors[key] = f"Choose {label}."
+        return value
+
+    def note(self, key, longest):
+        """Optional text."""
+        return self.text(key, "some text", longest) if self.data.get(key) else None
+
+    def yes_no(self, key):
+        if type(self.data[key]) is not bool:
+            self.errors[key] = "Must be true or false."
+        return self.data[key] is True
+
+    def centre(self):
+        value = self.data.get("centre_id")
+        if value is not None and (type(value) is not int or not db.session.get(Centre, value)):
+            self.errors["centre_id"] = "Choose a donation centre."
         return value
 
     def day(self, key, label, first=None, last=None, message=None):
@@ -101,7 +119,9 @@ def me(user):
         due = next_donation(user.sex, last)
         out.update(blood_group=user.blood_group, sex=user.sex, birth_date=user.birth_date.isoformat(), available=user.available,
                    last_donation=last and last.isoformat(), eligible_from=due.isoformat() if due and due > date.today() else None,
-                   donations=Donation.query.filter_by(donor_id=user.id, status="completed").count())
+                   donations=Donation.query.filter_by(donor_id=user.id, status="completed").count(), max_km=user.max_km, centre_id=user.centre_id,
+                   rare_type=user.rare_type, rare_confirmed=user.rare_confirmed, public_label=user.public_label)
+    out["show_banner"] = user.show_banner
     if user.role != "admin":
         out["verified"] = user.verified
     return out
@@ -113,16 +133,36 @@ def request_out(r):
 
 
 def donation_out(d):
-    return {"id": d.id, "date": d.on.isoformat(), "status": d.status, "centre": d.centre and {"name": d.centre.name, "city": d.centre.city}}
+    return {"id": d.id, "date": d.on.isoformat(), "status": d.status, "slot": d.slot, "centre": d.centre and {"name": d.centre.name, "city": d.centre.city}}
 
 
 def by_urgency(rows):
     return sorted(rows, key=lambda r: (r.status != "open", URGENCY.index(r.urgency) if r.status == "open" else 0, r.needed_by, r.id))
 
 
-def eligible(donor, on):
-    due = next_donation(donor.sex, last_donation(donor))
+def eligible(donor, on, last=...):
+    due = next_donation(donor.sex, last_donation(donor) if last is ... else last)
     return donor.available and MIN_AGE <= age_on(donor.birth_date, on) <= MAX_AGE and (not due or due <= on)
+
+
+def ready_donors():
+    """Everyone who could give today, found with two queries however many donors there are."""
+    last = dict(db.session.query(Donation.donor_id, func.max(Donation.on)).filter_by(status="completed").group_by(Donation.donor_id).all())
+    return [d for d in User.query.filter_by(role="donor", available=True) if eligible(d, date.today(), last.get(d.id))]
+
+
+def within_reach(donor, city):
+    return donor.max_km is None or distance_km(donor.city, city) <= donor.max_km
+
+
+def by_distance(donors, patient, city):
+    """How many of these donors suit a patient, by city, nearest first. Never who they are."""
+    found = {}
+    for d in donors:
+        if can_give(d.blood_group, patient) and within_reach(d, city):
+            found[d.city] = found.get(d.city, 0) + 1
+    rows = [{"city": c, "donors": n, "distance_km": distance_km(c, city)} for c, n in found.items()]
+    return sorted(rows, key=lambda x: (x["distance_km"], x["city"]))
 
 
 # --- public ----------------------------------------------------------------
@@ -143,45 +183,6 @@ def summary():
                  "can_receive_from": [d for d in GROUPS if can_give(d, b)]} for b in GROUPS],
         open_requests=Request.query.filter_by(status="open").count(),
         cities=sorted(CITIES), rules={"min_age": MIN_AGE, "max_age": MAX_AGE, "interval_days": INTERVAL_DAYS}, demo=current_app.config["DEMO"])
-
-
-@api.get("/public/overview")
-def public_overview():
-    """What the public pages show: stock against its targets, real totals, open requests and recent activity. No donor is named."""
-    stock = {s.blood_group: s for s in Stock.query}
-    changed = dict(db.session.query(StockChange.blood_group, func.max(StockChange.at)).group_by(StockChange.blood_group).all())
-    needed = dict(db.session.query(Request.blood_group, func.sum(Request.units)).filter_by(status="open").group_by(Request.blood_group).all())
-    groups = []
-    for b in GROUPS:
-        units, target = (stock[b].units, stock[b].target) if b in stock else (0, DEFAULT_TARGETS[b])
-        groups.append({"blood_group": b, "units": units, "target": target, "level": stock_level(units, target), "requested": int(needed.get(b, 0)),
-                       "changed_at": changed[b].isoformat() + "Z" if b in changed else None})
-    hospitals = User.query.filter_by(role="hospital", verified=True).order_by(User.name).all()
-    requests_ = by_urgency(Request.query.filter_by(status="open"))
-    return jsonify(
-        demo=current_app.config["DEMO"], at=now().isoformat() + "Z", groups=groups, hospitals=[h.name for h in hospitals],
-        totals={"donors": User.query.filter_by(role="donor").count(), "hospitals": len(hospitals), "open_requests": len(requests_),
-                "donations": Donation.query.filter_by(status="completed").count(), "fulfilled": Request.query.filter_by(status="fulfilled").count()},
-        requests=[request_out(r) for r in requests_[:6]], activity=recent_activity())
-
-
-def recent_activity(limit=8):
-    """The last requests and stock movements, by blood group only."""
-    rows = [{"kind": "request", "blood_group": r.blood_group, "units": r.units, "at": r.created_at} for r in Request.query.order_by(Request.created_at.desc()).limit(limit)]
-    for c in StockChange.query.order_by(StockChange.at.desc(), StockChange.id.desc()).limit(limit):
-        kind = "issued" if c.request_id else "donation" if c.reason == DONATION else "stock"
-        rows.append({"kind": kind, "blood_group": c.blood_group, "units": abs(c.change) if kind == "issued" else c.change, "at": c.at})
-    rows.sort(key=lambda r: r["at"], reverse=True)
-    return [{**r, "at": r["at"].isoformat() + "Z"} for r in rows[:limit]]
-
-
-@api.get("/public/card/<code>")
-def check_card(code):
-    """For whoever scans a donor card. It confirms the card, and says nothing about the person."""
-    donor = User.query.filter_by(card_code=code, role="donor").first()
-    if not donor:
-        abort(404, "This is not a current BloodBridge donor card.")
-    return jsonify(valid=True, confirmed_by_staff=donor.verified, demo=donor.demo)
 
 
 # --- accounts --------------------------------------------------------------
@@ -249,11 +250,31 @@ def get_me():
 @api.patch("/me")
 @signed_in()
 def change_me():
-    f = Form()
-    if "available" in f.data and g.user.role == "donor":
-        if type(f.data["available"]) is not bool:
-            f.errors["available"] = "Must be true or false."
-        g.user.available = f.data["available"] is True
+    f, donor = Form(), g.user.role == "donor"
+    if "available" in f.data and donor:
+        g.user.available = f.yes_no("available")
+    if "show_banner" in f.data:
+        g.user.show_banner = f.yes_no("show_banner")
+    if "name" in f.data and f.data["name"] != g.user.name:
+        if g.user.role == "hospital" and g.user.verified:
+            f.errors["name"] = "Staff confirmed this hospital under its current name. Ask an administrator to change it."
+        else:
+            g.user.name = f.text("name", "a name", 100, 2)
+    if "blood_group" in f.data and donor and f.data["blood_group"] != g.user.blood_group:
+        # After a donation the group is a laboratory result, and it decides who may receive the blood.
+        if g.user.verified:
+            f.errors["blood_group"] = "Staff recorded this group when you gave blood, so it cannot be changed here."
+        else:
+            g.user.blood_group = f.choice("blood_group", GROUPS, "your blood group")
+    if "max_km" in f.data and donor:
+        g.user.max_km = f.data["max_km"] and f.whole("max_km", "Distance", 25, 3000)
+    if "centre_id" in f.data and donor:
+        g.user.centre_id = f.centre()
+    if "rare_type" in f.data and donor and f.data["rare_type"] != g.user.rare_type:
+        g.user.rare_type = f.data["rare_type"] and f.choice("rare_type", RARE_TYPES, "a rare type")
+        g.user.rare_confirmed = False
+    if "leaderboard" in f.data and donor and f.yes_no("leaderboard") != bool(g.user.public_label):
+        g.user.public_label = None if g.user.public_label else new_label()
     if "phone" in f.data:
         g.user.phone = f.phone()
     if "city" in f.data:
@@ -261,6 +282,45 @@ def change_me():
     f.done()
     db.session.commit()
     return jsonify(me(g.user))
+
+
+def new_label():
+    """A made-up name for the leaderboard, with no letters that look alike."""
+    return "Donor " + "".join(secrets.choice("ACDEFGHJKMNPQRTUVWXY34679") for _ in range(5))
+
+
+@api.post("/me/password")
+@signed_in()
+def change_password():
+    f = Form()
+    if g.user.demo:
+        abort(403, "The shared demo account keeps its sign-in.")
+    f.data["password"] = f.data.get("new_password")
+    new, current = f.password(), f.data.get("current_password")
+    if "password" in f.errors:
+        f.errors["new_password"] = f.errors.pop("password")
+    f.done()
+    try:
+        check_login(g.user.email, current if isinstance(current, str) else "")  # the same limit on guesses as signing in
+    except Unauthorized:
+        f.errors["current_password"] = "This is not your current password."
+    f.done()
+    g.user.password_hash = hash_password(new)
+    Session.query.filter_by(user_id=g.user.id).delete()  # signs out every device
+    return jsonify(token=start_session(g.user))
+
+
+@api.get("/me/export")
+@signed_in()
+def export_me():
+    """Everything kept about this person, for them to download."""
+    out = {"account": {**me(g.user), "registered": g.user.created_at.isoformat() + "Z"}}
+    if g.user.role == "donor":
+        out["donations"] = [donation_out(d) for d in Donation.query.filter_by(donor_id=g.user.id).order_by(Donation.on)]
+        out["offers"] = [{"at": o.created_at.isoformat() + "Z", **request_out(db.session.get(Request, o.request_id))} for o in Offer.query.filter_by(donor_id=g.user.id).order_by(Offer.id)]
+    if g.user.role == "hospital":
+        out["requests"] = [{**request_out(r), "contact": r.contact, "notes": r.notes} for r in Request.query.filter_by(hospital_id=g.user.id).order_by(Request.id)]
+    return jsonify(out)
 
 
 @api.delete("/me")
@@ -295,6 +355,9 @@ def book_donation():
     first = max(today, next_donation(g.user.sex, last_donation(g.user)) or today)
     last = max(first, today) + timedelta(days=BOOK_AHEAD_DAYS)
     on = f.day("date", "a date", first, last, f"Choose a date from {first:%d %b %Y} to {last:%d %b %Y}.")
+    centre, slot = f.centre(), f.data.get("slot")
+    if slot is not None:
+        f.choice("slot", SLOTS, "a time")
     f.done()
     if not MIN_AGE <= age_on(g.user.birth_date, on) <= MAX_AGE:
         abort(409, f"Donors must be {MIN_AGE} to {MAX_AGE} years old on the day.")
@@ -302,7 +365,7 @@ def book_donation():
     db.session.execute(db.select(User.id).filter_by(id=g.user.id).with_for_update())
     if Donation.query.filter_by(donor_id=g.user.id, status="scheduled").first():
         abort(409, "You already have a donation booked. Cancel it first to change the date.")
-    donation = Donation(donor_id=g.user.id, on=on)
+    donation = Donation(donor_id=g.user.id, on=on, centre_id=centre, slot=slot)
     db.session.add(donation)
     db.session.commit()
     return jsonify(donation_out(donation)), 201
@@ -331,7 +394,7 @@ def my_card():
 def opportunities():
     """Open requests this donor's group can help, most urgent first."""
     offered = {o.request_id for o in Offer.query.filter_by(donor_id=g.user.id)}
-    rows = [r for r in Request.query.filter_by(status="open") if can_give(g.user.blood_group, r.blood_group)]
+    rows = [r for r in Request.query.filter_by(status="open") if can_give(g.user.blood_group, r.blood_group) and within_reach(g.user, r.hospital.city)]
     return jsonify([{**request_out(r), "distance_km": distance_km(g.user.city, r.hospital.city), "offered": r.id in offered} for r in by_urgency(rows)])
 
 
@@ -371,7 +434,9 @@ def requests():
     for o in Offer.query.filter(Offer.request_id.in_(query.with_entities(Request.id))).order_by(Offer.id):
         offers.setdefault(o.request_id, []).append({"name": o.donor.name, "phone": o.donor.phone, "blood_group": o.donor.blood_group, "city": o.donor.city})
     stock = {s.blood_group: s.units for s in Stock.query}
-    return jsonify([{**request_out(r), "offers": offers.get(r.id, []),
+    ready = ready_donors()
+    return jsonify([{**request_out(r), "closed_at": r.closed_at and r.closed_at.isoformat() + "Z", "contact": r.contact, "notes": r.notes, "offers": offers.get(r.id, []),
+                     "donors_ready": sum(m["donors"] for m in by_distance(ready, r.blood_group, r.hospital.city)) if r.status == "open" else None,
                      "stock": [{"blood_group": b, "units": stock.get(b, 0)} for b in donors_for(r.blood_group)]} for r in by_urgency(query)])
 
 
@@ -383,7 +448,8 @@ def create_request():
     f, today = Form(), date.today()
     r = Request(hospital_id=g.user.id, blood_group=f.choice("blood_group", GROUPS, "the patient's blood group"), units=f.whole("units", "Units", 1, 20),
                 urgency=f.choice("urgency", URGENCY, "how urgent it is"),
-                needed_by=f.day("needed_by", "a date", today, today + timedelta(days=30), "Choose a date within the next 30 days."))
+                needed_by=f.day("needed_by", "a date", today, today + timedelta(days=30), "Choose a date within the next 30 days."),
+                contact=f.note("contact", 100), notes=f.note("notes", 300))
     f.done()
     db.session.add(r)
     db.session.commit()
@@ -406,13 +472,17 @@ def matches(request_id):
     r = db.session.get(Request, request_id)
     if not r or (g.user.role == "hospital" and r.hospital_id != g.user.id):
         abort(404, "There is no such request.")
-    donors = User.query.filter(User.role == "donor", User.blood_group.in_(donors_for(r.blood_group)), User.available.is_(True))
-    by_city = {}
-    for d in donors:
-        if eligible(d, date.today()):
-            by_city[d.city] = by_city.get(d.city, 0) + 1
-    rows = [{"city": c, "donors": n, "distance_km": distance_km(c, r.hospital.city)} for c, n in by_city.items()]
-    return jsonify(sorted(rows, key=lambda x: (x["distance_km"], x["city"])))
+    return jsonify(by_distance(ready_donors(), r.blood_group, r.hospital.city))
+
+
+@api.get("/matches")
+@signed_in("hospital")
+def possible_matches():
+    """The same count before a request is sent."""
+    group = request.args.get("group", "").replace(" ", "+")
+    if group not in GROUPS:
+        abort(422, "Choose a blood group.")
+    return jsonify(by_distance(ready_donors(), group, g.user.city))
 
 
 def move(model, row_id, old, new, *where):

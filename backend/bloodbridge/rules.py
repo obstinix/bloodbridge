@@ -12,6 +12,10 @@ INTERVAL_DAYS = {"male": 90, "female": 120}
 DEFAULT_TARGETS = {"O-": 40, "O+": 50, "A-": 25, "A+": 50, "B-": 25, "B+": 50, "AB-": 15, "AB+": 20}
 CRITICAL, LOW, SURPLUS = 0.2, 0.4, 0.7
 
+# Phenotypes that the eight ABO and RhD groups do not describe.
+RARE_TYPES = {"bombay": "Bombay (Oh)", "rhnull": "Rh-null"}
+SLOTS = ("09:00", "11:30", "14:00", "16:30")
+
 # City centres, so nobody has to share a precise location.
 CITIES = {
     "Ahmedabad": (23.0225, 72.5714), "Bengaluru": (12.9716, 77.5946), "Bhopal": (23.2599, 77.4126),

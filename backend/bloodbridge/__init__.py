@@ -36,6 +36,7 @@ def create_app(config=None):
     CORS(app, resources={r"/api/*": {"origins": app.config["ORIGINS"]}}, allow_headers=["Authorization", "Content-Type"])
     db.init_app(app)
 
+    from . import insight, public  # noqa: F401  they add their routes to the same blueprint
     from .routes import api
     app.register_blueprint(api)
     from .commands import register
