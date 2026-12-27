@@ -1,5 +1,7 @@
 # Route table: 3bed120 to restore-v3
 
+**Restored on real data so far:** `/`, `/login`, `/register`, `/dashboard`, `/dashboard/donor`, `/verify` and the 404 page. `/sign-in` leads to `/login`. Every other route still shows the old sample data, and says so on the page.
+
 The old site has 26 routes and a 404 page. **All 26 can be real. None needs removing.** Some parts inside them cannot be, and are listed at the end.
 
 "Exists" means the endpoint is already in `backend/`. "New" means it has to be written, with validation, permissions and tests.
@@ -8,7 +10,7 @@ The old site has 26 routes and a 404 page. **All 26 can be real. None needs remo
 
 | Route | What it shows | Old data | Endpoint | What is missing |
 |---|---|---|---|---|
-| `/` | Hero, ticker, four totals, three steps, stock grid, three request cards, blood type guide, quote and partners, call to action, footer | `mockData`, `Math.random` every 8 s, numbers typed into the page | `GET /summary` (exists), `GET /public/overview` (new), `GET /public/requests` (new) | Totals, target stock per group, public request cards, time of the last change |
+| `/` | Hero, ticker, four totals, three steps, stock grid, three request cards, blood type guide, quote and partners, call to action, footer | `mockData`, `Math.random` every 8 s, numbers typed into the page | `GET /summary` (exists), `GET /public/overview` (done) | Nothing |
 | `/login` | Split screen, three figures, form, three role cards | Accepted anyone and saved them in localStorage | `POST /login`, `POST /demo-login` (exist) | Real figures for the left panel. `/sign-in` should redirect here |
 | `/register` | Split screen, role, blood group | localStorage | `POST /register` (exists) | The old form lacks phone, city, sex, date of birth and consent, which the API requires |
 | `/inventory` | Stock grid, group filter, summary, shortages, drives | Random simulation; "64.8%" typed in | `GET /summary`, `GET /public/overview` | Target stock. There is one blood bank, so the location filter has nothing to filter |
@@ -28,7 +30,7 @@ The old site has 26 routes and a 404 page. **All 26 can be real. None needs remo
 | Route | What it shows | Old data | Endpoint | What is missing |
 |---|---|---|---|---|
 | `/dashboard` | Sends each role to its page | localStorage | `GET /me` (exists) | Nothing |
-| `/dashboard/donor` | Four stats, history, card, matching requests, eligibility | `MOCK_DONOR_STATS`, typed-in history | `GET /me`, `/donations`, `/opportunities` (exist) | Donation centre and card code |
+| `/dashboard/donor` | Four stats, history, card, matching requests, eligibility | `MOCK_DONOR_STATS`, typed-in history | `GET /me`, `/donations`, `/opportunities`, `/me/card` (exist) | Nothing |
 | `/dashboard/donor/donate` | Matching requests, booking form | Random requests, localStorage | `/opportunities`, `POST /requests/:id/offer`, `POST /donations` (exist) | Centre and time slot on a booking |
 | `/dashboard/donor/history` | Table, lifetime figures, certificate | Typed in; certificate was an alert box | `GET /donations` (exists) | Certificate, printed only for a completed donation |
 | `/dashboard/donor/impact` | Ring, counts, timeline, badges, milestone, heatmap | Always 7 donations, random heatmap | `GET /donations`, `GET /me/impact` (new) | Badge rules counted from completed donations |

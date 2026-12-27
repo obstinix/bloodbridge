@@ -225,10 +225,10 @@ export default function LandingPage() {
         {/* ═══ OUR PROMISE ═══ */}
         <section className={styles.proofSection}>
           <figure className={`${styles.proofTestimonial} reveal`}>
-            <blockquote className={styles.testimonialText}>A hospital sees your name and number only after you offer to help it. Nobody else ever does.</blockquote>
+            <blockquote className={styles.testimonialText}>A hospital sees your name and number only after you offer to help it.</blockquote>
             <figcaption className={styles.testimonialAuthor}>
               <div className={styles.testimonialAvatar} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--crimson-text)"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg></div>
-              <div className={styles.testimonialMeta}><span className={styles.testimonialName}>The BloodBridge promise</span><span className={styles.testimonialRole}>Checked by the server on every request</span></div>
+              <div className={styles.testimonialMeta}><span className={styles.testimonialName}>The BloodBridge promise</span><span className={styles.testimonialRole}>Besides hospitals you offer to help, only blood bank staff can see them</span></div>
             </figcaption>
           </figure>
           {!!data?.hospitals.length && (
