@@ -1,202 +1,73 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { HeartHandshake, Hospital } from 'lucide-react';
+import { api, useApi, type Group, type Me } from '@/lib/api';
+import { GROUPS, isoDay, nice, spoken } from '@/lib/format';
+import { useOverview, useSession } from '@/lib/session';
+import { useAction } from '@/lib/useAction';
 import Button from '@/components/Button/Button';
-import { BloodType } from '@/components/BloodTypeBadge/BloodTypeBadge';
+import Field, { Form } from '@/components/Field/Field';
+import ServerNotice from '@/components/Notice/Notice';
+import AuthShell from '../AuthShell';
 import styles from '../auth.module.css';
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { signIn } = useSession();
+  const { data: overview } = useOverview();
+  const { data, error: down, reload } = useApi<{ cities: string[]; rules: { min_age: number; max_age: number } }>('/summary');
+  const { busy, error, run } = useAction();
   const [role, setRole] = useState<'donor' | 'hospital'>('donor');
-  const [bloodType, setBloodType] = useState<BloodType>('O-');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const bloodTypes: BloodType[] = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !email || !password) {
-      setError('Please fill in all fields');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    // Mock registration
-    setTimeout(() => {
-      localStorage.setItem(
-        'user',
-        JSON.stringify({
-          name,
-          email,
-          role,
-          bloodType: role === 'donor' ? bloodType : undefined,
-        })
-      );
-      setLoading(false);
-      router.push(`/dashboard/${role}`);
-    }, 800);
-  };
+  const [group, setGroup] = useState<Group>();
+  const bad = error?.fields ?? {};
+  const submit = (v: Record<string, string>) => void run(async () => signIn(await api<{ token: string; user: Me }>('POST', '/register', { ...v, role, blood_group: group, consent: v.consent === 'on' })));
 
   return (
-    <div className={styles.splitLayout}>
-      {/* Left Info Panel */}
-      <div className={styles.leftPanel}>
-        <svg
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.12, pointerEvents: 'none' }}
-          viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fill="none" stroke="var(--crimson)" strokeWidth="1"
-            strokeDasharray="80 600" strokeLinecap="round"
-            d="M -80 200 H 120 L 160 240 H 280 L 320 200 H 480"
-            style={{ animation: 'lineFlow 9s linear infinite' }}
-          />
-          <path
-            fill="none" stroke="var(--crimson)" strokeWidth="0.6"
-            strokeDasharray="50 800" strokeLinecap="round"
-            d="M -60 350 H 100 L 140 380 H 300 L 340 350 H 480"
-            style={{ animation: 'lineFlow 12s linear infinite 2s', opacity: 0.5 }}
-          />
-        </svg>
-        <div className={styles.leftContent}>
-          <div className={styles.logoMark}>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--crimson)">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-            </svg>
-            <span>BloodBridge</span>
-          </div>
-          <p className={styles.tagline}>
-            Every second counts in an emergency. Join our active response network.
-          </p>
-          <div className={styles.miniStats}>
-            <div className={styles.statRow}>
-              <span>Partner Hospitals</span>
-              <span className={styles.statVal}>847 Verified</span>
-            </div>
-            <div className={styles.statRow}>
-              <span>Active Donors</span>
-              <span className={styles.statVal}>12.8k Registered</span>
-            </div>
-            <div className={styles.statRow}>
-              <span>Fulfillment rate</span>
-              <span className={styles.statVal}>99.2%</span>
-            </div>
+    <AuthShell title="Register" desc="Create your account to join the network." tagline="Every second counts in an emergency. Join as a donor, or register your hospital.">
+      {!data && <ServerNotice error={down} waiting retry={() => void reload()} />}
+      <Form className={styles.form} submit={submit} error={error}>
+        {error && <p className={styles.errorText} role="alert">{error.message}</p>}
+        {overview?.demo && <p className={styles.demoNote}>This is a demonstration, so please use made-up details.</p>}
+        <div className={styles.inputGroup} role="group" aria-labelledby="join">
+          <span id="join" className={styles.label}>Join As</span>
+          <div className={styles.roleGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
+            {([['donor', 'Donor', HeartHandshake], ['hospital', 'Hospital', Hospital]] as const).map(([value, label, Icon]) => (
+              <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)} className={`${styles.roleCard} ${role === value ? styles.roleCardActive : ''}`}>
+                <Icon className={styles.roleIcon} size={22} aria-hidden="true" /><span className={styles.roleLabel}>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
-      </div>
-
-      {/* Right Form Panel */}
-      <div className={styles.rightPanel}>
-        <div className={styles.formContainer}>
+        <Field label={role === 'donor' ? 'Full Name' : 'Hospital Name'} error={bad.name}>{(p) => <input {...p} name="name" autoComplete={role === 'donor' ? 'name' : 'organization'} />}</Field>
+        <Field label="Email Address" error={bad.email}>{(p) => <input {...p} name="email" type="email" autoComplete="email" placeholder="name@example.com" />}</Field>
+        <Field label="Password" hint="At least 10 characters." error={bad.password}>{(p) => <input {...p} name="password" type="password" autoComplete="new-password" />}</Field>
+        <div className={styles.pair}>
+          <Field label="Mobile Number" error={bad.phone}>{(p) => <input {...p} name="phone" type="tel" autoComplete="tel" />}</Field>
+          <Field label="City" error={bad.city}>{(p) => <select {...p} name="city" defaultValue=""><option value="" disabled>Choose</option>{data?.cities.map((c) => <option key={c}>{c}</option>)}</select>}</Field>
+        </div>
+        {role === 'donor' ? <>
+          <div className={styles.inputGroup} role="group" aria-labelledby="group" aria-describedby={bad.blood_group ? 'group-note' : undefined}>
+            <span id="group" className={styles.label}>Blood Group</span>
+            <div className={styles.bloodGrid}>
+              {GROUPS.map((g, i) => (
+                <button key={g} type="button" aria-label={spoken(g)} aria-pressed={group === g} aria-invalid={(bad.blood_group && i === 0) || undefined} onClick={() => setGroup(g)} className={`${styles.bloodPill} ${group === g ? styles.bloodPillActive : ''}`}>{nice(g)}</button>
+              ))}
+            </div>
+            {bad.blood_group && <p id="group-note" className={styles.errorText}>{bad.blood_group}</p>}
+          </div>
+          <div className={styles.pair}>
+            <Field label="Date of Birth" error={bad.birth_date} hint={data && `Donors are ${data.rules.min_age} to ${data.rules.max_age}.`}>{(p) => <input {...p} name="birth_date" type="date" max={isoDay()} autoComplete="bday" />}</Field>
+            <Field label="Sex" error={bad.sex} hint="Sets the time between donations.">{(p) => <select {...p} name="sex" defaultValue=""><option value="" disabled>Choose</option><option value="female">Female</option><option value="male">Male</option></select>}</Field>
+          </div>
           <div>
-            <h1 className={styles.formTitle}>Register</h1>
-            <p className={styles.formDesc}>Create your account to join the network.</p>
+            <label className={styles.consent}><input name="consent" type="checkbox" aria-invalid={bad.consent ? true : undefined} aria-describedby="consent-note" /><span>BloodBridge may keep these details to match me with requests.</span></label>
+            <p id="consent-note" className={bad.consent ? styles.errorText : styles.demoNote}>{bad.consent ?? 'Hospitals see your name and number only for requests you offer to help with. You can delete your account at any time.'}</p>
           </div>
-
-          <form className={styles.form} onSubmit={handleSubmit}>
-            {error && <div className={styles.errorText}>{error}</div>}
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Full Name / Facility Name</label>
-              <input
-                type="text"
-                className={styles.input}
-                placeholder="John Doe or City Hospital"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Email Address</label>
-              <input
-                type="email"
-                className={styles.input}
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Password</label>
-              <input
-                type="password"
-                className={styles.input}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Join As</label>
-              <div className={styles.roleGrid}>
-                <button
-                  type="button"
-                  onClick={() => setRole('donor')}
-                  className={`${styles.roleCard} ${
-                    role === 'donor' ? styles.roleCardActive : ''
-                  }`}
-                >
-                  <span className={styles.roleIcon}>👤</span>
-                  <span className={styles.roleLabel}>Donor</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('hospital')}
-                  className={`${styles.roleCard} ${
-                    role === 'hospital' ? styles.roleCardActive : ''
-                  }`}
-                >
-                  <span className={styles.roleIcon}>🏥</span>
-                  <span className={styles.roleLabel}>Hospital</span>
-                </button>
-              </div>
-            </div>
-
-            {role === 'donor' && (
-              <div className={styles.inputGroup}>
-                <label className={styles.label}>Select Blood Type</label>
-                <div className={styles.bloodGrid}>
-                  {bloodTypes.map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setBloodType(type)}
-                      className={`${styles.bloodPill} ${
-                        bloodType === type ? styles.bloodPillActive : ''
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <Button variant="primary" size="lg" type="submit" loading={loading} fullWidth>
-              Register
-            </Button>
-          </form>
-
-          <p className={styles.footerLink}>
-            Already have an account? <Link href="/login">Sign In</Link>
-          </p>
-        </div>
-      </div>
-    </div>
+        </> : <p className={styles.demoNote}>An administrator confirms each hospital before it can ask for blood.</p>}
+        <Button size="lg" type="submit" loading={busy} fullWidth>Register</Button>
+      </Form>
+      <p className={styles.footerLink}>Already have an account? <Link href="/login">Sign In</Link></p>
+    </AuthShell>
   );
 }

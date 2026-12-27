@@ -17,6 +17,7 @@
 }
 
 .leftContent {
+  position: relative;
   max-width: 360px;
   text-align: center;
 }
@@ -33,7 +34,7 @@
 }
 
 .logoIcon {
-  color: var(--crimson);
+  color: var(--crimson-text);
 }
 
 .tagline {
@@ -61,6 +62,26 @@
   font-family: var(--font-mono);
   font-size: var(--text-small);
 }
+
+/* Circuit lines, as on the landing page */
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.4; pointer-events: none; }
+.line, .lineThin { fill: none; stroke: var(--crimson); stroke-linecap: round; stroke-dasharray: 80 920; animation: lineFlow 9s linear infinite; }
+.lineThin { stroke-width: 0.6; animation-duration: 12s; animation-delay: 2s; }
+
+.statRow dt { color: var(--ink-muted); }
+.statRow dd { color: var(--ink); font-weight: var(--weight-bold); }
+.statRow .statHot { color: var(--crimson-text); }
+.statRow .statGood { color: var(--status-adequate); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: start; }
+
+.demo { display: grid; gap: var(--space-3); }
+.demoTitle { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: var(--text-micro); font-weight: var(--weight-normal); letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--ink-muted); }
+.demoTitle::before, .demoTitle::after { content: ''; flex: 1; height: 1px; background-color: var(--hairline-mid); }
+.demoNote { font-size: var(--text-caption); color: var(--ink-muted); }
+
+.consent { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-small); color: var(--ink-body); cursor: pointer; }
+.consent input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--crimson); }
 
 .statVal {
   color: var(--ink);
@@ -95,7 +116,7 @@
   font-family: var(--font-ui);
   font-size: var(--text-small);
   color: var(--ink-muted);
-  margin-top: -8px;
+  margin-top: var(--space-1);
 }
 
 .form {
@@ -141,7 +162,7 @@
 
 .errorText {
   font-size: var(--text-caption);
-  color: var(--status-critical);
+  color: var(--crimson-text);
 }
 
 /* Role Selector */
@@ -161,12 +182,16 @@
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), transform 160ms var(--ease-out);
 }
 
 .roleCard:hover {
-  border-color: var(--hairline-strong);
+  border-color: var(--crimson);
+  background-color: var(--crimson-ghost);
 }
+.roleCard:hover .roleLabel { color: var(--ink); }
+.roleCard:active { transform: scale(0.97); }
+.roleCard:disabled { cursor: progress; }
 
 .roleCardActive {
   border-color: var(--crimson);
@@ -178,7 +203,7 @@
 }
 
 .roleCardActive .roleIcon {
-  color: var(--crimson);
+  color: var(--crimson-text);
 }
 
 .roleLabel {
@@ -210,7 +235,7 @@
   font-weight: var(--weight-bold);
   color: var(--ink-muted);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), transform 160ms var(--ease-out);
 }
 
 .bloodPill:hover {
@@ -231,7 +256,7 @@
 }
 
 .footerLink a {
-  color: var(--crimson);
+  color: var(--crimson-text);
   font-weight: var(--weight-semibold);
 }
 
@@ -250,6 +275,10 @@
     border-bottom: 1px solid var(--hairline);
   }
   .rightPanel {
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-8);
   }
+  .logoMark { font-size: var(--text-headline); margin-bottom: var(--space-2); }
+  .tagline { font-size: var(--text-small); margin-bottom: var(--space-4); }
+  .statRow { font-size: var(--text-caption); }
+  .miniStats { gap: var(--space-2); }
 }
