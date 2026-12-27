@@ -1,0 +1,5 @@
+.offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); font-size: var(--text-small); color: var(--ink); }
+.offer p { flex: 1 1 160px; }
+.offered { color: var(--status-adequate); }
+.offerNote { font-size: var(--text-caption); color: var(--ink-muted); }
+.offer .offerError { flex-basis: 100%; color: var(--crimson-text); }

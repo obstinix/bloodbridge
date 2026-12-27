@@ -1,236 +1,83 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import TopNav from '@/components/TopNav/TopNav';
 import Button from '@/components/Button/Button';
+import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
+import { api, type ApiError, type StockGroup } from '@/lib/api';
+import { plural, time } from '@/lib/format';
 import styles from './chatbot.module.css';
 
-interface Message {
-  id: string;
-  sender: 'user' | 'bot';
-  text: string;
-  isResultCard?: boolean;
-  resultData?: {
-    bloodType: string;
-    units: number;
-    facility: string;
-    distance: number;
-  };
-}
+interface Reply { answer: string; stock: StockGroup | null; links: { label: string; to: string }[]; at: string }
+type Message = { id: number; from: 'user'; text: string } | { id: number; from: 'guide'; reply: Reply } | { id: number; from: 'error'; text: string; question: string };
 
-export default function ChatbotPage() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      sender: 'bot',
-      text: 'Hello! I am BloodBridge AI. Ask me about blood reserves, donor eligibility rules, or partner facility coordinates.',
-    },
-  ]);
-  const [inputValue, setInputValue] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+const PROMPTS = ['Which blood types are low?', 'Who can receive O−?', 'How often can I give blood?', 'Where is the nearest centre to Nashik?'];
+const TOPICS = ['Who can give blood?', 'Can A+ give to AB−?', 'How much B− is there?', 'Who sees my phone number?', 'How do I register?', 'What is Bombay blood?'];
 
-  const suggestedPrompts = [
-    'What blood types are critically low?',
-    'How do I register as a donor?',
-    'Find nearest blood bank',
-  ];
+export default function AssistantPage() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const next = useRef(1);
+  useEffect(() => { if (messages.length) end.current?.scrollIntoView({ block: 'nearest' }); }, [messages, busy]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, isTyping]);
-
-  const handleSend = (text: string) => {
-    if (!text.trim()) return;
-
-    const userMsg: Message = {
-      id: String(messages.length + 1),
-      sender: 'user',
-      text: text,
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInputValue('');
-    setIsTyping(true);
-
-    // Mock bot responses
-    setTimeout(() => {
-      setIsTyping(false);
-      let replyText = "I'm sorry, I didn't quite catch that. You can ask me about blood stocks, donor qualifications, or nearest emergency centers.";
-      let isResultCard = false;
-      let resultData;
-
-      const normalized = text.toLowerCase();
-      if (normalized.includes('low') || normalized.includes('critical') || normalized.includes('shortage')) {
-        replyText = 'Current system checks show O- is in critical shortage with only 9 units left. B- and AB- are also flagged as low supply reserves.';
-      } else if (normalized.includes('register') || normalized.includes('donor') || normalized.includes('eligibility')) {
-        replyText = 'To sign up as a donor, click Register on the navbar. You must be between 18-65 years old, weigh at least 50 kg, and have had no major surgeries or tattoos in the last 6 months.';
-      } else if (normalized.includes('bank') || normalized.includes('nearest') || normalized.includes('find')) {
-        replyText = 'Here is the closest match matching emergency search filters:';
-        isResultCard = true;
-        resultData = {
-          bloodType: 'O-',
-          units: 9,
-          facility: 'City General Hospital',
-          distance: 1.2,
-        };
-      }
-
-      const botMsg: Message = {
-        id: String(messages.length + 2),
-        sender: 'bot',
-        text: replyText,
-        isResultCard,
-        resultData,
-      };
-
-      setMessages((prev) => [...prev, botMsg]);
-    }, 1200);
+  const ask = async (question: string) => {
+    if (!question.trim() || busy) return;
+    setMessages((m) => [...m.filter((x) => x.from !== 'error'), { id: next.current++, from: 'user', text: question }]);
+    setText(''); setBusy(true);
+    try { const reply = await api<Reply>('POST', '/assistant', { question }); setMessages((m) => [...m, { id: next.current++, from: 'guide', reply }]); }
+    catch (e) { setMessages((m) => [...m, { id: next.current++, from: 'error', text: (e as ApiError).fields.question ?? (e as ApiError).message, question }]); }
+    setBusy(false);
   };
 
   return (
     <div className={styles.container}>
       <TopNav />
-
-      <div className={styles.layout}>
-        {/* Sidebar */}
-        <aside className={styles.sidebar}>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() =>
-              setMessages([
-                {
-                  id: '1',
-                  sender: 'bot',
-                  text: 'Hello! I am BloodBridge AI. Ask me about blood reserves, donor eligibility rules, or partner facility coordinates.',
-                },
-              ])
-            }
-            className={styles.newChatBtn}
-          >
-            New Conversation
-          </Button>
-
-          <div className={styles.historyList}>
-            <div className={`${styles.historyItem} ${styles.historyItemActive}`}>
-              <span className={styles.historyTitle}>Emergency Stock Query</span>
-              <span className={styles.historyTime}>Active now</span>
-            </div>
-            <div className={styles.historyItem}>
-              <span className={styles.historyTitle}>Donor Eligibility Checklist</span>
-              <span className={styles.historyTime}>2 hours ago</span>
-            </div>
-          </div>
+      <main id="main" tabIndex={-1} className={styles.layout}>
+        <aside className={styles.sidebar} aria-label="Questions to try">
+          <Button size="sm" className={styles.newChatBtn} onClick={() => setMessages([])} disabled={!messages.length}>New Conversation</Button>
+          <h2 className={styles.topicsTitle}>Try asking</h2>
+          <div className={styles.historyList}>{TOPICS.map((t) => <button key={t} className={styles.historyItem} disabled={busy} onClick={() => void ask(t)}><span className={styles.historyTitle}>{t}</span></button>)}</div>
+          <p className={styles.about}>This is a simple guide, not an AI. It looks for words it knows and answers from the current stock and the donor rules. Questions are not stored.</p>
         </aside>
-
-        {/* Chat Area */}
         <div className={styles.chatArea}>
-          <div className={styles.messages}>
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`${styles.messageRow} ${
-                  msg.sender === 'user' ? styles.userRow : styles.botRow
-                }`}
-              >
-                <div
-                  className={`${styles.bubble} ${
-                    msg.sender === 'user' ? styles.userBubble : styles.botBubble
-                  }`}
-                >
-                  <div>{msg.text}</div>
-
-                  {msg.isResultCard && msg.resultData && (
-                    <div className={styles.queryResultCard}>
-                      <span className={styles.queryCardTitle}>
-                        Facility Match: {msg.resultData.facility}
-                      </span>
-                      <div className={styles.queryStats}>
-                        <div className={styles.queryStatsRow}>
-                          <span>Blood Type Required:</span>
-                          <span style={{ color: 'var(--crimson)', fontWeight: 'bold' }}>
-                            {msg.resultData.bloodType}
-                          </span>
-                        </div>
-                        <div className={styles.queryStatsRow}>
-                          <span>Units Available:</span>
-                          <span>{msg.resultData.units} units</span>
-                        </div>
-                        <div className={styles.queryStatsRow}>
-                          <span>Proximity Distance:</span>
-                          <span>{msg.resultData.distance} km</span>
+          <div className={styles.messages} role="log" aria-label="Conversation" tabIndex={0}>
+            <div className={styles.intro}><h1>BloodBridge Guide</h1><p>Ask about stock levels, which groups match, who can give blood, donation centres or your privacy. In an emergency, call <a href="tel:112">112</a>.</p></div>
+            {messages.map((m) => (
+              <div key={m.id} className={`${styles.messageRow} ${m.from === 'user' ? styles.userRow : styles.botRow}`}>
+                <div className={`${styles.bubble} ${m.from === 'user' ? styles.userBubble : styles.botBubble}`}>
+                  {m.from === 'user' ? m.text : m.from === 'error' ? <div role="alert"><p>{m.text}</p><button className={styles.link} onClick={() => void ask(m.question)}>Try again</button></div> : <>
+                    <p>{m.reply.answer}</p>
+                    {m.reply.stock && (
+                      <div className={styles.queryResultCard}>
+                        <span className={styles.queryCardTitle}><BloodTypeBadge type={m.reply.stock.blood_group} size="sm" /> Blood bank stock</span>
+                        <div className={styles.queryStats}>
+                          <div className={styles.queryStatsRow}><span>In stock</span><span>{plural(m.reply.stock.units, 'unit')}</span></div>
+                          <div className={styles.queryStatsRow}><span>Target</span><span>{plural(m.reply.stock.target, 'unit')}</span></div>
+                          <div className={styles.queryStatsRow}><span>Level</span><span style={{ textTransform: 'capitalize', color: m.reply.stock.level === 'critical' ? 'var(--crimson-text)' : `var(--status-${m.reply.stock.level})` }}>{m.reply.stock.level}</span></div>
+                          <div className={styles.queryStatsRow}><span>Checked at</span><span>{time(new Date(m.reply.at))}</span></div>
                         </div>
                       </div>
-                      <div className={styles.queryBtnGroup}>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => alert('Routing query instructions...')}
-                          fullWidth
-                        >
-                          Contact Hub
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+                    )}
+                    {m.reply.links.length > 0 && <p className={styles.links}>{m.reply.links.map((l) => <Link key={l.to} className={styles.link} href={l.to}>{l.label} →</Link>)}</p>}
+                  </>}
                 </div>
               </div>
             ))}
-
-            {isTyping && (
-              <div className={`${styles.messageRow} ${styles.botRow}`}>
-                <div className={`${styles.bubble} ${styles.botBubble}`}>
-                  <div className={styles.typing}>
-                    <span className={styles.dot} />
-                    <span className={styles.dot} />
-                    <span className={styles.dot} />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div ref={messagesEndRef} />
+            {busy && <div className={`${styles.messageRow} ${styles.botRow}`}><div className={`${styles.bubble} ${styles.botBubble}`}><div className={styles.typing} role="img" aria-label="Looking it up"><span className={styles.dot} /><span className={styles.dot} /><span className={styles.dot} /></div></div></div>}
+            <div ref={end} />
           </div>
-
-          {/* Inputs Section */}
-          <div className={styles.inputSection}>
-            <div className={styles.promptRow}>
-              {suggestedPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  onClick={() => handleSend(prompt)}
-                  className={styles.promptChip}
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
+          <form className={styles.inputSection} onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
+            <div className={styles.promptRow}>{PROMPTS.map((p) => <button key={p} type="button" disabled={busy} onClick={() => void ask(p)} className={styles.promptChip}>{p}</button>)}</div>
             <div className={styles.inputBox}>
-              <textarea
-                className={styles.textarea}
-                placeholder="Ask BloodBridge AI..."
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend(inputValue);
-                  }
-                }}
-              />
-              <Button variant="primary" size="sm" onClick={() => handleSend(inputValue)}>
-                Send
-              </Button>
+              <textarea className={styles.textarea} aria-label="Your question" placeholder="Ask the guide a question" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(text); } }} />
+              <Button size="sm" type="submit" disabled={busy || !text.trim()}>Send</Button>
             </div>
-          </div>
+          </form>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

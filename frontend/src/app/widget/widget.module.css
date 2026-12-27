@@ -137,3 +137,13 @@
   width: 100%;
   max-width: 440px;
 }
+
+.page { padding: calc(var(--nav-height) + var(--space-5)) var(--space-5) var(--space-8); }
+.configCard, .previewSection { min-width: 0; }
+.controlGroup { border: 0; min-width: 0; }
+.controlGroup legend { margin-bottom: var(--space-2); }
+.checkboxLabel { min-height: 28px; }
+.checkboxLabel input { width: 18px; height: 18px; accent-color: var(--crimson); }
+.codeArea { width: 100%; }
+.iframeWrapper { max-width: 100%; }
+@media (max-width: 900px) { .page { padding-inline: var(--space-4); } .layout { grid-template-columns: minmax(0, 1fr); } .iframeWrapper { padding: var(--space-3); } }

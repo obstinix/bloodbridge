@@ -250,3 +250,26 @@
     max-width: 85%;
   }
 }
+
+.container { height: calc(100vh - var(--banner-height)); height: calc(100svh - var(--banner-height)); }
+.topicsTitle { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-micro); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-widest); text-transform: uppercase; color: var(--ink-muted); }
+.historyItem { width: 100%; text-align: left; }
+.historyItem:hover { background-color: var(--canvas-high); }
+.about { margin-top: auto; padding-top: var(--space-4); font-size: var(--text-caption); color: var(--ink-muted); }
+.sidebar { overflow-y: auto; }
+.intro { max-width: 620px; margin: auto auto var(--space-5); text-align: center; }
+.intro h1 { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--ink); }
+.intro p { color: var(--ink-muted); }
+.intro a, .link { color: var(--crimson-text); text-decoration: underline; text-underline-offset: 3px; }
+.intro:not(:has(+ .messageRow)) { margin-block: auto; }
+.link { font-size: var(--text-small); padding: 2px 0; }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); }
+.queryCardTitle { display: flex; align-items: center; gap: var(--space-2); }
+.promptChip:disabled, .historyItem:disabled { opacity: 0.5; }
+.messages { outline-offset: -3px; }
+@media (max-width: 768px) {
+  .promptRow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .promptChip { flex-shrink: 0; }
+}
+
+.chatArea, .messages, .inputSection { min-width: 0; }

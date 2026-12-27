@@ -271,3 +271,24 @@
   color: var(--status-adequate);
   text-transform: uppercase;
 }
+
+.page { padding: calc(var(--nav-height) + var(--space-5)) var(--space-5) var(--space-8); }
+.heroBtns { flex-wrap: wrap; }
+.rareCard .cardName { font-weight: var(--weight-semibold); }
+.cardLink { align-self: flex-start; padding: 4px 0; text-align: left; }
+.source { font-size: var(--text-caption); color: var(--ink-muted); text-decoration: underline; text-underline-offset: 2px; }
+.state { font-size: var(--text-small); color: var(--ink-body); }
+.state strong, .resultMeta strong { color: var(--ink); }
+.problem { font-size: var(--text-small); color: var(--crimson-text); }
+.resultsList { max-height: none; }
+.resultCard { align-items: flex-start; gap: var(--space-4); }
+.resultName { font-size: var(--text-body); }
+.cities { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.cities li { padding: 2px 10px; border: 1px solid var(--hairline-mid); border-radius: var(--radius-pill); font-size: var(--text-caption); color: var(--ink-body); }
+.cities span { font-family: var(--font-mono); color: var(--ink-muted); }
+.searchRow { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) {
+  .page { padding-inline: var(--space-4); }
+  .registryLayout { grid-template-columns: minmax(0, 1fr); }
+  .heroTitle { font-size: 40px; }
+}

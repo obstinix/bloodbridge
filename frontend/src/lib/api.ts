@@ -5,15 +5,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export type Group = 'O-' | 'O+' | 'A-' | 'A+' | 'B-' | 'B+' | 'AB-' | 'AB+';
 export type Urgency = 'critical' | 'urgent' | 'routine';
 export type Level = 'critical' | 'low' | 'adequate' | 'surplus';
+export type RareType = 'bombay' | 'rhnull';
 export type Role = 'donor' | 'hospital' | 'admin';
 
 export interface Me {
   role: Role; name: string; email: string; phone: string | null; city: string; demo: boolean; verified: boolean;
-  blood_group: Group; available: boolean; last_donation: string | null; eligible_from: string | null; donations: number;
+  blood_group: Group; available: boolean; last_donation: string | null; eligible_from: string | null; donations: number; sex: 'male' | 'female'; birth_date: string;
+  max_km: number | null; centre_id: number | null; rare_type: RareType | null; rare_confirmed: boolean; public_label: string | null; show_banner: boolean;
 }
 export interface BloodRequest { id: number; blood_group: Group; units: number; urgency: Urgency; needed_by: string; status: 'open' | 'fulfilled' | 'cancelled'; created_at: string; hospital: string; city: string }
 export interface Opportunity extends BloodRequest { distance_km: number; offered: boolean }
-export interface Donation { id: number; date: string; status: 'scheduled' | 'completed' | 'cancelled'; centre: { name: string; city: string } | null }
+export interface Donation { id: number; date: string; status: 'scheduled' | 'completed' | 'cancelled'; slot: string | null; centre: { name: string; city: string } | null }
+export interface Centres { centres: { id: number; name: string; city: string }[]; slots: string[] }
+export interface Match { city: string; donors: number; distance_km: number }
+export interface StaffRequest extends BloodRequest {
+  closed_at: string | null; contact: string | null; notes: string | null; donors_ready: number | null;
+  offers: { name: string; phone: string; blood_group: Group; city: string }[]; stock: { blood_group: Group; units: number }[];
+}
+export interface RareGroup { type: Group | RareType; name: string; donors: number | null; confirmed: boolean | null; cities: { city: string; donors: number | null }[] }
 export interface Card { code: string; name: string; blood_group: Group; since: string; confirmed_by_staff: boolean; donations: number }
 export interface StockGroup { blood_group: Group; units: number; target: number; level: Level; requested: number; changed_at: string | null }
 export interface Activity { kind: 'request' | 'issued' | 'donation' | 'stock'; blood_group: Group; units: number; at: string }

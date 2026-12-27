@@ -177,3 +177,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+.explain { font-size: var(--text-small); color: var(--ink-muted); max-width: 70ch; }
+.summaryItem span:last-child { color: var(--ink); }
+.places { list-style: none; display: grid; gap: var(--space-3); font-size: var(--text-small); }
+.places li { display: grid; }
+.places strong { color: var(--ink); font-weight: var(--weight-semibold); }
+.places span { font-size: var(--text-caption); color: var(--ink-muted); }
+.more { color: var(--crimson-text); font-size: var(--text-small); padding: 2px 0; }
+.more:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1024px) and (min-width: 640px) {
+  .sidebar { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; }
+}
+@media (max-width: 768px) { .content { padding-inline: var(--space-4); } .chips { flex-wrap: wrap; } }
+
+.header, .headerLeft { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.timestamp { white-space: nowrap; }

@@ -120,8 +120,7 @@
 
 /* Stagger animations for cards */
 .feedCard {
-  animation: fadeSlideUp var(--duration-slow) var(--ease-out) forwards;
-  opacity: 0;
+  animation: var(--kf-fadeSlideUp) var(--duration-slow) var(--ease-out) backwards;
 }
 
 .feedCard:nth-child(1) { animation-delay: 50ms; }
@@ -144,3 +143,21 @@
     font-size: var(--text-title);
   }
 }
+
+.banner { position: static; height: auto; padding: calc(var(--nav-height) + var(--space-5)) 0 var(--space-5); }
+.bannerContent { flex-wrap: wrap; gap: var(--space-3); }
+.chip { text-transform: capitalize; font-variant: normal; }
+.feedCard, .feedCard > article { height: 100%; }
+.note { font-size: var(--text-caption); color: var(--ink-muted); }
+.empty { padding: var(--space-8) 0; text-align: center; color: var(--ink-muted); }
+.empty button { color: var(--crimson-text); text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+.skeleton { height: 194px; border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: var(--kf-shimmer) 1.8s infinite linear; }
+@media (max-width: 768px) {
+  .bannerContent, .content { padding-inline: var(--space-4); }
+  .bannerTitleGroup { flex-wrap: wrap; }
+  .chips, .selectors { flex-wrap: wrap; }
+}
+
+/* On crimson, the badge needs its own dark ground. */
+.bannerContent > div:last-child { background-color: rgba(8, 8, 8, 0.75); border-color: transparent; }
+.selectors { gap: var(--space-2); }

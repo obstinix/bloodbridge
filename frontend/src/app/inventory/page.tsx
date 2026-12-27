@@ -1,161 +1,77 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
 import TopNav from '@/components/TopNav/TopNav';
+import Footer from '@/components/Footer/Footer';
 import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
 import LiveBadge from '@/components/LiveBadge/LiveBadge';
-import { useRealTimeInventory } from '@/lib/useRealTimeSimulation';
+import ServerNotice from '@/components/Notice/Notice';
+import { useApi, type Centres } from '@/lib/api';
+import { ago, nice, plural } from '@/lib/format';
+import { useOverview } from '@/lib/session';
 import styles from './inventory.module.css';
 
+const FAMILIES = ['all', 'O', 'A', 'B', 'AB'] as const;
+
 export default function InventoryPage() {
-  const inventory = useRealTimeInventory();
-  const [selectedGroup, setSelectedGroup] = useState<'all' | 'O' | 'A' | 'B' | 'AB'>('all');
-  const [facility, setFacility] = useState('all');
-
-  const filteredInventory = useMemo(() => {
-    return inventory.filter((item) => {
-      if (selectedGroup === 'all') return true;
-      if (selectedGroup === 'O') return item.bloodType.startsWith('O');
-      if (selectedGroup === 'A') return item.bloodType.startsWith('A') && !item.bloodType.startsWith('AB');
-      if (selectedGroup === 'B') return item.bloodType.startsWith('B');
-      // AB
-      return item.bloodType.startsWith('AB');
-    });
-  }, [inventory, selectedGroup]);
-
-  // Aggregate Units
-  const totalUnits = inventory.reduce((sum, item) => sum + item.units, 0);
-  const criticalShortagesCount = inventory.filter(
-    (item) => item.units / item.maxCapacity <= 0.2
-  ).length;
+  const { data, error, reload } = useOverview();
+  const places = useApi<Centres>('/public/centres');
+  const [family, setFamily] = useState<(typeof FAMILIES)[number]>('all');
+  const groups = data?.groups;
+  const shown = groups?.filter((g) => family === 'all' || g.blood_group.slice(0, -1) === family);
+  const units = groups?.reduce((n, g) => n + g.units, 0) ?? 0;
+  const target = groups?.reduce((n, g) => n + g.target, 0) ?? 0;
+  const short = groups?.filter((g) => g.level === 'critical' || g.level === 'low').sort((a, b) => a.units / a.target - b.units / b.target);
 
   return (
     <div className={styles.container}>
       <TopNav />
-
-      <div className={styles.content}>
-        {/* Header */}
+      <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}>
-          <div className={styles.headerLeft}>
-            <h1 className={styles.title}>Global Blood Inventory</h1>
-            <LiveBadge connected={true} />
-          </div>
-          <span className={styles.timestamp}>Last synced: Just now</span>
+          <div className={styles.headerLeft}><h1 className={styles.title}>Blood Bank Inventory</h1><LiveBadge /></div>
+          <span className={styles.timestamp}>{data ? `${plural(units, 'unit')} of red cells in stock` : ''}</span>
         </div>
-
-        {/* Filters */}
+        <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         <div className={styles.filterRow}>
-          <div className={styles.chips}>
-            <button
-              onClick={() => setSelectedGroup('all')}
-              className={`${styles.chip} ${selectedGroup === 'all' ? styles.chipActive : ''}`}
-            >
-              All Types
-            </button>
-            <button
-              onClick={() => setSelectedGroup('O')}
-              className={`${styles.chip} ${selectedGroup === 'O' ? styles.chipActive : ''}`}
-            >
-              Type O
-            </button>
-            <button
-              onClick={() => setSelectedGroup('A')}
-              className={`${styles.chip} ${selectedGroup === 'A' ? styles.chipActive : ''}`}
-            >
-              Type A
-            </button>
-            <button
-              onClick={() => setSelectedGroup('B')}
-              className={`${styles.chip} ${selectedGroup === 'B' ? styles.chipActive : ''}`}
-            >
-              Type B
-            </button>
-            <button
-              onClick={() => setSelectedGroup('AB')}
-              className={`${styles.chip} ${selectedGroup === 'AB' ? styles.chipActive : ''}`}
-            >
-              Type AB
-            </button>
-          </div>
-
-          <div className={styles.selectors}>
-            <select
-              className={styles.select}
-              value={facility}
-              onChange={(e) => setFacility(e.target.value)}
-            >
-              <option value="all">All Locations</option>
-              <option value="mumbai">Mumbai Central</option>
-              <option value="bandra">Bandra West</option>
-              <option value="andheri">Andheri East</option>
-            </select>
+          <div className={styles.chips} role="group" aria-label="Show">
+            {FAMILIES.map((f) => <button key={f} aria-pressed={family === f} onClick={() => setFamily(f)} className={`${styles.chip} ${family === f ? styles.chipActive : ''}`}>{f === 'all' ? 'All Types' : `Type ${f}`}</button>)}
           </div>
         </div>
-
-        {/* Layout */}
         <div className={styles.layout}>
-          {/* Main Grid */}
           <div className={styles.mainGrid}>
-            <BloodInventoryGrid inventory={filteredInventory} />
+            <BloodInventoryGrid inventory={shown?.map((g) => ({ bloodType: g.blood_group, units: g.units, maxCapacity: g.target, lastUpdated: g.changed_at ? ago(g.changed_at) : 'no movement yet' }))} />
+            <p className={styles.explain}>Each bar compares the units in stock with the level the blood bank aims for. At 20% or less a group is critical, and at 40% or less it is low. The time shows when units last came in or went out.</p>
           </div>
-
-          {/* Sidebar */}
-          <div className={styles.sidebar}>
-            {/* Summary */}
-            <div className={styles.panel}>
-              <h3 className={styles.panelTitle}>Network Summary</h3>
+          <aside className={styles.sidebar} aria-label="Summary">
+            <section className={styles.panel}>
+              <h2 className={styles.panelTitle}>Summary</h2>
               <ul className={styles.summaryList}>
-                <li className={styles.summaryItem}>
-                  <span>Total Available Reserves</span>
-                  <span style={{ color: 'var(--ink)' }}>{totalUnits} units</span>
-                </li>
-                <li className={styles.summaryItem}>
-                  <span>Active Alerts Count</span>
-                  <span style={{ color: 'var(--crimson)' }}>{criticalShortagesCount} alerts</span>
-                </li>
-                <li className={styles.summaryItem}>
-                  <span>Average Facility Capacity</span>
-                  <span style={{ color: 'var(--ink)' }}>64.8%</span>
-                </li>
+                <li className={styles.summaryItem}><span>In stock</span><span>{groups ? plural(units, 'unit') : '—'}</span></li>
+                <li className={styles.summaryItem}><span>Of the target</span><span>{groups ? `${Math.round((100 * units) / target)}%` : '—'}</span></li>
+                <li className={styles.summaryItem}><span>Asked for</span><span>{groups ? plural(groups.reduce((n, g) => n + g.requested, 0), 'unit') : '—'}</span></li>
               </ul>
-            </div>
-
-            {/* Critical Alerts panel */}
-            <div className={styles.panel}>
-              <h3 className={styles.panelTitle}>Critical Shortages</h3>
-              {criticalShortagesCount > 0 ? (
-                inventory.filter((item) => item.units / item.maxCapacity <= 0.2).map((item) => (
-                  <div key={item.bloodType} className={styles.alertCard}>
-                    <div className={styles.alertTitle}>Type {item.bloodType} Warning</div>
-                    <p className={styles.alertDesc}>
-                      Supply reserve is at {item.units} units (Threshold: {Math.floor(item.maxCapacity * 0.2)} units).
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <div style={{ fontSize: 'var(--text-small)', color: 'var(--ink-muted)' }}>
-                  No critical shortages warning flags.
+            </section>
+            <section className={styles.panel}>
+              <h2 className={styles.panelTitle}>Shortages</h2>
+              {short?.map((g) => (
+                <div key={g.blood_group} className={styles.alertCard} style={g.level === 'low' ? { borderLeftColor: 'var(--status-low)' } : undefined}>
+                  <div className={styles.alertTitle} style={g.level === 'low' ? { color: 'var(--status-low)' } : undefined}>{nice(g.blood_group)} is {g.level}</div>
+                  <p className={styles.alertDesc}>{plural(g.units, 'unit')} in stock, target {g.target}{g.requested ? `, ${g.requested} asked for` : ''}.</p>
                 </div>
-              )}
-            </div>
-
-            {/* Collection drives */}
-            <div className={styles.panel}>
-              <h3 className={styles.panelTitle}>Upcoming Donation Drives</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                <div style={{ fontSize: 'var(--text-small)' }}>
-                  <div style={{ fontWeight: 'semibold', color: 'var(--ink)' }}>Bandra Community Hub</div>
-                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>June 12, 09:00 - 15:00</div>
-                </div>
-                <div style={{ fontSize: 'var(--text-small)' }}>
-                  <div style={{ fontWeight: 'semibold', color: 'var(--ink)' }}>City Corporate Plaza</div>
-                  <div style={{ fontSize: 'var(--text-caption)', color: 'var(--ink-muted)' }}>June 15, 10:00 - 17:00</div>
-                </div>
-              </div>
-            </div>
-          </div>
+              ))}
+              {short?.length === 0 && <p className={styles.explain}>Every group is above 40% of its target.</p>}
+            </section>
+            <section className={styles.panel}>
+              <h2 className={styles.panelTitle}>Where to Give</h2>
+              <ul className={styles.places}>{places.data?.centres.map((c) => <li key={c.id}><strong>{c.name}</strong><span>{c.city}</span></li>)}</ul>
+              {places.data?.centres.length === 0 && <p className={styles.explain}>No donation centre is listed yet.</p>}
+              <Link href="/dashboard/donor/schedule" className={styles.more}>Book a visit →</Link>
+            </section>
+          </aside>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }

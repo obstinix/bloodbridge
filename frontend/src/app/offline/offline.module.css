@@ -64,7 +64,7 @@
   height: 8px;
   border-radius: 50%;
   background-color: var(--status-low);
-  animation: pulse-crimson 1.5s ease-in-out infinite;
+  animation: var(--kf-pulse-crimson) 1.5s ease-in-out infinite;
 }
 
 .statusText {

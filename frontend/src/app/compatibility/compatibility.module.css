@@ -367,3 +367,21 @@
   color: var(--status-adequate) !important;
   font-weight: var(--weight-bold);
 }
+
+.page { padding: calc(var(--nav-height) + var(--space-5)) var(--space-5) var(--space-8); }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 28px; font-size: var(--text-small); color: var(--ink); }
+.modeOption { min-height: 36px; }
+.total { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-muted); }
+.matrixWrapper { overflow-x: auto; }
+.td, .th { position: relative; transition: background-color var(--duration-fast), box-shadow var(--duration-fast); }
+.cellIncompatible { color: var(--ink-subtle); }
+@media (max-width: 640px) {
+  .page { padding-inline: var(--space-4); }
+  .matrixTable { min-width: 0; width: 100%; table-layout: fixed; }
+  .matrixTable .th, .matrixTable .td { padding: 10px 0; text-align: center; }
+  .matrixTable .th > span { padding: 2px 4px; letter-spacing: 0; }
+  .thLabel { font-size: 9px; letter-spacing: 0; white-space: normal; }
+  .cellTooltip { display: none; }
+  .modeToggle { width: 100%; }
+  .modeOption { flex: 1; padding-inline: var(--space-2); }
+}

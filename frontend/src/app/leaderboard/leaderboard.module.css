@@ -170,3 +170,13 @@
     height: 180px;
   }
 }
+
+.mono { font-family: var(--font-mono); }
+.you { margin-left: var(--space-2); padding: 1px 8px; border: 1px solid var(--crimson); border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: var(--text-micro); color: var(--crimson-text); }
+.donorMetric { margin-top: auto; }
+.donorMetric strong { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-title); color: var(--ink); }
+.empty { padding: var(--space-7) 0; text-align: center; color: var(--ink-muted); }
+.ctaBox h2 { font-size: var(--text-title); color: var(--ink); font-weight: var(--weight-semibold); margin-bottom: var(--space-2); }
+.ctaBox p { font-size: var(--text-small); color: var(--ink-muted); margin-bottom: var(--space-4); }
+.ctaRow { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+@media (max-width: 768px) { .content { padding-inline: var(--space-4); } .title { font-size: 40px; } }
