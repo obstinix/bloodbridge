@@ -7,7 +7,7 @@ from sqlalchemy import func
 
 from .models import Centre, Donation, Request, Stock, StockChange, User, db, now
 from .routes import DONATION, Form, api, by_distance, by_urgency, ready_donors, request_out
-from .rules import CITIES, DEFAULT_TARGETS, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, can_give, distance_km, donors_for, stock_level
+from .rules import CITIES, DEFAULT_TARGETS, FIRST_TIME_MAX_AGE, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, can_give, distance_km, donors_for, stock_level
 
 FEW = 3  # smaller counts are not published, because one donor in one city could be recognised
 
@@ -158,7 +158,7 @@ def answer(question):
     if has("often", "again", "wait", "interval", "between", "how long", "last donation"):
         return f"Men wait {INTERVAL_DAYS['male']} days between donations and women {INTERVAL_DAYS['female']}, under India's national guidelines. Your dashboard shows your own date.", None, [link("My schedule", "/dashboard/donor/schedule")]
     if has("eligib", "age", "old", "weigh", "tattoo", "can i donate", "can i give", "allowed", "requirement", "who can"):
-        return f"Donors are {MIN_AGE} to {MAX_AGE} years old and in good health. Staff check weight, haemoglobin and recent illness, surgery or tattoos on the day, so ask them about anything you are unsure of.", None, [link("Register", "/register")]
+        return f"Donors are {MIN_AGE} to {MAX_AGE} years old and in good health, and at most {FIRST_TIME_MAX_AGE} for a first donation. Staff check weight, haemoglobin and recent illness, surgery or tattoos on the day, so ask them about anything you are unsure of.", None, [link("Register", "/register")]
     if has("privacy", "private", "phone", "number", "who sees", "data", "delete"):
         return "A hospital sees your name and number only after you offer to help it. Blood bank staff can see them too. You can download or delete everything in Settings.", None, [link("Settings", "/dashboard/settings")]
     if has("near", "bank", "centre", "center", "where", "location", "closest", "hospital") or city:

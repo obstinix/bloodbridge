@@ -28,7 +28,7 @@ export default function IndiaMap({ places, selected, onSelect }: { places: Place
               <circle cx={x} cy={y} r={20 / scale} fill="transparent" />
               {p.level === 'critical' && <circle className={styles.ring} cx={x} cy={y} r={r} vectorEffect="non-scaling-stroke" />}
               <circle className={styles.dot} cx={x} cy={y} r={r} vectorEffect="non-scaling-stroke" />
-              <text textAnchor={p.lng < 73.4 ? 'end' : 'start'} x={x + (r + 5 / scale) * (p.lng < 73.4 ? -1 : 1)} y={y + 4 / scale} fontSize={13 / scale} strokeWidth={4 / scale}>{p.city}</text>
+              <text textAnchor={p.lng < 73.4 ? 'end' : 'start'} x={x + (r + 5 / scale) * (p.lng < 73.4 ? -1 : 1)} y={y} dominantBaseline="central" strokeWidth={4 / scale} style={{ '--shrink': 1 / scale } as React.CSSProperties}>{p.city}</text>
             </g>
           );
         })}

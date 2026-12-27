@@ -6,6 +6,8 @@ GROUPS = ("O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+")
 
 # National Blood Transfusion Council (India) donor selection guidelines, 2017
 MIN_AGE, MAX_AGE = 18, 65
+# A first donation must happen by this age. People may have given blood elsewhere, so the site says it and staff check it.
+FIRST_TIME_MAX_AGE = 60
 INTERVAL_DAYS = {"male": 90, "female": 120}
 
 # Units to aim for, until an administrator changes them. Common groups need more on the shelf.

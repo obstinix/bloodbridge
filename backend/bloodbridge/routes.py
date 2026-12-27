@@ -10,7 +10,7 @@ from werkzeug.exceptions import Unauthorized
 
 from .auth import check_login, end_session, hash_password, signed_in, start_session
 from .models import Centre, Donation, Offer, Reminder, Request, Session, Stock, StockChange, User, db, now
-from .rules import CITIES, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, age_on, can_give, distance_km, donors_for, next_donation
+from .rules import CITIES, FIRST_TIME_MAX_AGE, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, age_on, can_give, distance_km, donors_for, next_donation
 
 api = Blueprint("api", __name__, url_prefix="/api")
 URGENCY = ("critical", "urgent", "routine")
@@ -182,7 +182,7 @@ def summary():
         groups=[{"blood_group": b, "units": stock.get(b, 0), "requested": int(needed.get(b, 0)), "can_give_to": [p for p in GROUPS if can_give(b, p)],
                  "can_receive_from": [d for d in GROUPS if can_give(d, b)]} for b in GROUPS],
         open_requests=Request.query.filter_by(status="open").count(),
-        cities=sorted(CITIES), rules={"min_age": MIN_AGE, "max_age": MAX_AGE, "interval_days": INTERVAL_DAYS}, demo=current_app.config["DEMO"])
+        cities=sorted(CITIES), rules={"min_age": MIN_AGE, "max_age": MAX_AGE, "first_time_max_age": FIRST_TIME_MAX_AGE, "interval_days": INTERVAL_DAYS}, demo=current_app.config["DEMO"])
 
 
 # --- accounts --------------------------------------------------------------

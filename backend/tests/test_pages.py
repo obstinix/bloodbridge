@@ -77,7 +77,7 @@ def test_rare_counts_hide_small_numbers(anyone, join, admin):
 @pytest.mark.parametrize("question,expected", [
     ("What blood types are critically low?", "Critical"), ("How much O negative is there?", "holds 3 of the 40"), ("Can A+ give to O-?", "cannot"),
     ("can O- receive from A+", "cannot"), ("Can O\u2212 donate to AB positive", "can be given"), ("who can receive B-", "B\u2212, B+, AB\u2212, AB+"),
-    ("How often can I donate?", "90 days"), ("Am I old enough?", "18 to 65"), ("nearest centre to Nashik", "Test Centre in Pune, about"), ("Who sees my phone number?", "only after you offer"),
+    ("How often can I donate?", "90 days"), ("Am I old enough?", "18 to 65"), ("Who can give blood?", "at most 60 for a first donation"), ("nearest centre to Nashik", "Test Centre in Pune, about"), ("Who sees my phone number?", "only after you offer"),
     ("My father is bleeding, help", "112"), ("Are you an AI?", "not an AI"), ("How do I register as a donor?", "Register"), ("tell me a joke", "do not know")])
 def test_assistant_answers_from_stock_and_rules(app, anyone, admin, question, expected):
     stock(admin, "O-", 3)

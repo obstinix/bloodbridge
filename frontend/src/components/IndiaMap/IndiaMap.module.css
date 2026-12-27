@@ -12,3 +12,7 @@
 .place:hover .dot, .on .dot { fill-opacity: 1; stroke: var(--ink); }
 .place:focus-visible .dot { fill-opacity: 1; stroke: var(--ink); stroke-width: 3; }
 @media (prefers-reduced-motion: reduce) { .ring { display: none; } }
+
+.place text { font-size: calc(13px * var(--shrink)); }
+/* The drawing is half the size on a phone, so its lettering has to be larger to be read. */
+@media (max-width: 900px) { .place text { font-size: calc(24px * var(--shrink)); } }

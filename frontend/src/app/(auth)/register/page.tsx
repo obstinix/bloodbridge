@@ -16,7 +16,7 @@ import styles from '../auth.module.css';
 export default function RegisterPage() {
   const { signIn } = useSession();
   const { data: overview } = useOverview();
-  const { data, error: down, reload } = useApi<{ cities: string[]; rules: { min_age: number; max_age: number } }>('/summary');
+  const { data, error: down, reload } = useApi<{ cities: string[]; rules: { min_age: number; max_age: number; first_time_max_age: number } }>('/summary');
   const { busy, error, run } = useAction();
   const [role, setRole] = useState<'donor' | 'hospital'>('donor');
   const [group, setGroup] = useState<Group>();
@@ -57,7 +57,7 @@ export default function RegisterPage() {
             {bad.blood_group && <p id="group-note" className={styles.errorText}>{bad.blood_group}</p>}
           </div>
           <div className={styles.pair}>
-            <Field label="Date of Birth" error={bad.birth_date} hint={data && `Donors are ${data.rules.min_age} to ${data.rules.max_age}.`}>{(p) => <input {...p} name="birth_date" type="date" max={isoDay()} autoComplete="bday" />}</Field>
+            <Field label="Date of Birth" error={bad.birth_date} hint={data && `${data.rules.min_age} to ${data.rules.max_age}, or up to ${data.rules.first_time_max_age} for a first donation.`}>{(p) => <input {...p} name="birth_date" type="date" max={isoDay()} autoComplete="bday" />}</Field>
             <Field label="Sex" error={bad.sex} hint="Sets the time between donations.">{(p) => <select {...p} name="sex" defaultValue=""><option value="" disabled>Choose</option><option value="female">Female</option><option value="male">Male</option></select>}</Field>
           </div>
           <div>
