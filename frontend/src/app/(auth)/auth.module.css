@@ -6,7 +6,7 @@
 
 .leftPanel {
   flex: 9;
-  background: linear-gradient(160deg, #1A0304, #0A0A0A);
+  background-color: var(--canvas);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -22,20 +22,10 @@
   text-align: center;
 }
 
-.logoMark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-5);
-  font-family: var(--font-display);
-  font-size: var(--text-display);
-  font-style: italic;
-  color: var(--ink);
-}
 
-.logoIcon {
-  color: var(--crimson-text);
-}
+
+.logoMark { display: inline-block; margin-bottom: var(--space-5); }
+.flow { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .tagline {
   font-family: var(--font-ui);
@@ -63,10 +53,6 @@
   font-size: var(--text-small);
 }
 
-/* Circuit lines, as on the landing page */
-.lines { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.4; pointer-events: none; }
-.line, .lineThin { fill: none; stroke: var(--crimson); stroke-linecap: round; stroke-dasharray: 80 920; animation: var(--kf-lineFlow) 9s linear infinite; }
-.lineThin { stroke-width: 0.6; animation-duration: 12s; animation-delay: 2s; }
 
 .statRow dt { color: var(--ink-muted); }
 .statRow dd { color: var(--ink); font-weight: var(--weight-bold); }
@@ -269,7 +255,6 @@
   .rightPanel {
     padding: var(--space-6) var(--space-4) var(--space-8);
   }
-  .logoMark { font-size: var(--text-headline); margin-bottom: var(--space-2); }
   .tagline { font-size: var(--text-small); margin-bottom: var(--space-4); }
   .statRow { font-size: var(--text-caption); }
   .miniStats { gap: var(--space-2); }

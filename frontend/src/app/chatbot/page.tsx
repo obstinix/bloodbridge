@@ -2,9 +2,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import TopNav from '@/components/TopNav/TopNav';
 import Button from '@/components/Button/Button';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
+import SidePanel from '@/components/SidePanel/SidePanel';
 import { api, type ApiError, type StockGroup } from '@/lib/api';
 import { plural, time } from '@/lib/format';
 import styles from './chatbot.module.css';
@@ -34,14 +34,14 @@ export default function AssistantPage() {
 
   return (
     <div className={styles.container}>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.layout}>
-        <aside className={styles.sidebar} aria-label="Questions to try">
+        <SidePanel title="Try asking" label="Questions to try" className={styles.side}>
+          <div className={styles.sideBody}>
           <Button size="sm" className={styles.newChatBtn} onClick={() => setMessages([])} disabled={!messages.length}>New Conversation</Button>
-          <h2 className={styles.topicsTitle}>Try asking</h2>
           <div className={styles.historyList}>{TOPICS.map((t) => <button key={t} className={styles.historyItem} disabled={busy} onClick={() => void ask(t)}><span className={styles.historyTitle}>{t}</span></button>)}</div>
           <p className={styles.about}>This is a simple guide, not an AI. It looks for words it knows and answers from the current stock and the donor rules. Questions are not stored.</p>
-        </aside>
+          </div>
+        </SidePanel>
         <div className={styles.chatArea}>
           <div className={styles.messages} role="log" aria-label="Conversation" tabIndex={0}>
             <div className={styles.intro}><h1>BloodBridge Guide</h1><p>Ask about stock levels, which groups match, who can give blood, donation centres or your privacy. In an emergency, call <a href="tel:112">112</a>.</p></div>

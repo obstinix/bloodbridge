@@ -12,16 +12,6 @@
   margin-top: var(--nav-height);
 }
 
-/* Sidebar History */
-.sidebar {
-  width: 280px;
-  background-color: var(--canvas-raised);
-  border-right: 1px solid var(--hairline);
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-4);
-  gap: var(--space-4);
-}
 
 .newChatBtn {
   font-family: var(--font-ui);
@@ -33,8 +23,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  overflow-y: auto;
-  flex: 1;
 }
 
 .historyItem {
@@ -52,10 +40,6 @@
   background-color: var(--canvas-high);
 }
 
-.historyItemActive {
-  background-color: var(--canvas-high);
-  border-color: var(--hairline-mid);
-}
 
 .historyTitle {
   font-family: var(--font-ui);
@@ -67,11 +51,6 @@
   text-overflow: ellipsis;
 }
 
-.historyTime {
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  color: var(--ink-subtle);
-}
 
 /* Chat Main Area */
 .chatArea {
@@ -243,20 +222,15 @@
 }
 
 @media (max-width: 768px) {
-  .sidebar {
-    display: none;
-  }
   .bubble {
     max-width: 85%;
   }
 }
 
 .container { height: calc(100vh - var(--banner-height)); height: calc(100svh - var(--banner-height)); }
-.topicsTitle { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-micro); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-widest); text-transform: uppercase; color: var(--ink-muted); }
-.historyItem { width: 100%; text-align: left; }
+.historyItem { width: 100%; text-align: left; padding: 10px 12px; margin-inline: -12px; width: calc(100% + 24px); }
 .historyItem:hover { background-color: var(--canvas-high); }
 .about { margin-top: auto; padding-top: var(--space-4); font-size: var(--text-caption); color: var(--ink-muted); }
-.sidebar { overflow-y: auto; }
 .intro { max-width: 620px; margin: auto auto var(--space-5); text-align: center; }
 .intro h1 { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--ink); }
 .intro p { color: var(--ink-muted); }
@@ -276,3 +250,8 @@
 
 .queryResultCard { width: 100%; max-width: 320px; }
 @media (max-width: 768px) { .bubble { max-width: 92%; } }
+
+.sideBody { display: flex; flex-direction: column; gap: var(--space-4); min-height: 100%; padding: var(--space-4); }
+@media (max-width: 900px) { .side { display: none; } }
+/* A signed-in person's tab bar sits under the question box on a phone. */
+@media (max-width: 768px) { :global(html[data-member]) .container { height: calc(100svh - var(--banner-height) - 64px); } }

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import Button from '@/components/Button/Button';
 import ServerNotice from '@/components/Notice/Notice';
@@ -53,7 +52,6 @@ export default function RareBloodPage() {
 
   return (
     <>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.page}>
         <div className={styles.container}>
           <div className={styles.hero}>

@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import TopNav from '@/components/TopNav/TopNav';
 import ServerNotice from '@/components/Notice/Notice';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import IndiaMap from '@/components/IndiaMap/IndiaMap';
+import SidePanel from '@/components/SidePanel/SidePanel';
 import { useApi, type Group, type Urgency } from '@/lib/api';
 import { GROUPS, nice, plural, spoken } from '@/lib/format';
 import filter from '@/components/maps/MapFilterPanel.module.css';
@@ -29,10 +29,8 @@ export default function MapPage() {
 
   return (
     <div className={styles.container}>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.layout}>
-        <div className={styles.sidebar}>
-          <div className={styles.sidebarHeader}><h1 className={styles.sidebarTitle}>Hospital Map</h1></div>
+        <SidePanel level={1} title="Hospital Map" label="Hospitals and filters">
           <p className={styles.sidebarStats}>{data ? <>{plural(data.reduce((n, c) => n + c.hospitals.length, 0), 'hospital')} and {plural(data.reduce((n, c) => n + c.centres.length, 0), 'donation centre')}.{!!critical && <strong> {plural(critical, 'critical request')} open.</strong>}</> : 'Finding hospitals'}</p>
           <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
           <details className={styles.filters} open>
@@ -58,7 +56,7 @@ export default function MapPage() {
             ))}
             {rows?.length === 0 && <p className={styles.none}>{filtering ? 'No hospital matches these filters.' : 'No confirmed hospital yet.'}</p>}
           </div>
-        </div>
+        </SidePanel>
         <div className={styles.mapWrapper}>
           {cities && <IndiaMap selected={selected} onSelect={setSelected} places={cities.map((c) => ({ city: c.city, lat: c.lat, lng: c.lng, level: worst(c), hospitals: c.hospitals.length, label: [plural(c.hospitals.length, 'hospital'), c.centres.length && plural(c.centres.length, 'donation centre'), worst(c) !== 'calm' && `${worst(c)} request`].filter(Boolean).join(', ') }))} />}
           {selected && <button className={styles.back} onClick={() => setSelected(undefined)}>Whole country</button>}

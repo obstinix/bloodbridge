@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import TopNav from '@/components/TopNav/TopNav';
 import Button from '@/components/Button/Button';
 import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
 import MatchTrace from '@/components/MatchTrace/MatchTrace';
@@ -64,7 +63,6 @@ export default function LandingPage() {
 
   return (
     <div className={styles.container}>
-      <TopNav />
       <main id="main" tabIndex={-1}>
         {/* ═══ HERO ═══ */}
         <section className={styles.hero}>

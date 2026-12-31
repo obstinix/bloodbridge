@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import CellFlow from '@/components/CellFlow/CellFlow';
 import Logo from '@/components/Logo/Logo';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './auth.module.css';
@@ -17,11 +18,7 @@ export default function AuthShell({ title, desc, tagline, children }: { title: s
   return (
     <div className={styles.splitLayout}>
       <aside className={styles.leftPanel}>
-        <svg className={styles.lines} viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path className={styles.line} d="M -80 200 H 120 L 160 240 H 280 L 320 200 H 480" />
-          <path className={styles.lineThin} d="M -60 350 H 100 L 140 380 H 300 L 340 350 H 480" />
-          <path className={styles.line} style={{ animationDelay: '5s' }} d="M -60 540 H 90 L 130 505 H 270 L 310 540 H 480" />
-        </svg>
+        <CellFlow className={styles.flow} />
         <div className={styles.leftContent}>
           <Link href="/" className={styles.logoMark}>
             <Logo size={44} />

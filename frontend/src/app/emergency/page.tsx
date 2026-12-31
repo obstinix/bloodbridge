@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import Button from '@/components/Button/Button';
 import ServerNotice from '@/components/Notice/Notice';
@@ -33,7 +32,6 @@ export default function EmergencyPage() {
 
   return (
     <div className={styles.container}>
-      <TopNav />
       <main id="main" tabIndex={-1}>
         <div className={styles.banner}>
           <div className={styles.bannerContent}>

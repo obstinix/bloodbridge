@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
 import ServerNotice from '@/components/Notice/Notice';
@@ -25,7 +24,6 @@ export default function InventoryPage() {
 
   return (
     <div className={styles.container}>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>Blood Bank Inventory</h1>

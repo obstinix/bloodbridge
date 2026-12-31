@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import Button from '@/components/Button/Button';
 import type { Group } from '@/lib/api';
@@ -23,7 +22,6 @@ export default function WidgetPage() {
 
   return (
     <>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.page}>
         <div className={styles.container}>
           <div className={styles.header}><h1 className={styles.title}>Embed the Stock Widget</h1><p className={styles.subtitle}>Show the blood bank&apos;s current stock on another website. It refreshes by itself and contains no personal data.</p></div>

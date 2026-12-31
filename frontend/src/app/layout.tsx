@@ -3,6 +3,9 @@ import localFont from 'next/font/local';
 import './globals.css';
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
 import EmergencyBannerWrapper from '@/components/EmergencyBanner/EmergencyBannerWrapper';
+import AppShell from '@/components/AppShell/AppShell';
+import { FIRST } from '@/components/AppShell/rail';
+import Motion from '@/components/Motion/Motion';
 import PageTransition from '@/components/PageTransition';
 import Reveal from '@/components/Reveal/Reveal';
 import { Providers } from '@/lib/session';
@@ -30,14 +33,17 @@ export const viewport: Viewport = { themeColor: '#080808' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${instrumentSerif.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${instrumentSerif.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: FIRST }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <ServiceWorkerRegistrar />
         <Reveal />
         <Providers>
-          <EmergencyBannerWrapper />
-          <PageTransition>{children}</PageTransition>
+          <Motion>
+            <EmergencyBannerWrapper />
+            <AppShell><PageTransition>{children}</PageTransition></AppShell>
+          </Motion>
         </Providers>
       </body>
     </html>

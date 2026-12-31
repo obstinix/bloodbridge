@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import TopNav from '@/components/TopNav/TopNav';
 import Button from '@/components/Button/Button';
 import ServerNotice from '@/components/Notice/Notice';
 import { useApi } from '@/lib/api';
@@ -15,7 +14,6 @@ export default function VerifyPage() {
   const unknown = code === null || error?.status === 404;
   return (
     <>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.container}>
         <div className={styles.card}>
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={data ? 'var(--status-adequate)' : 'var(--crimson)'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

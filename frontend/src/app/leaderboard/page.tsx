@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import TopNav from '@/components/TopNav/TopNav';
 import Footer from '@/components/Footer/Footer';
 import DataTable from '@/components/DataTable/DataTable';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
@@ -36,7 +35,6 @@ export default function LeaderboardPage() {
 
   return (
     <div className={styles.container}>
-      <TopNav />
       <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}><h1 className={styles.title}>Community Leaderboard</h1><p className={styles.subtitle}>Completed donations of donors who chose to take part, under made-up names.</p></div>
         <div className={styles.filterRow} role="group" aria-label="Period">{RANGES.map(([key, label]) => <button key={key} aria-pressed={range === key} onClick={() => setRange(key)} className={`${styles.chip} ${range === key ? styles.chipActive : ''}`}>{label}</button>)}</div>

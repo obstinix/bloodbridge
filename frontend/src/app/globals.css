@@ -129,11 +129,12 @@
   --nav-height: 60px;
   --banner-height: 0px;       /* set by the emergency banner while it is open */
   --top: calc(var(--nav-height) + var(--banner-height));
-  --sidebar-width: 240px;
-  --sidebar-collapsed: 64px;
+  --rail: 240px;              /* the sidebar's width, 64px while it is narrow */
   --content-max: 1280px;
   --content-narrow: 860px;
 }
+
+html[data-rail='narrow'] { --rail: 64px; }
 
 /* Reduced motion: suppress all transitions */
 @media (prefers-reduced-motion: reduce) {
@@ -142,6 +143,7 @@
     animation-iteration-count: 1 !important;
     transition: none !important; /* a tiny duration would still animate every property for a frame */
   }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 *, *::before, *::after {
@@ -324,6 +326,10 @@ img { max-width: 100%; display: block; }
 }
 
 /* ── VIEW TRANSITIONS ── */
+/* The bars stay still, on top, while the page beneath them changes. */
+::view-transition-group(top-bar), ::view-transition-group(side-bar), ::view-transition-group(tab-bar) { animation: none; z-index: 2; }
+::view-transition-old(top-bar), ::view-transition-old(side-bar), ::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(top-bar), ::view-transition-new(side-bar), ::view-transition-new(tab-bar) { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(.page) {
     animation: 220ms cubic-bezier(0.4, 0, 1, 1) both fade-out;

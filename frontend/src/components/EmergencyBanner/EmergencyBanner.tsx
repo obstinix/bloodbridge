@@ -16,7 +16,7 @@ export default function EmergencyBanner({ stock, seconds, onDismiss, respond }: 
     return () => { size.disconnect(); root.style.setProperty('--banner-height', '0px'); };
   }, []);
   return (
-    <div ref={ref} className={styles.banner} role="region" aria-label="Blood shortage" style={{ '--dismiss-duration': `${seconds}s` } as React.CSSProperties}>
+    <div ref={ref} className={styles.banner} role="region" data-banner aria-label="Blood shortage" style={{ '--dismiss-duration': `${seconds}s` } as React.CSSProperties}>
       <div className={styles.left}>
         <span><strong aria-hidden="true">{nice(stock.blood_group)}</strong><span className="sr">{spoken(stock.blood_group)}</span> is critically low, with {plural(stock.units, 'unit')} left.</span>
         <Link href={respond} className={styles.ctaLink}>See who needs help</Link>
