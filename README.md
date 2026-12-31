@@ -16,7 +16,7 @@
 
 [Open the site](https://obstinix.github.io/bloodbridge/) · [Run it yourself](#local-setup) · [API reference](#api-reference)
 
-![An open request finds the blood groups that suit it, then the donors who are ready](assets/match.gif)
+![One unit of blood, followed down the landing page: a drop divides into eight streams, the streams become a bridge, and a request finds its match](assets/story.webp)
 
 </div>
 
@@ -26,6 +26,7 @@
 
 - [What it does](#what-it-does)
 - [Feature matrix](#feature-matrix)
+- [The site](#the-site)
 - [Architecture](#architecture)
 - [How it decides](#how-it-decides)
 - [Database schema](#database-schema)
@@ -36,6 +37,7 @@
 - [Deployment](#deployment)
 - [Limits](#limits)
 - [Sources](#sources)
+- [Licences](#licences)
 
 ---
 
@@ -49,9 +51,9 @@ A hospital asks for blood. The blood bank's stock is checked against the patient
 |---|---|
 | ![Donor dashboard with history, donor card and matching requests](assets/screenshots/donor.png) | ![Hospital dashboard with stock, request form and requests](assets/screenshots/hospital.png) |
 | **Administrator** | **Analytics** |
-| ![Administrator view with units ready to issue for each request](assets/screenshots/admin.png) | ![Demand forecast shown beside what it would have said in past weeks](assets/screenshots/analytics.png) |
-| **Map** | **Compatibility** |
-| ![Map of India with hospitals by city](assets/screenshots/map.png) | ![Compatibility matrix with one donor group highlighted](assets/screenshots/compatibility.png) |
+| ![Shortage alerts, each with the days left before its group is critical](assets/screenshots/admin.png) | ![Units issued each week beside the forecast, and units in and out by group](assets/screenshots/analytics.png) |
+| **Map** | **Who could be helped** |
+| ![Map of India with one city open and the distance to other donation centres](assets/screenshots/map.png) | ![Ribbons from the stock of each group to the patients it suits, following group A negative](assets/screenshots/compatibility.png) |
 
 ![Four screens on a phone](assets/screenshots/phone.png)
 
@@ -59,7 +61,7 @@ A hospital asks for blood. The blood bank's stock is checked against the patient
 
 | Feature | Visitor | Donor | Hospital | Administrator |
 |---|:---:|:---:|:---:|:---:|
-| Stock against targets, open requests, map, compatibility matrix | Yes | Yes | Yes | Yes |
+| Stock against targets, open requests, map with distances, compatibility matrix | Yes | Yes | Yes | Yes |
 | Leaderboard, rare blood by city, guide, embeddable widget | Yes | Yes | Yes | Yes |
 | Offer to help, and withdraw the offer | | Yes | | |
 | Book a visit, with a calendar file, and cancel it | | Yes | | |
@@ -72,6 +74,31 @@ A hospital asks for blood. The blood bank's stock is checked against the patient
 | Shortage alerts, shared reminders, forecast, analytics | | | | Yes |
 | Change password, download your data | | Yes | Yes | Yes |
 | Delete your account | | Yes | Yes | |
+
+## The site
+
+**The landing page** follows one unit of blood across a bridge, which is also the idea of the logo. A drop divides into eight streams, one for each blood group. Each stream is as thick as the stock is full, so a shortage can be seen. The streams join into a bridge, and a real open request looks for its match on it. The figures are the live ones.
+
+The scene is an extra. The headline does not wait for it, and it is not loaded on devices without WebGL, with reduced motion, with data saver, or where the processor alone would have to draw it. A still picture and plain lines take its place, and nothing that can be read is lost.
+
+**The graphs** are drawn for this subject: blood bags, ribbons between groups, a clock of rest days, runways that end at the critical line. Each can be read with the arrow keys and shown as a table.
+
+| Tool | Its job |
+|---|---|
+| three.js, React Three Fiber, GLSL | The scene on the landing page |
+| Theatre.js | The timeline of the camera and the scene |
+| GSAP with ScrollTrigger | How far the story has got, and the entrance of headlines |
+| Motion | Movement in the interface: menus, the sidebar, the donor card |
+| Blender | The three models, built by a script |
+
+```bash
+blender --background --python tools/blender/build.py   # makes frontend/public/models again
+cd frontend
+node scripts/make-timeline.mjs                         # writes the timeline from its table
+node scripts/make-icons.mjs                            # draws every icon from the logo
+```
+
+With `npm run dev`, `http://localhost:3000/?studio` opens the timeline in the Theatre.js studio. The studio is never part of the built site. `?scene=still` and `?scene=live` choose between the picture and the scene.
 
 ## Architecture
 
@@ -117,6 +144,9 @@ sequenceDiagram
 | `backend/bloodbridge/demo.py` | Invented people and six months of invented records |
 | `frontend/src/app` | One folder for each page |
 | `frontend/src/components` | Shared parts, each with its own styles |
+| `frontend/src/components/Landing` | The landing page: words, shaders, scene and timeline |
+| `frontend/src/components/graphs` | The graphs and the frame they share |
+| `tools/blender` | The script that builds the 3D models |
 | `api/index.py` | Entry point for Vercel |
 
 ## How it decides
@@ -335,7 +365,7 @@ cd backend && python -m pytest
 cd frontend && npx playwright install chromium && npm test
 ```
 
-The backend tests cover the rules, every endpoint, and what each role may not do. CI runs them on SQLite and on PostgreSQL. The browser tests build the real site and run it against the real API. They open every page in every role at three widths, and check for accessibility faults (axe), broken links, console errors and sideways scrolling. One test follows a request from a new hospital's registration to issued units.
+The backend tests cover the rules, every endpoint, and what each role may not do. CI runs them on SQLite and on PostgreSQL. The browser tests build the real site and run it against the real API. They open every page in every role at three widths, and check for accessibility faults (axe), broken links, console errors and sideways scrolling. They compare the table behind each graph with the API, move the map and turn the donor card by mouse and keyboard, and open the landing page without WebGL and with reduced motion. One test follows a request from a new hospital's registration to issued units.
 
 ## Deployment
 
@@ -369,7 +399,16 @@ Tables are created at first start. A database made by an earlier version has to 
 4. OMIM. [*Rh-null, regulator type*](https://omim.org/entry/268150). About 1 in 6 million people.
 5. World Health Organization. [*World Blood Donor Day 2026: key messages*](https://www.who.int/campaigns/world-blood-donor-day/2026/key-messages). One donation can help up to three people.
 
-The map outline is from [svg-maps](https://github.com/VictorCazanave/svg-maps) (CC BY 4.0).
+The map outline and the names of its states are from [svg-maps](https://github.com/VictorCazanave/svg-maps) (CC BY 4.0).
+
+## Licences
+
+The code of BloodBridge is under the [MIT License](LICENSE). These parts have their own:
+
+- GSAP is free to use under [its own licence](https://gsap.com/standard-license), which is not MIT.
+- `@theatre/core` is under Apache 2.0. `@theatre/studio` is under AGPL 3.0 and is used only while developing.
+- three.js, React Three Fiber and Motion are under MIT.
+- The fonts Instrument Serif, Bricolage Grotesque and JetBrains Mono are under the SIL Open Font License.
 
 ---
 
