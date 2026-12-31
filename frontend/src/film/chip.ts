@@ -1,3 +1,15 @@
+/**
+ * Whether a graphics chip can draw the film here. Some browsers draw with the processor and do not say so, which gives a few
+ * frames a second at most. They are known by name. `any` lets them through, for the tests.
+ */
+export function capable(any = false) {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !any }); if (!gl) return false;
+    const info = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), ok = !!gl.getExtension('EXT_color_buffer_float') && (any || !/SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(name));
+    gl.getExtension('WEBGL_lose_context')?.loseContext(); return ok;
+  } catch { return false; }
+}
+
 /** What a graphics chip can be asked for at the start. The frame time decides the rest while the film runs. */
 export function settings() {
   let name = ''; try { const gl = document.createElement('canvas').getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info'); name = String(gl?.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* unknown, so treated as weak */ }

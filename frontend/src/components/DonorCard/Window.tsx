@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Group } from '@/lib/api';
 import { onBeat, start } from '@/film/clock';
 import type { Chamber } from '@/film/chamber';
+import { capable } from '@/film/chip';
 import styles from './DonorCard.module.css';
 
 const file = (g: Group) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/film/cells-${g.replace('-', 'n').replace('+', 'p').toLowerCase()}.webp`;
@@ -19,7 +20,7 @@ export default function Window({ group, live, lean }: { group: Group; live: bool
     const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting && e.intersectionRect.width > 0; ready(); }); watch.observe(c);
     const begin = async () => {
       if (busy) return; busy = true;
-      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!gl) { setGone(true); return; } gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!capable()) { setGone(true); return; }
       try {
         const { Chamber: Make } = await import('@/film/chamber'); if (gone) return; const x = new Make(c); it.current = x; x.size(c.clientWidth, c.clientHeight, Math.min(2, devicePixelRatio)); x.group(now.current, true);
         const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden || hidden()) return; const l = tilt.current?.(); if (l) x.lean(l[0], l[1]); x.frame(Math.min(dt, 0.05)); setOn(true); }, 2); off = () => { quit(); stop(); };

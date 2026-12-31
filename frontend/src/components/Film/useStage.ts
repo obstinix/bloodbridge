@@ -2,20 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clock, goTo, onBeat, SCREENS, stageAt, start } from '@/film/clock';
-import { adjust, settings } from '@/film/chip';
+import { adjust, capable, settings } from '@/film/chip';
 import type { Film } from '@/film/film';
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 /** `still` is the page with pictures, for everyone the film can not or should not run for. `film` holds the stage still and scrolls through the story. */
 export type Mode = 'still' | 'film';
-
-function able(any: boolean) {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !any }), ok = !!gl?.getExtension('EXT_color_buffer_float');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return ok;
-  } catch { return false; }
-}
 
 /** Decides between the film and its pictures. `?scene=still` and `?scene=live` choose by hand, and `?scene=stage` runs the clock and the words over the picture alone. */
 export function useMode() {
@@ -65,7 +57,7 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
     const go = async () => {
       quiet(); if (gone) return;
       // Asking costs time on a slow machine, so it is asked only now that the film is wanted
-      if (!able(location.search.includes('scene=live'))) { fail(); return; }
+      const asked = location.search.includes('scene=live'); if (!capable(asked)) { fail(); return; }
       try {
         const { Film: Make } = await import('@/film/film'); if (gone || !canvas.current) return;
         const { scale, ratio: first, most } = settings(); made = new Make(canvas.current, scale); film.current = made;
@@ -80,6 +72,7 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
           made!.frame(p, dt); canvas.current!.dataset.p = made!.p.toFixed(4); if (!shown) { shown = true; setLive(true); }
           // Slow for a while: fewer points first, then fewer cells. Fast for long: a little more again
           sum += dt; if (++n < (calm ? 45 : 24)) return; const ms = (sum / n) * 1000; sum = n = 0; calm++;
+          if (ms > 70 && ratio <= 0.55 && p < 0.4 && !asked) { fail(); return; } // too slow even so, and nobody has gone far yet
           const next = adjust(ms, ratio, most, calm); if (Math.abs(next - ratio) > 0.02) { ratio = next; fit(); calm = 0; } else if (ms > 21 && made!.tier > 0.45) { made!.tier -= 0.15; calm = 0; }
         }, 0);
         const lost = (e: Event) => { e.preventDefault(); fail(); }; canvas.current.addEventListener('webglcontextlost', lost); const c = canvas.current;
