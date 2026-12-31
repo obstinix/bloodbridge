@@ -14,7 +14,6 @@
     "@fontsource/instrument-serif": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",
     "@gsap/react": "^2.1.2",
-    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@theatre/core": "^0.7.2",
     "gsap": "^3.15.1",
@@ -25,7 +24,7 @@
     "qrcode.react": "^4.2.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "three": "^0.188.0"
+    "three": "^0.182.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -34,7 +33,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.188.0",
+    "@types/three": "^0.182.0",
     "jsqr": "^1.4.0",
     "typescript": "^5"
   }

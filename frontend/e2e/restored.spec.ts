@@ -24,10 +24,15 @@ test('no section is ever blank, with or without motion', async ({ browser }) => 
     const page = await (await browser.newContext({ reducedMotion })).newPage();
     await page.goto('./');
     await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
-    expect(await page.locator('.reveal').evaluateAll((all) => all.filter((e) => Number(getComputedStyle(e).opacity) < 0.25).length)).toBe(0);
-    // Straight to the end: what was skipped must not stay dimmed
+    // Straight to the end, then back up a screen at a time: what is in the middle of the window must be readable
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    await expect(page.locator('[data-reveal=wait]')).toHaveCount(0);
+    for (let up = true; up;) {
+      await expect.poll(() => page.evaluate(() => {
+        const seen = (e: Element | null): number => (e ? Number(getComputedStyle(e).opacity) * seen(e.parentElement) : 1);
+        return [...document.querySelectorAll('main :is(h1, h2, h3, blockquote, article)')].filter((e) => { const b = e.getBoundingClientRect(), y = (b.top + b.bottom) / 2; return y > innerHeight * 0.2 && y < innerHeight * 0.8 && seen(e) < 0.9; }).map((e) => e.textContent);
+      })).toEqual([]);
+      up = await page.evaluate(() => { const was = scrollY; scrollBy({ top: -innerHeight, behavior: 'instant' }); return scrollY < was; });
+    }
     await page.close();
   }
 });
@@ -201,7 +206,11 @@ test('a request finds its match, and the figures are the real ones', async ({ br
   const held = data.groups.filter((g: { blood_group: string; units: number }) => suits.includes(g.blood_group) && g.units);
   await expect(trace.getByText(', suitable', { exact: false }).filter({ hasNotText: 'empty' })).toHaveCount(held.length);
   await expect(trace).toContainText(`${held.reduce((n: number, g: { units: number }) => n + g.units, 0)} suitable`);
-  await expect(trace).toContainText(r.donors_ready === null ? 'Fewer than 3 donors' : r.donors_ready === 0 ? 'No donor' : `${r.donors_ready} donor`);
+  // Other tests register donors meanwhile, so the number is read again until the page and the server agree
+  await expect(async () => {
+    const now = (await overview(request)).requests.find((q: { id: number }) => q.id === r.id).donors_ready;
+    await expect(trace).toContainText(now === null ? 'Fewer than 3 donors' : now === 0 ? 'No donor' : `${now} donor`, { timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
 });
 
 test('pointing at a blood group shows who it can help', async ({ page }) => {
@@ -212,27 +221,22 @@ test('pointing at a blood group shows who it can help', async ({ page }) => {
   await expect(page.locator('[data-helped=true]')).toHaveCount(8);
 });
 
-test('a light follows the mouse in the hero, but not on touch or with reduced motion', async ({ browser }) => {
+test('the large buttons lean towards the mouse, but not on touch or with reduced motion', async ({ browser }) => {
   const errors: string[] = [];
-  for (const [options, lit] of [[{ reducedMotion: 'no-preference' }, true], [{ reducedMotion: 'reduce' }, false], [{ reducedMotion: 'no-preference', hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }, false]] as const) {
+  for (const [options, leans] of [[{ reducedMotion: 'no-preference' }, true], [{ reducedMotion: 'reduce' }, false], [{ reducedMotion: 'no-preference', hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }, false]] as const) {
     const page = await (await browser.newContext(options)).newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./');
-    await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
-    const lamp = page.locator('[class*=lamp]');
-    const centre = async () => { const b = (await lamp.boundingBox())!; return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]; };
-    if (options.reducedMotion === 'no-preference' && lit) {
-      await page.mouse.move(300, 300);
-      await expect(lamp).toHaveCSS('opacity', '1');
-      await page.mouse.move(700, 420);
-      await expect.poll(centre).toEqual([700, 420]);
-      await page.locator('[data-glow]').first().hover();
-      await expect(lamp).toHaveCSS('opacity', '0');
-    } else {
-      if ('hasTouch' in options) await page.touchscreen.tap(20, 300); else await page.mouse.move(300, 300);
-      await page.waitForTimeout(300);
-      await expect(lamp).toHaveCSS('opacity', '0');
-    }
+    await page.waitForLoadState('networkidle');
+    const button = page.locator('main').getByRole('link', { name: 'Hospital Portal' }), lean = () => button.evaluate((e) => (e as HTMLElement).style.translate);
+    const b = (await button.boundingBox())!, x = b.x + b.width * 0.9, y = b.y + b.height / 2;
+    if ('hasTouch' in options) await page.touchscreen.tap(b.x + b.width + 10, y); else await page.mouse.move(x, y, { steps: 3 });
+    if (leans) {
+      await expect.poll(async () => parseFloat(await lean())).toBeGreaterThan(3);
+      expect(parseFloat(await lean())).toBeLessThanOrEqual(6);
+      await page.mouse.move(5, 300);
+      await expect.poll(lean).toBe('');
+    } else expect(await lean()).toBe('');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await page.close();
   }
