@@ -6,6 +6,7 @@ import { useCardTilt } from '@/hooks/useCardTilt';
 import { day, nice, plural } from '@/lib/format';
 import { useAction } from '@/lib/useAction';
 import BloodTypeBadge, { BloodType } from '../BloodTypeBadge/BloodTypeBadge';
+import Logo from '../Logo/Logo';
 import Button from '../Button/Button';
 import styles from './DonorQRCard.module.css';
 
@@ -44,7 +45,7 @@ export default function DonorQRCard({ code, name, bloodType, since, donations = 
         <div className={styles.contentLayer}>
           <div className={styles.topRow}>
             <div className={styles.logoArea}>
-              <svg className={styles.logoIcon} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg>
+              <Logo variant="mark" size={18} />
               <span className={styles.logoText}><span className={styles.logoTextItalic}>Blood</span>Bridge</span>
             </div>
             <BloodTypeBadge type={bloodType} size="sm" />

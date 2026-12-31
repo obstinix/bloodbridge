@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from '@/lib/session';
+import Logo from '../Logo/Logo';
 import Button from '../Button/Button';
 import { here, initials, MEMBER, SIDEBAR, VISITOR } from './links';
 import styles from './TopNav.module.css';
@@ -38,8 +39,7 @@ export default function TopNav() {
       <header className={styles.nav}>
         <div className={styles.container}>
           <Link href="/" className={styles.logo}>
-            <span className={styles.logoIcon} aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg></span>
-            <span className={styles.logoText}><span className={styles.logoTextItalic}>Blood</span>Bridge</span>
+            <Logo intro />
           </Link>
           <nav className={styles.centerMenu} aria-label="Main">
             {links.map((l) => <Link key={l.path} href={l.path} className={`${styles.navLink} ${active(l.path) ? styles.activeLink : ''}`} aria-current={active(l.path) ? 'page' : undefined}>{l.label}</Link>)}

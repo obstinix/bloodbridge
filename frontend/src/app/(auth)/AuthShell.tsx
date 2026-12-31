@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import Logo from '@/components/Logo/Logo';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './auth.module.css';
 
@@ -23,8 +24,7 @@ export default function AuthShell({ title, desc, tagline, children }: { title: s
         </svg>
         <div className={styles.leftContent}>
           <Link href="/" className={styles.logoMark}>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="var(--crimson)" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg>
-            <span>BloodBridge</span>
+            <Logo size={44} />
           </Link>
           <p className={styles.tagline}>{tagline}</p>
           <dl className={styles.miniStats}>

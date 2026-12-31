@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { Card } from '@/lib/api';
+import Logo from '../Logo/Logo';
 import { nice } from '@/lib/format';
 import styles from './DigitalDonorCard.module.css';
 
@@ -12,9 +13,9 @@ export default function DigitalDonorCard({ card, link }: { card: Card; link: str
     <button className={styles.perspective} onClick={() => setFlipped(!flipped)} aria-label={flipped ? 'Donor card, code side. Turn it over.' : `Donor card of ${card.name}, ${nice(card.blood_group)}. Turn it over to see the code.`}>
       <span className={`${styles.flipCardInner} ${flipped ? styles.flipped : ''}`}>
         <span className={styles.flipCardFront}>
-          <svg className={styles.bgDropPattern} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg>
+          
           <span className={styles.topRow}>
-            <span className={styles.logoArea}><svg className={styles.logoIcon} width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg><span className={styles.logoText}><span className={styles.logoTextItalic}>Blood</span>Bridge</span></span>
+            <span className={styles.logoArea}><Logo variant="mark" size={16} /><span className={styles.logoText}><span className={styles.logoTextItalic}>Blood</span>Bridge</span></span>
             <span className={styles.bloodType}>{nice(card.blood_group)}</span>
           </span>
           <span className={styles.bottomRow}>

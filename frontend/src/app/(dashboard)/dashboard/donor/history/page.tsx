@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Button from '@/components/Button/Button';
 import DataTable from '@/components/DataTable/DataTable';
+import Logo from '@/components/Logo/Logo';
 import ServerNotice from '@/components/Notice/Notice';
 import { useApi, type Donation, type Me } from '@/lib/api';
 import { day, nice, plural } from '@/lib/format';
@@ -24,7 +25,7 @@ function Certificate({ donation, me, close }: { donation: Donation; me: Me; clos
   return (
     <dialog ref={dialog} className={styles.dialog} onClose={close} aria-labelledby="certificate">
       <div ref={paper} className={styles.paper}>
-        <span className={styles.paperBrand}><svg width="18" height="18" viewBox="0 0 24 24" fill="#C41E3A" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg> BloodBridge</span>
+        <span className={styles.paperBrand}><Logo variant="mark" size={20} /> BloodBridge</span>
         <h2 id="certificate">Thank you, {me.name}</h2>
         <p>The blood bank received one unit of {nice(me.blood_group)} blood from you on <strong>{day(donation.date)}</strong>{donation.centre && ` at ${donation.centre.name}, ${donation.centre.city}`}.</p>
         <p>Each donation can help up to three people.</p>

@@ -23,22 +23,7 @@
   gap: var(--space-4);
 }
 
-.footerLogo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-ui);
-  font-size: var(--text-title);
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-}
 
-.footerLogo em {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--crimson-text);
-  font-weight: 400;
-}
 
 .footerTagline {
   font-family: var(--font-ui);

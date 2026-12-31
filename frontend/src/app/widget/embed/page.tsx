@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Logo from '@/components/Logo/Logo';
 import type { Group } from '@/lib/api';
 import { GROUPS, nice, spoken, time } from '@/lib/format';
 import { useOverview } from '@/lib/session';
@@ -23,7 +24,7 @@ export default function WidgetEmbedPage() {
       <h1 className="sr">Blood stock</h1>
       <div className={`${styles.logoRow} ${light ? styles.logoRowLight : ''}`}>
         <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/`} target="_blank" rel="noopener" className={`${styles.brand} ${light ? styles.brandLight : ''}`}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C41E3A" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></svg><span>BloodBridge</span><span className="sr"> (opens in a new tab)</span>
+          <Logo variant="mark" size={15} /><span>BloodBridge</span><span className="sr"> (opens in a new tab)</span>
         </a>
         <span className={`${styles.checked} ${light ? styles.checkedLight : ''}`}>{updatedAt ? `${error ? 'Last checked' : 'Checked'} at ${time(updatedAt)}` : ''}</span>
       </div>
