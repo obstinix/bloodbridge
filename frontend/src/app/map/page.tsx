@@ -130,7 +130,7 @@ export default function MapPage() {
         {rows?.length === 0 && <p className={styles.note}>{!view.hospitals ? 'Hospitals are switched off.' : filtering ? 'No hospital matches these filters.' : 'No confirmed hospital yet.'}</p>}
       </SidePanel>
       {chosen && <Detail city={chosen} role={me?.role ?? 'visitor'} arcs={arcs} setArcs={setArcs} others={others} close={() => choose()} />}
-      <div className={styles.mapWrapper}>
+      <div className={styles.mapWrapper} data-map-page>
         <div className={styles.stage}><IndiaMap places={places} selected={chosen?.city} onSelect={choose} over={over} onOver={setOver} arcs={arcs && !!chosen} covered={wide && chosen ? 320 : 0} /></div>
         <p className={styles.credit}>Marks show cities, not addresses. Donors are never on this map. Outline: <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, CC BY 4.0</p>
       </div>

@@ -67,6 +67,21 @@ test('the shortage notice is true, covers no title, moves nothing and folds into
   await expect(banner).toContainText('critically low');
 });
 
+test('the folded shortage notice rests on no button, link or field', async ({ page, request }) => {
+  if (!(await overview(request)).groups.some((g: { level: string }) => g.level === 'critical')) return;
+  await demo(page, 'Donor');
+  await page.getByRole('button', { name: 'Dismiss alert' }).click();
+  for (const [width, height] of [[1440, 900], [1024, 768]]) for (const path of ['dashboard/donor/', 'inventory/', 'map/?city=Pune']) {
+    await page.setViewportSize({ width, height }); await page.goto(path); await page.waitForLoadState('networkidle');
+    if (path.startsWith('map')) await expect(page.getByRole('region', { name: 'Pune' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Show the shortage/ })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const dot = document.querySelector('[data-banner-dot]')!, d = dot.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('main a, main button, main input')].filter((e) => { const b = e.getBoundingClientRect(); return e.checkVisibility() && b.width > 2 && b.right > d.left && b.left < d.right && b.bottom > d.top && b.top < d.bottom; }).map((e) => e.innerText || e.ariaLabel);
+    }), `${path} at ${width}`).toEqual([]);
+  }
+});
+
 test('on the landing page the banner covers nothing and moves nothing', async ({ page, request }) => {
   const critical = (await overview(request)).groups.some((g: { level: string }) => g.level === 'critical');
   for (const width of [390, 768, 1440]) {

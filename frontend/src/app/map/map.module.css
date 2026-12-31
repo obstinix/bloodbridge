@@ -31,7 +31,7 @@
 .credit a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── one city ── */
-.detail { position: absolute; top: calc(var(--nav-height) + var(--space-4)); right: var(--space-4); z-index: 5; display: flex; flex-direction: column; width: 300px; max-height: calc(100% - var(--nav-height) - var(--space-8)); border-radius: 28px; transition: opacity 200ms, transform 560ms var(--spring-soft); }
+.detail { position: absolute; top: calc(var(--nav-height) + var(--space-4)); right: var(--space-4); z-index: 5; display: flex; flex-direction: column; width: 300px; max-height: calc(100% - var(--nav-height) - var(--space-8) - 72px); border-radius: 28px; transition: opacity 200ms, transform 560ms var(--spring-soft); }
 @starting-style { .detail { opacity: 0; transform: translateX(16px); } }
 .detail header { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px var(--space-4); }
 .detail h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--ink); }

@@ -9,5 +9,7 @@
 @keyframes shrink { from { transform: scale(2.2); opacity: 0; } }
 @keyframes beat { 0%, 60%, 100% { scale: 1; } 20% { scale: 1.35; } }
 @media (max-width: 1180px) { .notice, .dot { top: 84px; right: 16px; } }
-:global(html[data-member]:has([data-side])) :is(.notice, .dot) { top: auto; bottom: 22px; transform-origin: calc(100% - 20px) calc(100% - 20px); }
-@media (max-width: 768px) { :global(html[data-member]:has([data-side])) :is(.notice, .dot) { bottom: calc(96px + env(safe-area-inset-bottom)); right: 12px; } }
+/* Members have no bar above, so the corner is free. The map keeps its city panel there, so on the map the notice rests above the credit line */
+:global(html[data-member]:has([data-side])) :is(.notice, .dot) { top: 14px; }
+@media (min-width: 901px) { :global(html:has([data-map-page]):has([data-map-page])) :is(.notice, .dot) { top: auto; bottom: 58px; transform-origin: calc(100% - 20px) calc(100% - 20px); } }
+@media (max-width: 768px) { :global(html[data-member]:has([data-side])) :is(.notice, .dot) { top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); right: 12px; } }
