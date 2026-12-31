@@ -26,14 +26,14 @@ function Declare({ me, start }: { me: Me; start: RareType }) {
   const save = (rare_type: RareType | null) => void run(async () => { await api('PATCH', '/me', { rare_type }); await refresh(); });
   if (me.rare_type) return <>
     <p className={styles.state}>You are registered as <strong>{TYPES.find((t) => t.type === me.rare_type)?.name}</strong>. {me.rare_confirmed ? 'Blood bank staff have confirmed it.' : 'Blood bank staff will confirm it with a test at your next visit.'}</p>
-    <Button variant="outline" loading={busy} onClick={() => save(null)}>Remove This</Button>
+    <Button variant="outline" loading={busy} onClick={() => save(null)}>Remove this</Button>
     {error && <p role="alert" className={styles.problem}>{error.message}</p>}
   </>;
   return <>
     <div className={styles.inputGroup}><label className={styles.label} htmlFor="rare">Rare type a laboratory told you about</label>
       <select id="rare" className={styles.select} value={type} onChange={(e) => setType(e.target.value as RareType)}><option value="bombay">Bombay (Oh)</option><option value="rhnull">Rh-null</option></select></div>
     <p className={styles.disclaimer}>Shown publicly only as a count for your city. A hospital sees your name and number only if you offer to help with its request.</p>
-    <Button fullWidth loading={busy} onClick={() => save(type)}>Register This Type</Button>
+    <Button fullWidth loading={busy} onClick={() => save(type)}>Register my type</Button>
     {error && <p role="alert" className={styles.problem}>{error.message}</p>}
   </>;
 }
@@ -55,9 +55,9 @@ export default function RareBloodPage() {
       <main id="main" tabIndex={-1} className={styles.page}>
         <div className={styles.container}>
           <div className={styles.hero}>
-            <h1 className={styles.heroTitle}>Rare Blood Types</h1>
+            <h1 className={styles.heroTitle}>Rare blood types</h1>
             <p className={styles.heroDesc}>Some patients can only be helped by a handful of people. Donors with a rare type can say so here, and hospitals can see which cities they live in, never who they are.</p>
-            <div className={styles.heroBtns}><Button onClick={() => go('declare')}>Register a Rare Type</Button><Button variant="outline" onClick={() => go('search')}>See Where Donors Are</Button></div>
+            <div className={styles.heroBtns}><Button onClick={() => go('declare')}>Register a rare type</Button><Button variant="outline" onClick={() => go('search')}>See where donors are</Button></div>
           </div>
           <div className={`${styles.cardsGrid} stagger`}>
             {TYPES.map((t) => (
@@ -72,18 +72,18 @@ export default function RareBloodPage() {
           </div>
           <div className={styles.registryLayout}>
             <section id="declare" className={styles.panel} aria-labelledby="declare-title">
-              <h2 id="declare-title" className={styles.panelTitle}>Register a Rare Type</h2>
+              <h2 id="declare-title" className={styles.panelTitle}>Register a rare type</h2>
               {me?.role === 'donor' ? <Declare me={me} start={start} /> : me ? <p className={styles.state}>Only donor accounts can declare a blood type.</p> : <>
                 <p className={styles.state}>You need a donor account first, so staff can confirm your type and a hospital can reach you if you offer to help.</p>
-                <div className={styles.heroBtns}><Button href="/register">Become a Donor</Button><Button variant="outline" href="/login">Sign In</Button></div>
+                <div className={styles.heroBtns}><Button href="/register">Become a donor</Button><Button variant="outline" href="/login">Sign in</Button></div>
               </>}
               <p className={styles.disclaimer}>AB−, B−, A− and O− donors need no extra step. Your blood group already counts.</p>
             </section>
             <section id="search" className={styles.panel} aria-labelledby="search-title">
-              <h2 id="search-title" className={styles.panelTitle}>Donors by City</h2>
+              <h2 id="search-title" className={styles.panelTitle}>Donors by city</h2>
               <div className={styles.searchRow}>
-                <select aria-label="Type" className={styles.select} value={show} onChange={(e) => setShow(e.target.value)}><option value="all">All Types</option>{data?.types.map((t) => <option key={t.type} value={t.type}>{nice(t.name)}</option>)}</select>
-                <select aria-label="City" className={styles.select} value={city} onChange={(e) => setCity(e.target.value)}><option value="all">All Cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>
+                <select aria-label="Type" className={styles.select} value={show} onChange={(e) => setShow(e.target.value)}><option value="all">All types</option>{data?.types.map((t) => <option key={t.type} value={t.type}>{nice(t.name)}</option>)}</select>
+                <select aria-label="City" className={styles.select} value={city} onChange={(e) => setCity(e.target.value)}><option value="all">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>
               </div>
               <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
               <div className={styles.resultsList}>
@@ -94,7 +94,7 @@ export default function RareBloodPage() {
                       <p className={styles.resultMeta}>{t.donors === 0 ? 'No donor registered yet' : <><strong>{count(t.donors)}</strong> {t.donors === 1 ? 'donor' : 'donors'}{t.confirmed !== null && (t.confirmed ? ', at least one confirmed by staff' : ', not yet confirmed by staff')}</>}</p>
                       {t.cities.length > 0 && <ul className={styles.cities}>{t.cities.map((c) => <li key={c.city}>{c.city} <span>{count(c.donors)}</span></li>)}</ul>}
                     </div>
-                    {me?.role === 'hospital' && <Button variant="outline" size="sm" href={ask(t)}>Request This</Button>}
+                    {me?.role === 'hospital' && <Button variant="outline" size="sm" href={ask(t)}>Request this</Button>}
                   </div>
                 ))}
                 {rows?.length === 0 && <p className={styles.state}>No donor with these types in {city}.</p>}

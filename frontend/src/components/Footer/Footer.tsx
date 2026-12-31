@@ -15,9 +15,9 @@ export default function Footer() {
         </div>
         <nav className={styles.footerLinks} aria-label="Footer">
           {([
-            ['For Donors', [['Become a Donor', '/register'], ['Digital Donor Card', '/donor-card'], ['Impact Tracker', '/dashboard/donor/impact'], ['Schedule Donation', '/dashboard/donor/schedule'], ['Compatibility Guide', '/compatibility']]],
-            ['For Hospitals', [['Hospital Portal', '/login'], ['Submit Request', '/dashboard/hospital/submit-request'], ['Blood Inventory', '/inventory'], ['Hospital Map', '/map'], ['Embed Widget', '/widget']]],
-            ['Explore', [['Leaderboard', '/leaderboard'], ['Rare Blood', '/rare-blood'], ['Assistant', '/chatbot'], ['Open Requests', '/emergency']]],
+            ['For donors', [['Become a donor', '/register'], ['Digital donor card', '/donor-card'], ['Impact tracker', '/dashboard/donor/impact'], ['Schedule donation', '/dashboard/donor/schedule'], ['Compatibility guide', '/compatibility']]],
+            ['For hospitals', [['Hospital portal', '/login'], ['Submit request', '/dashboard/hospital/submit-request'], ['Blood inventory', '/inventory'], ['Hospital map', '/map'], ['Embed widget', '/widget']]],
+            ['Explore', [['Leaderboard', '/leaderboard'], ['Rare blood', '/rare-blood'], ['Assistant', '/chatbot'], ['Open requests', '/emergency']]],
           ] as const).map(([title, links]) => (
             <div key={title} className={styles.footerCol}><h3>{title}</h3><ul>{links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>
           ))}

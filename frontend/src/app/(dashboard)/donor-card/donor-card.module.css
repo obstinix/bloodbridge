@@ -15,12 +15,7 @@
   gap: var(--space-1);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-display);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -59,7 +54,6 @@
   font-family: var(--font-ui);
   font-size: var(--text-caption);
   color: var(--ink-muted);
-  text-transform: uppercase;
 }
 
 .infoVal {
@@ -92,22 +86,7 @@
   text-align: left;
 }
 
-.guideCard {
-  background-color: var(--canvas-raised);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.guideNum {
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  color: var(--crimson-text);
-  font-weight: var(--weight-bold);
-}
+.guideCard { display: grid; align-content: start; gap: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--hairline-strong); }
 
 .guideCardTitle {
   font-family: var(--font-ui);
@@ -118,8 +97,8 @@
 
 .guideCardDesc {
   font-family: var(--font-ui);
-  font-size: var(--text-caption);
-  color: var(--ink-muted);
+  font-size: var(--text-small);
+  color: var(--ink-body);
   line-height: var(--leading-normal);
 }
 
@@ -137,4 +116,4 @@
 .btnRow { flex-wrap: wrap; justify-content: center; }
 .shared { min-height: 20px; font-size: var(--text-small); color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; }
 .skeleton { width: min(420px, 100%); aspect-ratio: 1.586; border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: var(--kf-shimmer) 1.8s infinite linear; }
-@media (max-width: 640px) { .title { font-size: 40px; } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

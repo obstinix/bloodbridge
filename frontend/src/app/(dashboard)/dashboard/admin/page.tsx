@@ -37,18 +37,18 @@ function StockTools({ done }: { done: () => Promise<void> }) {
   return (
     <div className={styles.tools}>
       <Form key={`m${note}`} error={move.error} className={styles.tool} submit={(v) => void move.run(async () => { await api('POST', '/stock', { blood_group: v.blood_group, change: Number(v.change), reason: v.reason }); await done(); setNote(`Stock of ${nice(v.blood_group)} changed by ${v.change}.`); })}>
-        <h3>Correct the Stock</h3>
+        <h3>Correct the stock</h3>
         <div className={styles.toolRow}><Field label="Group" error={move.error?.fields.blood_group}>{groups}</Field><Field label="Change" hint="Such as 5 or -2" error={move.error?.fields.change}>{(p) => <input {...p} name="change" type="number" min={-100} max={100} />}</Field></div>
         <Field label="Reason" error={move.error?.fields.reason}>{(p) => <input {...p} name="reason" maxLength={100} placeholder="Expired units removed" />}</Field>
         {move.error && <p role="alert" className={styles.problem}>{move.error.message}</p>}
-        <Button type="submit" variant="outline" size="sm" loading={move.busy}>Save Change</Button>
+        <Button type="submit" variant="outline" size="sm" loading={move.busy}>Save change</Button>
       </Form>
       <Form key={`t${note}`} error={goal.error} className={styles.tool} submit={(v) => void goal.run(async () => { await api('POST', '/stock/target', { blood_group: v.blood_group, target: Number(v.target) }); await done(); setNote(`Target for ${nice(v.blood_group)} is now ${v.target}.`); })}>
-        <h3>Set a Target</h3>
+        <h3>Set a target</h3>
         <div className={styles.toolRow}><Field label="Group" error={goal.error?.fields.blood_group}>{groups}</Field><Field label="Units to hold" error={goal.error?.fields.target}>{(p) => <input {...p} name="target" type="number" min={1} max={1000} />}</Field></div>
         <p className={styles.quiet}>A group is low at 40% of its target and critical at 20%.</p>
         {goal.error && <p role="alert" className={styles.problem}>{goal.error.message}</p>}
-        <Button type="submit" variant="outline" size="sm" loading={goal.busy}>Save Target</Button>
+        <Button type="submit" variant="outline" size="sm" loading={goal.busy}>Save target</Button>
       </Form>
       <p role="status" className={styles.saved}>{note && `✓ ${note}`}</p>
     </div>
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
     { key: 'date' as const, header: 'Day', sortable: true, render: (v: string, d: Admin['donations'][number]) => `${v === isoDay() ? 'Today' : day(v)}${d.slot ? `, ${d.slot}` : ''}` },
     { key: 'name' as const, header: 'Donor' }, { key: 'blood_group' as const, header: 'Group', render: (v: Group) => <BloodTypeBadge type={v} size="sm" /> },
     { key: 'centre' as const, header: 'Centre', render: (v: { name: string } | null) => v?.name.replace(' (demo)', '') ?? 'Not chosen' }, { key: 'phone' as const, header: 'Phone' },
-    { key: 'actions' as const, header: 'Record', render: (_: unknown, d: Admin['donations'][number]) => (d.date > isoDay() ? <span className={styles.quiet}>On the day</span> : <span className={styles.pair}><Confirm label="Received" ask="Add one unit to the stock?" yes="Yes, received" variant="primary" act={async () => { await api('POST', `/donations/${d.id}/complete`); await everything(); }} /><Confirm label="No Show" ask="Cancel this visit?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/donations/${d.id}/cancel`); await everything(); }} /></span>) },
+    { key: 'actions' as const, header: 'Record', render: (_: unknown, d: Admin['donations'][number]) => (d.date > isoDay() ? <span className={styles.quiet}>On the day</span> : <span className={styles.pair}><Confirm label="Received" ask="Add one unit to the stock?" yes="Yes, received" variant="primary" act={async () => { await api('POST', `/donations/${d.id}/complete`); await everything(); }} /><Confirm label="No show" ask="Cancel this visit?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/donations/${d.id}/cancel`); await everything(); }} /></span>) },
   ];
   const peopleColumns = [
     { key: 'name' as const, header: 'Name', sortable: true }, { key: 'role' as const, header: 'Role', sortable: true, render: (v: string) => <span style={{ textTransform: 'capitalize' }}>{v}</span> }, { key: 'city' as const, header: 'City', sortable: true },
@@ -100,15 +100,15 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <div className={styles.header}><h1 className={styles.title}>Blood Bank Control Centre</h1><p className={styles.subtitle}>Issue blood, confirm hospitals, record donations and keep the stock right.</p></div>
+      <div className={styles.header}><h1 className={styles.title}>Blood bank control centre</h1><p className={styles.subtitle}>Issue blood, confirm hospitals, record donations and keep the stock right.</p></div>
       <ServerNotice error={error} waiting={!data || !requests.data} stale={!!data} retry={() => void everything()} />
       <div className={styles.statsGrid}>
         <StatsCard value={<Count value={data?.donors} duration={900} />} label="Donors" status="adequate" />
         <StatsCard value={<Count value={data?.hospitals.length} duration={900} />} label="Hospitals" />
-        <StatsCard value={<Count value={open?.length} duration={700} />} label="Open Requests" status={open?.length ? 'critical' : 'adequate'} />
-        <StatsCard value={<Count value={today?.length} duration={700} />} label="Visits to Record" status={today?.length ? 'low' : 'adequate'} />
-        <StatsCard value={<Count value={overview.data?.groups.filter((g) => g.level === 'critical').length} duration={700} />} label="Critical Groups" status="critical" />
-        <StatsCard value={<Count value={waiting?.length} duration={700} />} label="Hospitals to Confirm" status={waiting?.length ? 'low' : 'adequate'} />
+        <StatsCard value={<Count value={open?.length} duration={700} />} label="Open requests" status={open?.length ? 'critical' : 'adequate'} />
+        <StatsCard value={<Count value={today?.length} duration={700} />} label="Visits to record" status={today?.length ? 'low' : 'adequate'} />
+        <StatsCard value={<Count value={overview.data?.groups.filter((g) => g.level === 'critical').length} duration={700} />} label="Critical groups" status={overview.data?.groups.some((g) => g.level === 'critical') ? 'critical' : 'adequate'} />
+        <StatsCard value={<Count value={waiting?.length} duration={700} />} label="Hospitals to confirm" status={waiting?.length ? 'low' : 'adequate'} />
       </div>
 
       <section className={styles.tabsSection} aria-label="Work">
@@ -122,17 +122,17 @@ export default function AdminDashboard() {
         </div>
         <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className={styles.panelBody}>
           {tab === 'requests' && <>
-            <h2 className="sr">Open Requests</h2>
+            <h2 className="sr">Open requests</h2>
             {open?.length === 0 && <p className={styles.quiet}>No hospital is waiting. New requests appear here by themselves.</p>}
             <div className={styles.work}>{open?.map((r) => <RequestWork key={`${r.id}-${r.stock.map((s) => s.units).join()}`} request={r} done={everything} />)}</div>
-            {!!closed?.length && <><h2 className={styles.sectionTitle}>Closed Requests</h2><DataTable data={[...closed].sort((a, b) => b.closed_at!.localeCompare(a.closed_at!))} columns={closedColumns} rowsPerPage={6} /></>}
+            {!!closed?.length && <><h2 className={styles.sectionTitle}>Closed requests</h2><DataTable data={[...closed].sort((a, b) => b.closed_at!.localeCompare(a.closed_at!))} columns={closedColumns} rowsPerPage={6} /></>}
           </>}
           {tab === 'hospitals' && <DataTable data={data?.hospitals ?? []} columns={hospitalColumns} loading={!data && !admin.error} emptyTitle="No hospitals yet" emptyMessage="They appear here when they register." />}
           {tab === 'visits' && <DataTable data={data?.donations ?? []} columns={visitColumns} loading={!data && !admin.error} emptyTitle="No visits booked" emptyMessage="Donors book a visit from their dashboard." />}
           {tab === 'stock' && <>
             <h2 className="sr">Stock tools</h2>
             <StockTools done={everything} />
-            <h2 className={styles.sectionTitle}>Latest Stock Changes</h2>
+            <h2 className={styles.sectionTitle}>Latest stock changes</h2>
             <DataTable data={data?.changes ?? []} columns={changeColumns} loading={!data && !admin.error} rowsPerPage={8} />
           </>}
           {tab === 'people' && <DataTable data={people.data ?? []} columns={peopleColumns} loading={!people.data && !people.error} />}
@@ -140,7 +140,7 @@ export default function AdminDashboard() {
       </section>
 
       <div className={styles.rowSplit}>
-        <section className={styles.activityPanel} aria-labelledby="activity"><h2 id="activity" className={styles.sectionTitle}>Recent Activity</h2>
+        <section className={styles.activityPanel} aria-labelledby="activity"><h2 id="activity" className={styles.sectionTitle}>Recent activity</h2>
           <ol className={styles.timeline}>{activity.data?.map((e, i) => <li key={i} className={styles.timelineItem}><div className={styles.timelineMarker} style={{ backgroundColor: KIND[e.kind][1] }} /><div className={styles.timelineHeader}><span>{KIND[e.kind][0]}{e.blood_group && ` ${nice(e.blood_group)}`}</span><span>{ago(e.at)}</span></div><p className={styles.timelineContent}>{e.text}</p></li>)}</ol></section>
         <section className={styles.alertsPanel} aria-labelledby="short"><h2 id="short" className={styles.sectionTitle}>Shortages</h2>
           <div className={styles.alertList}>
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
           </div>
           <Button variant="link" arrow href="/dashboard/admin/alerts">See what is ahead</Button></section>
       </div>
-      <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand Forecast</h2><Pulse data={analytics.data?.forecast} /></section>
+      <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand forecast</h2><Pulse data={analytics.data?.forecast} /></section>
     </div>
   );
 }

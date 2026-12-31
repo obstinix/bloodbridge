@@ -45,15 +45,15 @@ export default function DonorDashboard() {
       <ServerNotice error={failed} waiting={!donations.data || !needs.data} stale={!!donations.data} retry={retry} />
 
       <div className={`${styles.statsGrid} stagger`}>
-        <StatsCard value={<Count value={me.donations} duration={900} />} label="Total Donations" status="adequate" />
-        <StatsCard value={since === undefined ? 'None yet' : <><Count value={since} duration={900} /> days</>} label="Since Last Donation" status="adequate" />
-        <StatsCard value={wait > 0 ? <><Count value={wait} duration={900} /> {wait === 1 ? 'day' : 'days'}</> : 'You can now'} label={wait > 0 ? 'Until You Can Give Again' : 'Ready to Give?'} status={wait > 0 ? 'low' : 'adequate'} />
-        <StatsCard value={<>up to <Count value={me.donations * 3} duration={900} /></>} label="People You Could Have Helped" status="critical" />
+        <StatsCard value={<Count value={me.donations} duration={900} />} label="Total donations" />
+        <StatsCard value={since === undefined ? 'None yet' : <><Count value={since} duration={900} /> days</>} label="Since last donation" />
+        <StatsCard value={wait > 0 ? <><Count value={wait} duration={900} /> {wait === 1 ? 'day' : 'days'}</> : 'You can now'} label={wait > 0 ? 'Until you can give again' : 'Ready to give?'} status={wait > 0 ? 'low' : 'adequate'} />
+        <StatsCard value={<>up to <Count value={me.donations * 3} duration={900} /></>} label="People you could have helped" />
       </div>
 
       <div className={styles.rowSplit}>
         <section className={styles.historyContainer} aria-labelledby="history">
-          <h2 id="history" className={styles.sectionTitle}>Recent Donation History</h2>
+          <h2 id="history" className={styles.sectionTitle}>Recent donation history</h2>
           <DataTable data={past?.slice(0, 5) ?? []} columns={columns} loading={!past && !donations.error} emptyTitle="No donations yet" emptyMessage="Offer to help with a request below, or book a visit." />
         </section>
         <div className={styles.qrContainer}>
@@ -64,7 +64,7 @@ export default function DonorDashboard() {
 
       <section id="requests" className={styles.section} aria-labelledby="needs">
         <div className={styles.sectionHeader}>
-          <div className={styles.sectionHeaderLeft}><h2 id="needs" className={styles.sectionTitle}>Emergency Requests Matching {nice(me.blood_group)}</h2></div>
+          <div className={styles.sectionHeaderLeft}><h2 id="needs" className={styles.sectionTitle}>Emergency requests matching {nice(me.blood_group)}</h2></div>
           {needs.data && needs.data.length > 3 && <Button variant="link" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Show the 3 most urgent' : `Show all ${needs.data.length} requests`}</Button>}
         </div>
         <div className={styles.requestsGrid}>
@@ -80,7 +80,7 @@ export default function DonorDashboard() {
 
       <section className={styles.remindersCard} aria-labelledby="timeline">
         <div className={styles.remindersLeft}>
-          <h2 id="timeline" className={styles.sectionTitle}>When You Can Give</h2>
+          <h2 id="timeline" className={styles.sectionTitle}>When you can give</h2>
           {donations.data && <RestClock me={me} donations={donations.data} />}
         </div>
         <div className={styles.next}>
@@ -90,7 +90,7 @@ export default function DonorDashboard() {
             <li className={styles.reminderItem}><span className={booked ? styles.checkIcon : styles.nextIcon}>{booked ? '✓' : '➔'}</span> {booked ? `Booked for ${day(booked.date)}` : 'Next: book a visit'}</li>
           </ul>
           <p className={styles.rule}>Men wait 90 days between donations and women 120, under India&apos;s national guidelines. Staff make the final check on the day.</p>
-          <Button href="/dashboard/donor/schedule">{booked ? 'View Appointment' : 'Schedule Appointment'}</Button>
+          <Button href="/dashboard/donor/schedule">{booked ? 'View appointment' : 'Schedule appointment'}</Button>
         </div>
       </section>
     </div>

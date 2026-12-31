@@ -29,7 +29,7 @@ function Campaign({ alert, close }: { alert: Alert; close: () => void }) {
       <p className={styles.subtitle}>BloodBridge does not send messages. Edit this text, then copy it.</p>
       <textarea aria-label="Appeal text" className={styles.textarea} value={text ?? ''} onChange={(e) => setText(e.target.value)} />
       <p role="status" className={styles.subtitle}>{copied}</p>
-      <div className={styles.modalActions}><Button variant="outline" onClick={() => dialog.current?.close()}>Close</Button><Button disabled={!text} onClick={() => void copy()}>Copy Text</Button></div>
+      <div className={styles.modalActions}><Button variant="outline" onClick={() => dialog.current?.close()}>Close</Button><Button disabled={!text} onClick={() => void copy()}>Copy text</Button></div>
     </dialog>
   );
 }
@@ -45,7 +45,7 @@ export default function AlertsPage() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}><h1 className={styles.title}>Shortage Alerts</h1><p className={styles.subtitle}>Groups that are short now, or will be within two weeks if blood keeps leaving at the average of the last four weeks and none comes in. It is a warning, not a prediction.</p></div>
+      <div className={styles.header}><h1 className={styles.title}>Shortage alerts</h1><p className={styles.subtitle}>Groups that are short now, or will be within two weeks if blood keeps leaving at the average of the last four weeks and none comes in. It is a warning, not a prediction.</p></div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       {failed && <p role="alert" className={styles.problem}>{failed.message}</p>}
       <div className={`${styles.alertsGrid} stagger`}>
@@ -58,7 +58,7 @@ export default function AlertsPage() {
                 <dl className={styles.metrics}><dt className={styles.metricLabel}>In stock</dt><dd className={styles.metricValue}>{a.units} of {a.target}</dd><dt className={styles.metricLabel}>Leaving each week</dt><dd className={styles.metricValue}>{a.per_week}</dd><dt className={styles.metricLabel}>Donors ready to help</dt><dd className={styles.metricValue}>{a.donors_ready}{a.same_group_ready ? `, ${a.same_group_ready} of this group` : ''}</dd></dl>
               </div>
               <Runway alert={a} />
-              <div className={styles.cardActions}><Button size="sm" onClick={() => setAppeal(a)}>Write an Appeal</Button><Button variant="outline" size="sm" disabled={busy} onClick={() => remind(a)}>Add Reminder</Button></div>
+              <div className={styles.cardActions}><Button size="sm" onClick={() => setAppeal(a)}>Write an appeal</Button><Button variant="outline" size="sm" disabled={busy} onClick={() => remind(a)}>Add reminder</Button></div>
             </article>
           );
         })}

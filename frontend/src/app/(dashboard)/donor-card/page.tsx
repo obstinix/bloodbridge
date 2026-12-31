@@ -27,13 +27,13 @@ export default function DonorCardPage() {
   };
   return (
     <div className={styles.content}>
-      <div className={styles.header}><h1 className={styles.title}>Your Donor Card</h1><p className={styles.subtitle}>Press it, or drag it sideways, to turn it over. Anyone can scan the code to check that it is current.</p></div>
+      <div className={styles.header}><h1 className={styles.title}>Your donor card</h1><p className={styles.subtitle}>Press it, or drag it sideways, to turn it over. Anyone can scan the code to check that it is current.</p></div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.cardWrapper}>
         {data && <DonorCard card={data} download />}
         {!data && !error && <div className={styles.skeleton} />}
       </div>
-      <div className={styles.btnRow}><Button variant="outline" disabled={!link} onClick={() => void share()}>Share Check Link</Button><Button variant="ghost" disabled={!data} href={data ? `/verify/?card=${encodeURIComponent(data.code)}` : '/verify/'}>See What a Scan Shows</Button></div>
+      <div className={styles.btnRow}><Button variant="outline" disabled={!link} onClick={() => void share()}>Share check link</Button><Button variant="ghost" disabled={!data} href={data ? `/verify/?card=${encodeURIComponent(data.code)}` : '/verify/'}>See what a scan shows</Button></div>
       <p role="status" className={styles.shared}>{shared}</p>
       {data && (
         <dl className={styles.infoSummary}>
@@ -44,7 +44,7 @@ export default function DonorCardPage() {
       )}
       <section className={styles.guideSection} aria-labelledby="guide">
         <h2 id="guide" className={styles.guideTitle}>How to use your card</h2>
-        <div className={styles.guideGrid}>{GUIDE.map(([title, text], i) => <div key={title} className={styles.guideCard}><span className={styles.guideNum} aria-hidden="true">0{i + 1}</span><h3 className={styles.guideCardTitle}>{title}</h3><p className={styles.guideCardDesc}>{text}</p></div>)}</div>
+        <div className={styles.guideGrid}>{GUIDE.map(([title, text]) => <div key={title} className={styles.guideCard}><h3 className={styles.guideCardTitle}>{title}</h3><p className={styles.guideCardDesc}>{text}</p></div>)}</div>
       </section>
     </div>
   );

@@ -22,12 +22,13 @@ export default function BookingForm({ me, date, onDate, booked, button }: { me: 
   const { busy, error, run } = useAction();
   const { first, last } = bookable(me);
   const [centre, setCentre] = useState<number>();
-  useEffect(() => { if (data && centre === undefined) setCentre(me.centre_id ?? data.centres.find((c) => c.city === me.city)?.id ?? data.centres[0]?.id); }, [data, centre, me]);
+  // Only while nothing has been chosen, even if the choice was made a moment ago
+  useEffect(() => { if (data) setCentre((chosen) => chosen ?? me.centre_id ?? data.centres.find((c) => c.city === me.city)?.id ?? data.centres[0]?.id); }, [data, me]);
   const bad = error?.fields ?? {};
   return (
     <Form className={styles.form} error={error} submit={(v) => void run(async () => { await api('POST', '/donations', { date: v.date, slot: v.slot, centre_id: centre ?? null }); await booked(); })}>
       <div className={styles.group}><span>Your blood group</span><BloodTypeBadge type={me.blood_group} /><span className="sr">{nice(me.blood_group)}</span></div>
-      <Field label="Donation Centre" error={bad.centre_id}>{(p) => <select {...p} value={centre ?? ''} onChange={(e) => setCentre(Number(e.target.value))}>{data?.centres.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.city}</option>)}</select>}</Field>
+      <Field label="Donation centre" error={bad.centre_id}>{(p) => <select {...p} value={centre ?? ''} onChange={(e) => setCentre(Number(e.target.value))}>{data?.centres.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.city}</option>)}</select>}</Field>
       <Field label="Date" error={bad.date}>{(p) => <input {...p} name="date" type="date" min={first} max={last} value={date} onChange={(e) => onDate(e.target.value)} />}</Field>
       <Field label="Time" error={bad.slot}>{(p) => <select {...p} name="slot">{(data?.slots ?? []).map((s) => <option key={s} value={s}>{slotText(s)}</option>)}</select>}</Field>
       {error && <p role="alert" className={styles.error}>{error.message}</p>}

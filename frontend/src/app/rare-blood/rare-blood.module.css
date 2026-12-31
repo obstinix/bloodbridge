@@ -18,12 +18,7 @@
   padding-bottom: var(--space-6);
 }
 
-.heroTitle {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  font-style: italic;
-}
+.heroTitle { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .heroDesc {
   font-family: var(--font-ui);
@@ -57,7 +52,6 @@
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-
 .cardName {
   font-family: var(--font-ui);
   font-size: var(--text-title);
@@ -65,12 +59,7 @@
   font-weight: var(--weight-bold);
 }
 
-.cardFreq {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--ink-subtle);
-  text-transform: uppercase;
-}
+.cardFreq { font-size: var(--text-caption); color: var(--ink-body); }
 
 .cardDesc {
   font-family: var(--font-ui);
@@ -210,7 +199,7 @@
 @media (max-width: 900px) {
   .page { padding-inline: var(--space-4); }
   .registryLayout { grid-template-columns: minmax(0, 1fr); }
-  .heroTitle { font-size: 40px; }
+ 
 }
 
 .page { min-height: 100vh; }

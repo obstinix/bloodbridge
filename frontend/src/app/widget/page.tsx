@@ -24,16 +24,16 @@ export default function WidgetPage() {
     <>
       <main id="main" tabIndex={-1} className={styles.page}>
         <div className={styles.container}>
-          <div className={styles.header}><h1 className={styles.title}>Embed the Stock Widget</h1><p className={styles.subtitle}>Show the blood bank&apos;s current stock on another website. It refreshes by itself and contains no personal data.</p></div>
+          <div className={styles.header}><h1 className={styles.title}>Embed the stock widget</h1><p className={styles.subtitle}>Show the blood bank&apos;s current stock on another website. It refreshes by itself and contains no personal data.</p></div>
           <div className={styles.layout}>
             <section className={styles.configCard} aria-label="Options">
-              <fieldset className={styles.controlGroup}><legend className={styles.label}>Blood Types</legend>
+              <fieldset className={styles.controlGroup}><legend className={styles.label}>Blood types</legend>
                 <div className={styles.checkboxList}>{GROUPS.map((t) => <label key={t} className={styles.checkboxLabel}><input type="checkbox" checked={types.includes(t)} onChange={() => toggle(t)} aria-label={spoken(t)} />{nice(t)}</label>)}</div>
               </fieldset>
               <div className={styles.controlGroup}><label className={styles.label} htmlFor="theme">Theme</label>
                 <select id="theme" className={styles.select} value={theme} onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}><option value="dark">Dark</option><option value="light">Light</option></select></div>
-              <div className={styles.controlGroup}><label className={styles.label} htmlFor="code">Embed Code</label><textarea id="code" className={styles.codeArea} readOnly value={base ? code : ''} onFocus={(e) => e.target.select()} /></div>
-              <Button fullWidth onClick={() => void copy()}>{copied ? 'Copied' : 'Copy Embed Code'}</Button>
+              <div className={styles.controlGroup}><label className={styles.label} htmlFor="code">Embed code</label><textarea id="code" className={styles.codeArea} readOnly value={base ? code : ''} onFocus={(e) => e.target.select()} /></div>
+              <Button fullWidth onClick={() => void copy()}>{copied ? 'Copied' : 'Copy embed code'}</Button>
               <p role="status" className={styles.subtitle}>{copied === false ? 'Copying was blocked. Select the code above and copy it yourself.' : ''}</p>
             </section>
             <section className={styles.previewSection} aria-label="Preview">

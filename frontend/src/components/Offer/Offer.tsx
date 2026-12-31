@@ -17,5 +17,5 @@ export default function Offer({ request, me, changed }: { request: Opportunity; 
   if (asking) return <div className={styles.offer}><p>Share your name and number with this hospital?</p><Button size="sm" loading={busy} autoFocus onClick={() => void send('POST')}>Yes, share</Button><Button variant="ghost" size="sm" onClick={() => setAsking(false)}>Not now</Button>{problem}</div>;
   if (me.eligible_from) return <p className={styles.offerNote}>You can offer from {day(me.eligible_from)}</p>;
   if (!me.available) return <p className={styles.offerNote}>You are marked as unavailable in Settings</p>;
-  return <Button size="sm" onClick={() => setAsking(true)}>Offer Help</Button>;
+  return <Button size="sm" onClick={() => setAsking(true)}>Offer help</Button>;
 }

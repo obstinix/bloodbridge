@@ -22,7 +22,7 @@ export default function StatsCard({
 }: StatsCardProps) {
   const cardClasses = [
     styles.card,
-    status ? styles.withStatus : '',
+    status === 'critical' || status === 'low' ? styles.withStatus : '',
     status ? styles[status] : '',
     className,
   ].filter(Boolean).join(' ');

@@ -5,15 +5,9 @@
 }
 
 .header {
-  margin-bottom: var(--space-2);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -185,7 +179,6 @@
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
   color: var(--ink-muted);
-  text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
@@ -264,7 +257,6 @@
   font-family: var(--font-ui);
   font-size: var(--text-micro);
   color: var(--ink-muted);
-  text-transform: uppercase;
   margin-top: 2px;
 }
 
@@ -285,7 +277,6 @@
   font-family: var(--font-ui);
   font-size: var(--text-caption);
   color: var(--ink-muted);
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   line-height: 1;
 }
@@ -342,3 +333,9 @@
   .dayEligible:hover, .timelineCellEligible:hover { background-color: rgba(39, 174, 96, 0.28); border-color: var(--status-adequate); color: var(--ink); }
   .daySelected:hover, .timelineCellSelected:hover { background-color: var(--crimson); border-color: var(--crimson-text); }
 }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }
+
+/* The narrowest phones, and pages zoomed far in */
+.months { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.calendarSection, .formSection { min-width: 0; }
+@media (max-width: 400px) { .calendarSection { padding: var(--space-4) var(--space-3); } .calendarGrid { gap: 4px; } .dayCell { min-height: 32px; } }

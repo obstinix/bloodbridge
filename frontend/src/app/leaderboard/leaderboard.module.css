@@ -18,12 +18,7 @@
   text-align: center;
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-display);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -58,7 +53,6 @@
 .rank1 {
   height: 260px;
   border-color: var(--crimson);
-  box-shadow: var(--shadow-crimson-glow);
   transform: scale(1.06);
   z-index: 10;
 }
@@ -145,11 +139,11 @@
   }
   .rank1 {
     transform: none;
-    height: 200px;
+    height: auto;
     order: -1;
   }
   .rank2, .rank3 {
-    height: 180px;
+    height: auto;
   }
 }
 
@@ -161,7 +155,7 @@
 .ctaBox h2 { font-size: var(--text-title); color: var(--ink); font-weight: var(--weight-semibold); margin-bottom: var(--space-2); }
 .ctaBox p { font-size: var(--text-small); color: var(--ink-muted); margin-bottom: var(--space-4); }
 .ctaRow { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
-@media (max-width: 768px) { .content { padding-inline: var(--space-4); } .title { font-size: 40px; } }
+@media (max-width: 768px) { .content { padding-inline: var(--space-4); } }
 
 .content { min-height: 100vh; }
 
@@ -169,3 +163,4 @@
 @media (max-width: 768px) { .podiumSkeleton { height: 700px; } }
 
 .avatar { flex-shrink: 0; aspect-ratio: 1; }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

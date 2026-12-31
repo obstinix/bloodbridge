@@ -30,21 +30,21 @@ export default function SubmitRequestPage() {
 
   return (
     <div className={styles.container}>
-      <div><h1 className={styles.title}>Submit a Blood Request</h1><p className={styles.subtitle}>The blood bank checks its stock at once, and suitable donors see the request on their dashboards.</p></div>
+      <div><h1 className={styles.title}>Submit a blood request</h1><p className={styles.subtitle}>The blood bank checks its stock at once, and suitable donors see the request on their dashboards.</p></div>
       {!me.verified && <p className={styles.waiting} role="status">An administrator is checking your hospital. You can send requests once it is confirmed.</p>}
       {sent ? (
         <div className={styles.done} role="status">
           <span className={styles.tick} aria-hidden="true">✓</span>
-          <h2>Request Sent</h2>
+          <h2>Request sent</h2>
           <p>{plural(sent.units, 'unit')} of {nice(sent.blood_group)}, {by(sent.needed_by)}. It is now on the open list, and donors who offer will appear on your dashboard.</p>
           <div className={styles.doneId}>Request {sent.id}</div>
-          <div className={styles.doneRow}><Button variant="outline" size="sm" onClick={() => { setSent(undefined); setDraft(blank()); }}>Send Another</Button><Button size="sm" href="/dashboard/hospital">Follow It</Button></div>
+          <div className={styles.doneRow}><Button variant="outline" size="sm" onClick={() => { setSent(undefined); setDraft(blank()); }}>Send another</Button><Button size="sm" href="/dashboard/hospital">Follow it</Button></div>
         </div>
       ) : (
         <div className={styles.layout}>
-          <section className={styles.formSection} aria-labelledby="details"><h2 id="details" className={styles.sectionTitle}>Request Details</h2>
+          <section className={styles.formSection} aria-labelledby="details"><h2 id="details" className={styles.sectionTitle}>Request details</h2>
             <RequestForm draft={draft} change={(d) => setDraft((old) => ({ ...old, ...d }))} busy={busy} error={error} disabled={!me.verified} send={() => void run(async () => { setSent(await api<BloodRequest>('POST', '/requests', draft)); void reload(); })} /></section>
-          <section className={styles.previewSection} aria-labelledby="preview"><h2 id="preview" className={styles.sectionTitle}>How Donors Will See It</h2>
+          <section className={styles.previewSection} aria-labelledby="preview"><h2 id="preview" className={styles.sectionTitle}>How donors will see it</h2>
             {group ? <RequestCard id="preview" bloodType={group} unitsNeeded={draft.units} urgency={draft.urgency} hospital={me.name} location={`${me.city}${draft.needed_by ? `, ${by(draft.needed_by)}` : ''}`} postedAt="just now" /> : <p className={styles.subtitle}>Choose a blood group to see the card.</p>}
             <dl className={styles.previewMeta} aria-live="polite">
               <div className={styles.previewMetaRow}><dt>Suitable units in stock</dt><dd className={stock !== undefined && stock < draft.units ? styles.previewValCritical : styles.previewVal}>{stock ?? '—'}</dd></div>

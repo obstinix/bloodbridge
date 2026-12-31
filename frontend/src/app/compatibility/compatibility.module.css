@@ -12,12 +12,7 @@
   padding-bottom: var(--space-4);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -73,7 +68,6 @@
 .thLabel {
   font-family: var(--font-ui);
   color: var(--ink-muted);
-  text-transform: uppercase;
   font-size: 10px;
   letter-spacing: 0.1em;
   background-color: transparent;
@@ -273,3 +267,8 @@
 
 .pick { grid-template-columns: repeat(8, minmax(52px, 1fr)); }
 @media (max-width: 640px) { .pick { grid-template-columns: repeat(4, 1fr); width: 100%; } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }
+
+/* The narrowest phones, and pages zoomed far in */
+.notesGrid { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+@media (max-width: 400px) { .selectorPanel { padding: var(--space-4) var(--space-3); } .selectorPanel [role='group'] button { padding-inline: 6px; font-size: 13px; white-space: normal; } }

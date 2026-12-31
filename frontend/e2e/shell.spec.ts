@@ -15,14 +15,14 @@ test('the sidebar stays, and stays the same one, on every page a member opens', 
     await expect(side).toBeVisible();
     await expect(side).toHaveAttribute('data-mark', 'first');
   }
-  for (const name of ['Leaderboard', 'Rare Blood', 'Guide']) {
+  for (const name of ['Leaderboard', 'Rare blood', 'Guide']) {
     await main.getByRole('button', { name: 'More' }).focus();
     await page.keyboard.press('ArrowDown');
     await main.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(new RegExp({ Leaderboard: 'leaderboard', 'Rare Blood': 'rare-blood', Guide: 'chatbot' }[name]!));
+    await expect(page).toHaveURL(new RegExp({ Leaderboard: 'leaderboard', 'Rare blood': 'rare-blood', Guide: 'chatbot' }[name]!));
     await expect(side).toHaveAttribute('data-mark', 'first');
   }
-  for (const name of ['Donate Now', 'Schedule', 'My Donor Card', 'My History', 'Impact Tracker', 'Settings']) {
+  for (const name of ['Donate now', 'Schedule', 'My donor card', 'My history', 'Impact tracker', 'Settings']) {
     await side.getByRole('link', { name }).click();
     await expect(side.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
     await expect(side).toHaveAttribute('data-mark', 'first');
@@ -48,7 +48,7 @@ test('a member never sees the links meant for visitors, however slow the server 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const before = (await page.locator('main').boundingBox())!;
   for (let i = 0; i < 10; i++) {
-    await expect(bar.getByRole('link', { name: /^(Sign In|Register)$/ })).toHaveCount(0);
+    await expect(bar.getByRole('link', { name: /^(Sign in|Register)$/ })).toHaveCount(0);
     await page.waitForTimeout(50);
   }
   await expect(bar.getByRole('link', { name: 'Dashboard' })).toBeVisible();
@@ -124,8 +124,8 @@ test('the sidebar folds, remembers it, names its icons, and steps back beside th
   await expect.poll(wide).toBe(64);
   await page.reload();
   await expect.poll(wide).toBe(64);
-  await side.getByRole('link', { name: 'Shortage Alerts' }).focus();
-  await expect(page.locator('[data-side-tip]')).toHaveText('Shortage Alerts');
+  await side.getByRole('link', { name: 'Shortage alerts' }).focus();
+  await expect(page.locator('[data-side-tip]')).toHaveText('Shortage alerts');
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-side-tip]')).toHaveCount(0);
   await side.getByRole('link', { name: 'Settings' }).hover();

@@ -17,8 +17,6 @@
 /* Status left borders */
 .critical { border-left-color: var(--status-critical) !important; }
 .low { border-left-color: var(--status-low) !important; }
-.adequate { border-left-color: var(--status-adequate) !important; }
-.surplus { border-left-color: var(--status-surplus) !important; }
 
 .header {
   display: flex;
@@ -29,10 +27,9 @@
 
 .label {
   font-family: var(--font-ui);
-  font-size: var(--text-micro);
+  font-size: 13px;
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-widest);
-  text-transform: uppercase;
+  
   color: var(--ink-muted);
 }
 

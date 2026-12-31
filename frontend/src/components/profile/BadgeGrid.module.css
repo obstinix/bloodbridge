@@ -48,7 +48,6 @@
   background-color: var(--crimson-ghost);
   border-color: var(--crimson-soft);
   color: var(--crimson-soft);
-  box-shadow: 0 0 10px rgba(196, 30, 58, 0.15);
 }
 
 .name {

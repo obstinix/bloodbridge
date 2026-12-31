@@ -12,12 +12,7 @@
   padding-bottom: var(--space-4);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -147,3 +142,4 @@
 .codeArea { width: 100%; }
 .iframeWrapper { max-width: 100%; }
 @media (max-width: 900px) { .page { padding-inline: var(--space-4); } .layout { grid-template-columns: minmax(0, 1fr); } .iframeWrapper { padding: var(--space-3); } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

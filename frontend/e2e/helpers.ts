@@ -6,10 +6,10 @@ export const PASSWORD = 'made up password';
 
 /** No accessibility faults, and nothing wider than the screen, on a phone, a tablet and a desktop. */
 export async function check(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).exclude('iframe').analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 });
+    const { violations } = await new AxeBuilder({ page }).exclude('iframe').analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`), `faults at ${width}`).toEqual([]);
     const wide = await page.evaluate(() => (document.documentElement.scrollWidth <= innerWidth ? [] : [location.pathname, ...[...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right + scrollX > innerWidth + 1).slice(-3).map((e) => `${e.tagName}.${e.getAttribute('class')} in ${e.parentElement?.className} at ${Math.round(e.getBoundingClientRect().right)}`)]));
     expect(wide, `wider than ${width}`).toEqual([]);
   }

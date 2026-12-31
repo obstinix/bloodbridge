@@ -41,10 +41,10 @@ function write(v: View) {
 
 /** What this person can do about it. */
 const ACTIONS: Record<Role | 'visitor', (c: City) => { label: string; href: string }[]> = {
-  donor: (c) => [{ label: 'Requests You Can Answer', href: '/dashboard/donor#requests' }, ...(c.centres.length ? [{ label: 'Book a visit', href: '/dashboard/donor/schedule' }] : [])],
-  hospital: () => [{ label: 'Ask for Blood', href: '/dashboard/hospital/submit-request' }],
-  admin: () => [{ label: 'Issue Units', href: '/dashboard/admin' }],
-  visitor: () => [{ label: 'Become a Donor', href: '/register' }, { label: 'Sign in to offer help', href: '/login' }],
+  donor: (c) => [{ label: 'Requests you can answer', href: '/dashboard/donor#requests' }, ...(c.centres.length ? [{ label: 'Book a visit', href: '/dashboard/donor/schedule' }] : [])],
+  hospital: () => [{ label: 'Ask for blood', href: '/dashboard/hospital/submit-request' }],
+  admin: () => [{ label: 'Issue units', href: '/dashboard/admin' }],
+  visitor: () => [{ label: 'Become a donor', href: '/register' }, { label: 'Sign in to offer help', href: '/login' }],
 };
 
 function Detail({ city, role, arcs, setArcs, others, close }: { city: City; role: Role | 'visitor'; arcs: boolean; setArcs: (on: boolean) => void; others: number; close: () => void }) {
@@ -102,7 +102,7 @@ export default function MapPage() {
 
   return (
     <main id="main" tabIndex={-1} className={styles.layout}>
-      <SidePanel level={1} title="Hospital Map" label="Hospitals and filters">
+      <SidePanel level={1} title="Hospital map" label="Hospitals and filters">
         <p className={styles.note}>{data ? <>{plural(data.reduce((n, c) => n + c.hospitals.length, 0), 'hospital')} and {plural(data.reduce((n, c) => n + c.centres.length, 0), 'donation centre')}.{!!urgentNow && <strong> {plural(urgentNow, 'critical request')} open.</strong>}</> : 'Finding hospitals'}</p>
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         <div className={styles.block}>

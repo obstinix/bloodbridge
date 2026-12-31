@@ -14,7 +14,7 @@ import { useAction } from '@/lib/useAction';
 import styles from './leaderboard.module.css';
 
 interface Row { rank: number; label: string; blood_group: Group; donations: number }
-const RANGES = [['all', 'All Time'], ['year', 'This Year'], ['month', 'This Month']] as const;
+const RANGES = [['all', 'All time'], ['year', 'This year'], ['month', 'This month']] as const;
 
 export default function LeaderboardPage() {
   const [range, setRange] = useState<'all' | 'year' | 'month'>('all');
@@ -29,7 +29,7 @@ export default function LeaderboardPage() {
   const mine = me?.public_label;
   const columns = [
     { key: 'rank' as const, header: 'Rank', render: (v: number) => <strong className={styles.mono}>#{v}</strong> },
-    { key: 'label' as const, header: 'Made-up Name', render: (v: string) => <>{v}{v === mine && <span className={styles.you}>You</span>}</> },
+    { key: 'label' as const, header: 'Made-up name', render: (v: string) => <>{v}{v === mine && <span className={styles.you}>You</span>}</> },
     { key: 'blood_group' as const, header: 'Type', render: (v: Group) => <BloodTypeBadge type={v} size="sm" /> },
     { key: 'donations' as const, header: 'Donations', render: (v: number) => <span className={styles.mono}>{v}</span> },
   ];
@@ -37,7 +37,7 @@ export default function LeaderboardPage() {
   return (
     <div className={styles.container}>
       <main id="main" tabIndex={-1} className={styles.content}>
-        <div className={styles.header}><h1 className={styles.title}>Community Leaderboard</h1><p className={styles.subtitle}>Completed donations of donors who chose to take part, under made-up names.</p></div>
+        <div className={styles.header}><h1 className={styles.title}>Community leaderboard</h1><p className={styles.subtitle}>Completed donations of donors who chose to take part, under made-up names.</p></div>
         <Choices label="Period" className={styles.filterRow} options={RANGES} value={range} onChange={setRange} />
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         {!data && !error && <div className={styles.podiumSkeleton} />}
@@ -61,15 +61,15 @@ export default function LeaderboardPage() {
           {me?.role === 'donor' ? (mine ? <>
             <h2>You appear as {mine}</h2>
             <p>{me.donations ? `With ${plural(me.donations, 'donation')} recorded.` : 'You will be listed after your first recorded donation.'} Leaving removes the name at once.</p>
-            <Button variant="outline" loading={busy} onClick={() => join(false)}>Leave the Leaderboard</Button>
+            <Button variant="outline" loading={busy} onClick={() => join(false)}>Leave the leaderboard</Button>
           </> : <>
             <h2>Want to see where you rank?</h2>
             <p>You get a made-up name. Others see only that name, your blood group and your number of donations.</p>
-            <Button loading={busy} onClick={() => join(true)}>Join the Leaderboard</Button>
+            <Button loading={busy} onClick={() => join(true)}>Join the leaderboard</Button>
           </>) : <>
             <h2>Want to see where you rank?</h2>
             <p>Donors choose whether to take part, and can leave at any time.</p>
-            {me === null && <div className={styles.ctaRow}><Button href="/login">Sign In</Button><Button variant="outline" href="/register">Register Now</Button></div>}
+            {me === null && <div className={styles.ctaRow}><Button href="/login">Sign in</Button><Button variant="outline" href="/register">Register now</Button></div>}
           </>}
           {failed && <p role="alert" style={{ color: 'var(--crimson-text)' }}>{failed.message}</p>}
         </div>

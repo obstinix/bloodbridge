@@ -2,12 +2,7 @@
   margin-bottom: var(--space-6);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  margin-bottom: var(--space-1);
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -104,3 +99,4 @@
 .tableContainer :is(th, td) { padding-inline: 10px; }
 .tableContainer th { letter-spacing: var(--tracking-wide); }
 @media (min-width: 1201px) { .rowSplit { grid-template-columns: minmax(280px, 1fr) minmax(0, 2.3fr); } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

@@ -34,7 +34,7 @@ export default function CompatibilityPage() {
     <>
       <main id="main" tabIndex={-1} className={styles.page}>
         <div className={styles.container}>
-          <div className={styles.header}><h1 className={styles.title}>Blood Compatibility Reference</h1><p className={styles.subtitle}>Who can give red cells to whom, by ABO and RhD group. Choose a group, or point at any square.</p></div>
+          <div className={styles.header}><h1 className={styles.title}>Blood compatibility reference</h1><p className={styles.subtitle}>Who can give red cells to whom, by ABO and RhD group. Choose a group, or point at any square.</p></div>
 
           <div className={styles.selectorPanel}>
             <div className={styles.selectorRow}>
@@ -49,7 +49,7 @@ export default function CompatibilityPage() {
           </div>
 
           <section className={cx(styles.section, 'reveal')} aria-labelledby="matrix">
-            <h2 id="matrix" className={styles.sectionTitle}>Interactive Compatibility Matrix</h2>
+            <h2 id="matrix" className={styles.sectionTitle}>Interactive compatibility matrix</h2>
             <div className={styles.matrixWrapper} tabIndex={0} role="group" aria-label="Matrix, can be scrolled sideways">
               <table className={styles.matrixTable} onMouseLeave={() => setOver({})}>
                 <thead><tr>
@@ -75,12 +75,12 @@ export default function CompatibilityPage() {
           </section>
 
           <section className={styles.section} aria-labelledby="ribbons">
-            <h2 id="ribbons" className={styles.sectionTitle}>Where Today&apos;s Stock Could Go</h2>
+            <h2 id="ribbons" className={styles.sectionTitle}>Where today&apos;s stock could go</h2>
             {data && <Ribbons groups={data.groups} chosen={type && { side: mode === 'give' ? 'give' : 'take', group: type }} />}
           </section>
 
           <section className={cx(styles.section, 'reveal')} aria-labelledby="finder">
-            <h2 id="finder" className={styles.sectionTitle}>What the Blood Bank Holds for a Patient</h2>
+            <h2 id="finder" className={styles.sectionTitle}>What the blood bank holds for a patient</h2>
             <div className={styles.finderCard}>
               <div className={styles.finderRow}>
                 <label htmlFor="patient" className={styles.finderText}>The patient&apos;s blood group is</label>
@@ -93,7 +93,7 @@ export default function CompatibilityPage() {
           </section>
 
           <section className={cx(styles.section, 'reveal')} aria-labelledby="notes">
-            <h2 id="notes" className={styles.sectionTitle}>Beyond the Eight Groups</h2>
+            <h2 id="notes" className={styles.sectionTitle}>Beyond the eight groups</h2>
             <div className={styles.notesGrid}>
               <div className={styles.noteCard}><h3 className={styles.noteCardTitle}>Cross-matching</h3><p className={styles.noteCardDesc}>This table is a first check. The laboratory always tests the donor&apos;s cells against the patient&apos;s own blood before a transfusion.</p></div>
               <div className={styles.noteCard} style={{ borderLeftColor: 'var(--crimson)' }}><h3 className={styles.noteCardTitle}>Other antigens</h3><p className={styles.noteCardDesc}>Red cells also carry antigens such as Kell and the other Rh antigens (C, c, E and e). They matter most for people who need transfusions again and again.</p></div>

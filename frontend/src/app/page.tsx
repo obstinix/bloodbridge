@@ -39,8 +39,8 @@ export default function LandingPage() {
           <div className={styles.lead}>
             <p>BloodBridge connects hospitals that need blood with a blood bank&apos;s stock, and with donors who can help.</p>
             <div className={styles.ctas}>
-              <Button size="lg" magnetic href={me ? respond : '/register'}>{!me ? 'Become a Donor' : me.role === 'donor' ? 'See Who Needs You' : 'Go to Your Work'}</Button>
-              <Button size="lg" magnetic variant="outline" href={me ? '/dashboard' : '/login'}>{me ? 'Open Dashboard' : 'Hospital Portal'}</Button>
+              <Button size="lg" magnetic href={me ? respond : '/register'}>{!me ? 'Become a donor' : me.role === 'donor' ? 'See who needs you' : 'Go to your work'}</Button>
+              <Button size="lg" magnetic variant="outline" href={me ? '/dashboard' : '/login'}>{me ? 'Open dashboard' : 'Hospital portal'}</Button>
             </div>
           </div>
           <p className={styles.notice}><strong>This is a demonstration, not a blood bank.</strong> The people, hospitals and figures are invented. In an emergency in India, call <a href="tel:112">112</a>.</p>
@@ -61,7 +61,7 @@ export default function LandingPage() {
                   <h3>{plural(r.units, 'unit')} for {r.hospital}</h3>
                   <p><span data-level={r.urgency}>{r.urgency}</span>, {r.city}, {by(r.needed_by)}. Asked {ago(r.created_at)}.</p>
                 </div>
-                <Button size="sm" href={respond}>{me && me.role !== 'donor' ? 'Open' : 'Offer Help'}</Button>
+                <Button size="sm" href={respond}>{me && me.role !== 'donor' ? 'Open' : 'Offer help'}</Button>
               </article>
             ))}
             {!requests && !error && [0, 1, 2].map((i) => <div key={i} className={styles.requestWaiting} />)}
@@ -97,8 +97,8 @@ export default function LandingPage() {
           <div>
             <p>Each donation can help up to three people. Joining is free, and you can leave whenever you like.</p>
             <div className={styles.ctas}>
-              <Button size="lg" magnetic href={me ? respond : '/register'}>{me ? 'Open Dashboard' : 'Become a Donor'}</Button>
-              {!me && <Button size="lg" magnetic variant="outline" href="/login">Hospital Sign In</Button>}
+              <Button size="lg" magnetic href={me ? respond : '/register'}>{me ? 'Open dashboard' : 'Become a donor'}</Button>
+              {!me && <Button size="lg" magnetic variant="outline" href="/login">Hospital sign in</Button>}
             </div>
           </div>
         </section>

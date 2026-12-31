@@ -23,12 +23,12 @@ export default function DonorImpactPage() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}><h1 className={styles.title}>Your Impact Journey</h1><p className={styles.subtitle}>Counted from donations the blood bank recorded. Nothing here is estimated.</p></div>
+      <div className={styles.header}><h1 className={styles.title}>Your impact journey</h1><p className={styles.subtitle}>Counted from donations the blood bank recorded. Nothing here is estimated.</p></div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.ringSection}>
         {data && <RestClock me={me} donations={data} />}
         <dl className={styles.breakdownRow}>
-          {([['Donations', data && given.length], ['This Year', data && thisYear], ['People Helped, at Most', data && given.length * 3], ['Days Since the Last', data && since]] as const).map(([label, value]) => (
+          {([['Donations', data && given.length], ['This year', data && thisYear], ['People helped, at most', data && given.length * 3], ['Days since the last', data && since]] as const).map(([label, value]) => (
             <div key={label} className={styles.breakdownItem}><dd className={styles.breakdownValue}>{label.startsWith('Days') && data && since === undefined ? 'None yet' : <Count value={value} duration={1200} />}</dd><dt className={styles.breakdownLabel}>{label}</dt></div>
           ))}
         </dl>
@@ -36,7 +36,7 @@ export default function DonorImpactPage() {
       </div>
       <div className={styles.layout}>
         <section className={styles.panel} aria-labelledby="journey">
-          <h2 id="journey" className={styles.panelTitle}>Donation Journey</h2>
+          <h2 id="journey" className={styles.panelTitle}>Donation journey</h2>
           <ol className={styles.timeline}>
             {given.slice(0, 6).map((d, i) => (
               <li key={d.id} className={styles.timelineItem}>
@@ -47,7 +47,7 @@ export default function DonorImpactPage() {
               </li>
             ))}
           </ol>
-          {data && given.length === 0 && <div className={styles.none}><p>Your journey starts with your first donation.</p><Button size="sm" href="/dashboard/donor/donate">Donate Now</Button></div>}
+          {data && given.length === 0 && <div className={styles.none}><p>Your journey starts with your first donation.</p><Button size="sm" href="/dashboard/donor/donate">Donate now</Button></div>}
           {given.length > 6 && <Button variant="ghost" size="sm" href="/dashboard/donor/history">See all {given.length}</Button>}
         </section>
         <div className={styles.panel}><BadgeGrid badges={all} /></div>

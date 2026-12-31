@@ -38,7 +38,7 @@ export default function AssistantPage() {
       <main id="main" tabIndex={-1} className={styles.layout}>
         <SidePanel title="Try asking" label="Questions to try" className={styles.side}>
           <div className={styles.sideBody}>
-          <Button size="sm" className={styles.newChatBtn} onClick={() => setMessages([])} disabled={!messages.length}>New Conversation</Button>
+          <Button size="sm" className={styles.newChatBtn} onClick={() => setMessages([])} disabled={!messages.length}>New conversation</Button>
           <div className={styles.topics}>{TOPICS.map((t) => <button key={t} type="button" className={styles.topic} disabled={busy} onClick={() => void ask(t)}>{t}</button>)}</div>
           <p className={styles.about}>This is a simple guide, not an AI. It looks for words it knows and answers from the current stock and the donor rules. Questions are not stored.</p>
           </div>

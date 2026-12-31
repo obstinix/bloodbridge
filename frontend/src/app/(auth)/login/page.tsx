@@ -22,12 +22,12 @@ export default function LoginPage() {
   const enter = (how: Role | 'form', path: string, body: unknown) => { setUsing(how); void run(async () => signIn(await api<{ token: string; user: Me }>('POST', path, body))); };
 
   return (
-    <AuthShell title="Sign In" desc="Access the emergency blood network dashboard." tagline="Connecting hospitals that need blood with stock, and with donors who can help.">
+    <AuthShell title="Sign in" desc="Access the emergency blood network dashboard." tagline="Connecting hospitals that need blood with stock, and with donors who can help.">
       <Form className={styles.form} submit={(v) => enter('form', '/login', v)}>
         {error && <p className={styles.errorText} role="alert">{error.message}</p>}
-        <Field label="Email Address">{(p) => <input {...p} name="email" type="email" autoComplete="username" placeholder="you@example.com" />}</Field>
+        <Field label="Email address">{(p) => <input {...p} name="email" type="email" autoComplete="username" placeholder="you@example.com" />}</Field>
         <Field label="Password">{(p) => <input {...p} name="password" type="password" autoComplete="current-password" />}</Field>
-        <Button size="lg" type="submit" loading={busy && using === 'form'} disabled={busy} fullWidth>Sign In</Button>
+        <Button size="lg" type="submit" loading={busy && using === 'form'} disabled={busy} fullWidth>Sign in</Button>
       </Form>
       {data?.demo && (
         <section className={styles.demo} aria-labelledby="demo">

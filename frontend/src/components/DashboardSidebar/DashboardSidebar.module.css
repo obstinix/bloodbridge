@@ -36,7 +36,7 @@
   color: var(--ink);
 }
 .meta { flex: 1; min-width: 0; display: grid; line-height: 1.35; }
-.name { overflow: hidden; font-size: var(--text-small); font-weight: var(--weight-semibold); color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--text-small); font-weight: var(--weight-semibold); line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
 .role { font-size: var(--text-caption); color: var(--ink-muted); text-transform: capitalize; }
 
 .scroll { flex: 1; min-height: 0; padding-block: var(--space-2) var(--space-3); overflow: hidden auto; scrollbar-width: none; }

@@ -5,15 +5,9 @@
 }
 
 .header {
-  margin-bottom: var(--space-2);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -104,3 +98,4 @@
 .dialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); font-size: var(--text-small); }
 
 .statCard { align-items: flex-start; text-align: left; }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

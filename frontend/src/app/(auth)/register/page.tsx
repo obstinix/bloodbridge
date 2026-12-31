@@ -30,24 +30,24 @@ export default function RegisterPage() {
         {error && <p className={styles.errorText} role="alert">{error.message}</p>}
         {overview?.demo && <p className={styles.demoNote}>This is a demonstration, so please use made-up details.</p>}
         <div className={styles.inputGroup}>
-          <span id="join" className={styles.label}>Join As</span>
+          <span id="join" className={styles.label}>Join as</span>
           <Choices look="box" labelledby="join" options={[['donor', 'Donor'], ['hospital', 'Hospital']]} value={role} onChange={setRole} />
         </div>
-        <Field label={role === 'donor' ? 'Full Name' : 'Hospital Name'} error={bad.name}>{(p) => <input {...p} name="name" autoComplete={role === 'donor' ? 'name' : 'organization'} />}</Field>
-        <Field label="Email Address" error={bad.email}>{(p) => <input {...p} name="email" type="email" autoComplete="email" placeholder="name@example.com" />}</Field>
+        <Field label={role === 'donor' ? 'Full name' : 'Hospital name'} error={bad.name}>{(p) => <input {...p} name="name" autoComplete={role === 'donor' ? 'name' : 'organization'} />}</Field>
+        <Field label="Email address" error={bad.email}>{(p) => <input {...p} name="email" type="email" autoComplete="email" placeholder="name@example.com" />}</Field>
         <Field label="Password" hint="At least 10 characters." error={bad.password}>{(p) => <input {...p} name="password" type="password" autoComplete="new-password" />}</Field>
         <div className={styles.pair}>
-          <Field label="Mobile Number" error={bad.phone}>{(p) => <input {...p} name="phone" type="tel" autoComplete="tel" />}</Field>
+          <Field label="Mobile number" error={bad.phone}>{(p) => <input {...p} name="phone" type="tel" autoComplete="tel" />}</Field>
           <Field label="City" error={bad.city}>{(p) => <select {...p} name="city" defaultValue=""><option value="" disabled>Choose</option>{data?.cities.map((c) => <option key={c}>{c}</option>)}</select>}</Field>
         </div>
         {role === 'donor' ? <>
           <div className={styles.inputGroup}>
-            <span id="group" className={styles.label}>Blood Group</span>
+            <span id="group" className={styles.label}>Blood group</span>
             <GroupChips labelledby="group" describedby={bad.blood_group ? 'group-note' : undefined} selected={group} invalid={!!bad.blood_group} onChoose={setGroup} />
             {bad.blood_group && <p id="group-note" className={styles.errorText}>{bad.blood_group}</p>}
           </div>
           <div className={styles.pair}>
-            <Field label="Date of Birth" error={bad.birth_date} hint={data && `${data.rules.min_age} to ${data.rules.max_age}, or up to ${data.rules.first_time_max_age} for a first donation.`}>{(p) => <input {...p} name="birth_date" type="date" max={isoDay()} autoComplete="bday" />}</Field>
+            <Field label="Date of birth" error={bad.birth_date} hint={data && `${data.rules.min_age} to ${data.rules.max_age}, or up to ${data.rules.first_time_max_age} for a first donation.`}>{(p) => <input {...p} name="birth_date" type="date" max={isoDay()} autoComplete="bday" />}</Field>
             <Field label="Sex" error={bad.sex} hint="Sets the time between donations.">{(p) => <select {...p} name="sex" defaultValue=""><option value="" disabled>Choose</option><option value="female">Female</option><option value="male">Male</option></select>}</Field>
           </div>
           <div>
@@ -57,7 +57,7 @@ export default function RegisterPage() {
         </> : <p className={styles.demoNote}>An administrator confirms each hospital before it can ask for blood.</p>}
         <Button size="lg" type="submit" loading={busy} fullWidth>Register</Button>
       </Form>
-      <p className={styles.footerLink}>Already have an account? <Link href="/login">Sign In</Link></p>
+      <p className={styles.footerLink}>Already have an account? <Link href="/login">Sign in</Link></p>
     </AuthShell>
   );
 }

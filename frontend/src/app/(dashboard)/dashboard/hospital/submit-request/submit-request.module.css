@@ -4,12 +4,7 @@
   gap: var(--space-6);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  margin-bottom: 2px;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -105,3 +100,4 @@
 .doneId { width: 100%; padding: var(--space-3); border: 1px solid var(--hairline-strong); border-radius: var(--radius-sm); background-color: var(--canvas); font-family: var(--font-mono); color: var(--ink); }
 .doneRow { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 @media (max-width: 1024px) { .previewSection { position: static; } .layout { grid-template-columns: minmax(0, 1fr); } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

@@ -19,8 +19,7 @@
   font-family: var(--font-ui);
   font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-widest);
-  text-transform: uppercase;
+  
   color: var(--ink-muted);
   user-select: none;
 }

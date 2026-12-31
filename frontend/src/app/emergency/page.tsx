@@ -8,7 +8,7 @@ import ServerNotice from '@/components/Notice/Notice';
 import Offer from '@/components/Offer/Offer';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import { useApi, type BloodRequest, type Group, type Opportunity, type Urgency } from '@/lib/api';
-import { ago, by, GROUPS, nice, place } from '@/lib/format';
+import { ago, by, GROUPS, nice, place, plural } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import styles from './emergency.module.css';
 
@@ -34,21 +34,17 @@ export default function EmergencyPage() {
   return (
     <div className={styles.container}>
       <main id="main" tabIndex={-1}>
-        <div className={styles.banner}>
-          <div className={styles.bannerContent}>
-            <div className={styles.bannerTitleGroup}><h1 className={styles.bannerTitle}>Emergency Blood Requests</h1><span className={styles.count}>{all.data ? `${all.data.length} open` : ''}</span></div>
-          </div>
-        </div>
         <div className={styles.content}>
+          <div className={styles.header}><h1 className={styles.title}>Emergency blood requests</h1><p>{all.data ? `${plural(all.data.length, 'hospital request')} open, most urgent first.` : 'Looking for open requests'}</p></div>
           <ServerNotice error={all.error ?? mine.error} waiting={!all.data} stale={!!all.data} retry={() => { void all.reload(); void mine.reload(); }} />
           <div className={styles.filterRow}>
-            <Choices label="Urgency" options={[['all', 'All Requests'], ['critical', 'Critical'], ['urgent', 'Urgent'], ['routine', 'Routine']]} value={urgency} onChange={setUrgency} tones={EDGE} />
+            <Choices label="Urgency" options={[['all', 'All requests'], ['critical', 'Critical'], ['urgent', 'Urgent'], ['routine', 'Routine']]} value={urgency} onChange={setUrgency} tones={EDGE} />
             <div className={styles.selectors}>
               <select aria-label="Blood group" className={styles.select} value={group} onChange={(e) => setGroup(e.target.value as Group)}>
-                <option value="all">All Blood Types</option>{GROUPS.map((g) => <option key={g} value={g}>{nice(g)}</option>)}
+                <option value="all">All blood types</option>{GROUPS.map((g) => <option key={g} value={g}>{nice(g)}</option>)}
               </select>
               {donor && <select aria-label="Distance" className={styles.select} value={reach} onChange={(e) => setReach(e.target.value)}>
-                <option value="all">Any Distance</option><option value="mine">Ones I can help</option><option value="0">In my city</option><option value="250">Within 250 km</option><option value="1000">Within 1,000 km</option>
+                <option value="all">Any distance</option><option value="mine">Ones I can help</option><option value="0">In my city</option><option value="250">Within 250 km</option><option value="1000">Within 1,000 km</option>
               </select>}
             </div>
           </div>
@@ -60,7 +56,7 @@ export default function EmergencyPage() {
               return (
                 <div key={r.id} className={styles.feedCard}>
                   <RequestCard id={r.id} bloodType={r.blood_group} unitsNeeded={r.units} urgency={r.urgency} hospital={r.hospital} location={`${o ? place(o.distance_km, r.city) : r.city}, ${by(r.needed_by)}`} postedAt={ago(r.created_at)}>
-                    {o && me ? <Offer request={o} me={me} changed={mine.reload} /> : donor ? mine.data && <span className={styles.note}>{nice(me.blood_group)} cannot help here</span> : me === null && <Button size="sm" href="/login">Offer Help</Button>}
+                    {o && me ? <Offer request={o} me={me} changed={mine.reload} /> : donor ? mine.data && <span className={styles.note}>{nice(me.blood_group)} cannot help here</span> : me === null && <Button size="sm" href="/login">Offer help</Button>}
                   </RequestCard>
                 </div>
               );

@@ -44,14 +44,14 @@ export default function SchedulePage() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Schedule a Donation</h1>
+        <h1 className={styles.title}>Schedule a donation</h1>
         <p className={styles.subtitle}>{me.last_donation ? `Your last donation was on ${day(me.last_donation)}. ` : ''}{me.sex === 'male' ? 'Men wait 90 days' : 'Women wait 120 days'} between donations under India&apos;s national guidelines, and you can book up to 60 days ahead.</p>
         <span className={`${styles.state} ${wait > 0 ? '' : styles.ready}`}>{wait > 0 ? `You can give again from ${day(me.eligible_from!)}` : 'You can give now'}</span>
       </div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.timelineRow}>
         <div className={styles.timelineStrip}>
-          <h2 className={styles.timelineHeading}>Next 4 Weeks</h2>
+          <h2 className={styles.timelineHeading}>Next 4 weeks</h2>
           <div className={styles.timelineScroll} role="group" aria-label="Next four weeks">
             {strip.map((d) => (
               <button key={d} disabled={!open(d)} aria-pressed={date === d} onClick={() => setDate(d)} className={[styles.timelineCell, d === today && styles.timelineCellToday, open(d) ? styles.timelineCellEligible : styles.timelineCellDimmed, (date === d || d === booked?.date) && styles.timelineCellSelected].filter(Boolean).join(' ')}>
@@ -64,10 +64,10 @@ export default function SchedulePage() {
       </div>
       {booked && (
         <section className={styles.appointmentsSection} aria-labelledby="visit">
-          <h2 id="visit" className={styles.sectionTitle}>Your Visit</h2>
+          <h2 id="visit" className={styles.sectionTitle}>Your visit</h2>
           <div className={styles.appItem}>
             <div className={styles.appDetails}><span className={styles.appDate}>{day(booked.date)}{booked.slot && `, ${slotText(booked.slot)}`}</span><span className={styles.appCenter}>{booked.centre ? `${booked.centre.name}, ${booked.centre.city}` : 'Blood bank'}. Bring a photo ID, and eat and drink before you come.</span></div>
-            <div className={styles.appActions}><Button variant="outline" size="sm" onClick={() => saveCalendar(booked)}>Add to Calendar</Button><Confirm label="Cancel Visit" ask="Cancel this visit?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/donations/${booked.id}/cancel`); await both(); }} /></div>
+            <div className={styles.appActions}><Button variant="outline" size="sm" onClick={() => saveCalendar(booked)}>Add to calendar</Button><Confirm label="Cancel visit" ask="Cancel this visit?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/donations/${booked.id}/cancel`); await both(); }} /></div>
           </div>
         </section>
       )}
@@ -89,9 +89,9 @@ export default function SchedulePage() {
           </div>
         </div>
         <section className={styles.formSection} aria-labelledby="book">
-          <h2 id="book" className={styles.sectionTitle}>{booked ? 'One Visit at a Time' : 'Book a Visit'}</h2>
+          <h2 id="book" className={styles.sectionTitle}>{booked ? 'One visit at a time' : 'Book a visit'}</h2>
           {booked ? <p className={styles.subtitle}>Cancel your visit above if you want to choose another day.</p>
-            : data && <><p className={styles.subtitle}>Choose a day in the calendar, or type it here.</p><BookingForm me={me} date={date} onDate={setDate} button="Book Appointment" booked={async () => { await both(); setDate(''); }} /></>}
+            : data && <><p className={styles.subtitle}>Choose a day in the calendar, or type it here.</p><BookingForm me={me} date={date} onDate={setDate} button="Book appointment" booked={async () => { await both(); setDate(''); }} /></>}
         </section>
       </div>
     </div>

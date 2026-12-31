@@ -5,15 +5,15 @@ async function register(browser: Browser, kind: 'donor' | 'hospital', name: stri
   const page = await (await browser.newContext()).newPage();
   await page.goto('register/');
   if (kind === 'hospital') await page.getByRole('button', { name: 'Hospital', exact: true }).click();
-  await page.getByLabel(kind === 'donor' ? 'Full Name' : 'Hospital Name').fill(name);
+  await page.getByLabel(kind === 'donor' ? 'Full name' : 'Hospital name').fill(name);
   await page.getByLabel('Email').fill(`${name.toLowerCase().replace(/\W/g, '')}${Date.now()}@example.com`);
   await page.getByLabel('Password').fill('made up password');
-  await page.getByLabel('Mobile Number').fill('98765 01234');
+  await page.getByLabel('Mobile number').fill('98765 01234');
   await page.getByLabel('City').selectOption('Nagpur');
   if (kind === 'donor') {
     await page.getByRole('button', { name: 'O negative' }).click();
     await page.getByLabel('Sex').selectOption('female');
-    await page.getByLabel('Date of Birth').fill('1995-03-04');
+    await page.getByLabel('Date of birth').fill('1995-03-04');
     await page.getByLabel(/may keep these details/).check();
   }
   await page.getByRole('button', { name: 'Register' }).click();
@@ -32,7 +32,7 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   // The hospital waits for an administrator
   const hospital = await register(browser, 'hospital', 'Orchard Hospital');
   await expect(hospital.getByText('An administrator is checking your hospital')).toBeVisible();
-  await expect(hospital.getByRole('button', { name: 'Send Request' })).toBeDisabled();
+  await expect(hospital.getByRole('button', { name: 'Send request' })).toBeDisabled();
   const admin = await demo(browser, 'Admin');
   await admin.getByRole('tab', { name: /Hospitals/ }).click();
   const waiting = admin.getByRole('row').filter({ hasText: 'Orchard Hospital' }).filter({ has: admin.getByRole('button') });
@@ -42,23 +42,23 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
 
   // It asks for blood
   await hospital.reload();
-  await hospital.getByRole('group', { name: "Patient's Blood Group" }).getByRole('button', { name: 'A negative' }).click();
+  await hospital.getByRole('group', { name: "Patient's Blood group" }).getByRole('button', { name: 'A negative' }).click();
   await expect(hospital.getByRole('group', { name: 'Units' })).toContainText('2');
   await hospital.getByRole('button', { name: 'critical' }).click();
-  await hospital.getByRole('button', { name: 'Send Request' }).click();
+  await hospital.getByRole('button', { name: 'Send request' }).click();
   await expect(hospital.getByText('Request sent for 2 units of A\u2212.')).toBeVisible();
 
   // A donor offers, and only then does the hospital see who it is
   const donor = await register(browser, 'donor', 'Willing Person');
   await hospital.reload();
-  const donors = hospital.getByRole('region', { name: 'Donors for Open Requests' });
+  const donors = hospital.getByRole('region', { name: 'Donors for open requests' });
   await expect(donors).toContainText('Names and numbers appear here when they do');
   await expect(donors).toContainText('in Nagpur');
   await expect(hospital.locator('body')).not.toContainText('Willing Person');
   await donor.goto('emergency/');
   const need = donor.getByRole('article').filter({ hasText: 'Orchard Hospital' });
   await expect(need).toContainText('Nagpur, your city');
-  await need.getByRole('button', { name: 'Offer Help' }).click();
+  await need.getByRole('button', { name: 'Offer help' }).click();
   await need.getByRole('button', { name: 'Yes, share' }).click();
   await expect(need).toContainText('can now see your name and number');
   await donor.reload();
@@ -72,8 +72,8 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   const today = donor.getByRole('group', { name: 'Next four weeks' }).getByRole('button').first();
   await today.click();
   await expect(today).toHaveAttribute('aria-pressed', 'true');
-  await donor.getByRole('button', { name: 'Book Appointment' }).click();
-  await expect(donor.getByRole('region', { name: 'Your Visit' })).toBeVisible();
+  await donor.getByRole('button', { name: 'Book appointment' }).click();
+  await expect(donor.getByRole('region', { name: 'Your visit' })).toBeVisible();
   await admin.reload();
   await admin.getByRole('tab', { name: /Visits/ }).click();
   const visit = admin.getByRole('row').filter({ hasText: 'Willing Person' });
@@ -104,7 +104,7 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   // The donor leaves, and the stock stays
   await donor.goto('dashboard/settings/');
   await check(donor);
-  await donor.getByRole('button', { name: 'Delete Account' }).click();
+  await donor.getByRole('button', { name: 'Delete account' }).click();
   await donor.getByRole('button', { name: 'Yes, delete' }).click();
   await expect(donor).toHaveURL(/bloodbridge\/(login\/)?$/);
   expect(await units('O-')).toBe(before['O-'] + 1);
@@ -130,12 +130,12 @@ test('forms say what is wrong and move to the first problem', async ({ page }) =
   await page.goto('register/');
   await page.getByRole('button', { name: 'Register' }).click();
   await expect(page.getByText('Enter a name.')).toBeVisible();
-  await expect(page.getByLabel('Full Name')).toBeFocused();
+  await expect(page.getByLabel('Full name')).toBeFocused();
   await check(page);
   await page.goto('login/');
   await page.getByLabel('Email').fill('nobody@example.com');
   await page.getByLabel('Password').fill('not the password');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('alert').first()).toHaveText('The email or password is not right.');
   await check(page);
 });
@@ -143,7 +143,7 @@ test('forms say what is wrong and move to the first problem', async ({ page }) =
 test('routes survive a refresh, and signing out ends the session', async ({ browser }) => {
   const page = await demo(browser, 'Donor');
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Emergency Requests Matching/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Emergency requests matching/ })).toBeVisible();
   await page.getByRole('complementary', { name: 'Dashboard' }).getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/login/);
   await page.goto('dashboard/donor/');

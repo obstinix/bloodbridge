@@ -90,7 +90,7 @@ test('a city opens its details, and the address keeps the view', async ({ page, 
     await expect(detail).toContainText(h.name.replace(' (demo)', ''));
     for (const r of h.requests) await expect(detail).toContainText(`${r.units} unit`);
   }
-  await expect(detail.getByRole('link', { name: 'Become a Donor' })).toBeVisible();
+  await expect(detail.getByRole('link', { name: 'Become a donor' })).toBeVisible();
   await expect(page).toHaveURL(/\?city=Pune$/);
   await expect.poll(() => zoom(page)).toBeGreaterThan(2);
 
@@ -112,13 +112,14 @@ test('a city opens its details, and the address keeps the view', async ({ page, 
 
   const hospital = await demo(browser, 'Hospital');
   await hospital.goto('map/?city=Pune&group=O-');
-  await expect(hospital.getByRole('region', { name: 'Pune' }).getByRole('link', { name: 'Ask for Blood' })).toBeVisible();
+  await expect(hospital.getByRole('region', { name: 'Pune' }).getByRole('link', { name: 'Ask for blood' })).toBeVisible();
 });
 
 test('the list and the map point at each other, and the switches work', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('map/');
   const row = page.getByRole('button', { name: /Northgate Hospital/ }), spot = page.locator('[data-spot="Delhi"]');
+  await page.waitForLoadState('networkidle');
   await row.hover();
   await expect(spot).toHaveAttribute('data-over', 'true');
   await expect(page.getByRole('tooltip')).toContainText('Delhi');

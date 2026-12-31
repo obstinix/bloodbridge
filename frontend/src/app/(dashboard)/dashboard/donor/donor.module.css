@@ -2,12 +2,7 @@
   margin-bottom: var(--space-6);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  margin-bottom: var(--space-1);
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -150,7 +145,6 @@
   }
 }
 
-.statsGrid > * , .statsGrid > * > * { height: 100%; }
 .nowrap { white-space: nowrap; }
 .good { color: var(--status-adequate); font-weight: var(--weight-semibold); }
 .muted, .empty, .rule { color: var(--ink-muted); }
@@ -165,7 +159,7 @@
 @media (max-width: 768px) {
   .historyContainer { padding: var(--space-4) 0 0; border: none; background: none; }
   .statsGrid { gap: var(--space-3); }
-  .statsGrid > * > * { padding: var(--space-4); }
+  .statsGrid > * { padding: var(--space-4); }
 }
 
 .remindersCard { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: var(--space-7); }
@@ -173,3 +167,4 @@
 .next .reminderList { display: grid; gap: var(--space-3); }
 .next .reminderItem { font-family: var(--font-ui); font-size: var(--text-body); }
 @media (max-width: 900px) { .remindersCard { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

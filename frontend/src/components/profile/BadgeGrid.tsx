@@ -10,7 +10,7 @@ const ICONS: Record<string, typeof Award> = { first: Droplet, steady: Flame, fiv
 export default function BadgeGrid({ badges }: { badges: Badge[] }) {
   return (
     <div className={styles.container}>
-      <h2 className={styles.title}>Achievements &amp; Milestones</h2>
+      <h2 className={styles.title}>Badges</h2>
       <ul className={styles.grid}>
         {badges.map((b) => {
           const Icon = ICONS[b.id], earned = b.have >= b.need;

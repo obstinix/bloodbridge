@@ -8,10 +8,13 @@ test('the landing page shows the figures the database holds', async ({ page, req
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  const { groups, totals } = await overview(request);
-  await page.goto('./');
-  await expect(page.locator('main')).toContainText(`${groups.reduce((n: number, g: { units: number }) => n + g.units, 0)}`);
-  await expect(page.getByRole('region', { name: 'Totals' })).toContainText(`${totals.hospitals}`);
+  // Another test moves the stock for a moment, so both sides are read again until they agree
+  await expect(async () => {
+    await page.goto('./');
+    const { groups, totals } = await overview(request);
+    await expect(page.locator('main')).toContainText(`${groups.reduce((n: number, g: { units: number }) => n + g.units, 0)} unit`, { timeout: 2000 });
+    await expect(page.getByRole('region', { name: 'Totals' })).toContainText(`${totals.hospitals} hospital`, { timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
   await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
   await expect(page.getByText('This is a demonstration, not a blood bank.')).toHaveCount(1);
   await expect(page.locator('body')).not.toContainText(/99\.2|12,847|38,421|Apollo|Fortis|AIIMS|Dr\. R\. Mehta/);
@@ -60,7 +63,7 @@ test('sign-in checks the account', async ({ page }) => {
   await page.goto('login/');
   await page.getByLabel('Email').fill('nobody@example.com');
   await page.getByLabel('Password').fill('not the password');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('alert').first()).toHaveText('The email or password is not right.');
   await check(page);
   await page.goto('dashboard/donor/');
@@ -82,15 +85,15 @@ test('a new donor registers, offers, and can take it back', async ({ page }) => 
   await page.goto('register/');
   await page.getByRole('button', { name: 'Register' }).click();
   await expect(page.getByText('Enter a name.')).toBeVisible();
-  await expect(page.getByLabel('Full Name')).toBeFocused();
+  await expect(page.getByLabel('Full name')).toBeFocused();
   await check(page);
-  await page.getByLabel('Full Name').fill('Test Person');
+  await page.getByLabel('Full name').fill('Test Person');
   await page.getByLabel('Email').fill(`person${Date.now()}@example.com`);
   await page.getByLabel('Password').fill('made up password');
-  await page.getByLabel('Mobile Number').fill('98765 01234');
+  await page.getByLabel('Mobile number').fill('98765 01234');
   await page.getByLabel('City').selectOption('Nagpur');
   await page.getByRole('button', { name: 'O negative' }).click();
-  await page.getByLabel('Date of Birth').fill('1995-03-04');
+  await page.getByLabel('Date of birth').fill('1995-03-04');
   await page.getByLabel('Sex').selectOption('female');
   await page.getByLabel(/may keep these details/).check();
   await page.getByRole('button', { name: 'Register' }).click();
@@ -100,13 +103,13 @@ test('a new donor registers, offers, and can take it back', async ({ page }) => 
   await expect(page.locator('main')).not.toContainText('Confirmed by staff');
 
   const need = page.locator('#requests').getByRole('article').first();
-  await need.getByRole('button', { name: 'Offer Help' }).click();
+  await need.getByRole('button', { name: 'Offer help' }).click();
   await need.getByRole('button', { name: 'Yes, share' }).click();
   await expect(need).toContainText('can now see your name and number');
   await page.reload();
   await expect(need).toContainText('can now see your name and number');
   await need.getByRole('button', { name: 'Withdraw' }).click();
-  await expect(need.getByRole('button', { name: 'Offer Help' })).toBeVisible();
+  await expect(need.getByRole('button', { name: 'Offer help' })).toBeVisible();
   await check(page);
 });
 
@@ -115,7 +118,7 @@ test('the card can be saved, and its code confirms it without naming anyone', as
   const { code } = await (await request.get(`${API}/me/card`, { headers: { Authorization: `Bearer ${token}` } })).json();
   await demo(page, 'Donor');
   const saved = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download Card' }).click();
+  await page.getByRole('button', { name: 'Download card' }).click();
   expect((await saved).suggestedFilename()).toBe('bloodbridge-donor-card.png');
   await page.goto(`verify/?card=${code}`);
   await expect(page.getByRole('heading', { name: 'This card is valid' })).toBeVisible();
@@ -169,11 +172,13 @@ test('refresh, old addresses and unknown addresses work', async ({ page }) => {
 });
 
 test('the landing page shows every group with its real stock, standing still', async ({ page, request }) => {
-  await page.goto('./');
-  const shelf = page.getByRole('group', { name: 'Blood stock' });
-  const { groups } = await overview(request);
-  await expect(shelf.getByRole('listitem')).toHaveCount(groups.length);
-  for (const [i, g] of groups.entries()) await expect(shelf.getByRole('listitem').nth(i)).toContainText(`${g.units} unit`);
+  await expect(async () => {
+    await page.goto('./');
+    const shelf = page.getByRole('group', { name: 'Blood stock' });
+    const { groups } = await overview(request);
+    await expect(shelf.getByRole('listitem')).toHaveCount(groups.length);
+    for (const [i, g] of groups.entries()) await expect(shelf.getByRole('listitem').nth(i)).toContainText(`${g.units} unit`, { timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
 });
 
 test('every animation named in the styles exists', async ({ browser }) => {
@@ -191,6 +196,9 @@ test('every animation named in the styles exists', async ({ browser }) => {
 
 test('a request finds its match, and the figures are the real ones', async ({ browser, request }) => {
   const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
+  // What the server last told this page. Other tests register donors meanwhile, so asking again would give another number.
+  let told: { requests: { id: number; donors_ready: number | null }[] } | undefined;
+  page.on('response', async (res) => { if (res.url().endsWith('/public/overview')) told = await res.json().catch(() => told); });
   await page.goto('./');
   const trace = page.locator('[data-step]');
   await trace.scrollIntoViewIfNeeded();
@@ -206,9 +214,8 @@ test('a request finds its match, and the figures are the real ones', async ({ br
   const held = data.groups.filter((g: { blood_group: string; units: number }) => suits.includes(g.blood_group) && g.units);
   await expect(trace.getByText(', suitable', { exact: false }).filter({ hasNotText: 'empty' })).toHaveCount(held.length);
   await expect(trace).toContainText(`${held.reduce((n: number, g: { units: number }) => n + g.units, 0)} suitable`);
-  // Other tests register donors meanwhile, so the number is read again until the page and the server agree
   await expect(async () => {
-    const now = (await overview(request)).requests.find((q: { id: number }) => q.id === r.id).donors_ready;
+    const now = told!.requests.find((q) => q.id === r.id)!.donors_ready;
     await expect(trace).toContainText(now === null ? 'Fewer than 3 donors' : now === 0 ? 'No donor' : `${now} donor`, { timeout: 1000 });
   }).toPass({ timeout: 30_000 });
 });
@@ -228,7 +235,7 @@ test('the large buttons lean towards the mouse, but not on touch or with reduced
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./');
     await page.waitForLoadState('networkidle');
-    const button = page.locator('main').getByRole('link', { name: 'Hospital Portal' }), lean = () => button.evaluate((e) => (e as HTMLElement).style.translate);
+    const button = page.locator('main').getByRole('link', { name: 'Hospital portal' }), lean = () => button.evaluate((e) => (e as HTMLElement).style.translate);
     const b = (await button.boundingBox())!, x = b.x + b.width * 0.9, y = b.y + b.height / 2;
     if ('hasTouch' in options) await page.touchscreen.tap(b.x + b.width + 10, y); else await page.mouse.move(x, y, { steps: 3 });
     if (leans) {

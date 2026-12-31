@@ -2,12 +2,7 @@
   margin-bottom: var(--space-6);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  margin-bottom: var(--space-1);
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -196,8 +191,8 @@
 .tool h3 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--ink); }
 .toolRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .timeline { list-style: none; }
-.timelineHeader { gap: var(--space-3); text-transform: uppercase; }
-.alertHeader { text-transform: uppercase; }
+.timelineHeader { gap: var(--space-3); }
+.alertHeader { }
 .rowSplit > *, .forecastSection { min-width: 0; }
 @media (max-width: 768px) { .statsGrid { grid-template-columns: 1fr 1fr; gap: var(--space-3); } .statsGrid > * { padding: var(--space-4); } .forecastSection { padding: var(--space-4); } }
 
@@ -211,3 +206,4 @@
 .tabLine { position: absolute; inset: auto 0 0; height: 2px; background-color: var(--crimson); }
 .tabCount { font-family: var(--font-mono); font-size: var(--text-caption); font-weight: 400; color: var(--ink-subtle); }
 @media (hover: hover) and (pointer: fine) { .tabBtn:hover { color: var(--ink); } }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

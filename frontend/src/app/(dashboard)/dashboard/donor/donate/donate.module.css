@@ -5,15 +5,9 @@
 }
 
 .header {
-  margin-bottom: var(--space-2);
 }
 
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-headline);
-  color: var(--ink);
-  font-style: italic;
-}
+.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -123,3 +117,4 @@
 .wait { padding: var(--space-4); border: 1px solid var(--hairline-mid); border-left: 3px solid var(--status-low); border-radius: var(--radius-lg); background-color: var(--canvas-raised); font-size: var(--text-small); }
 .formSection { height: auto; align-self: start; }
 .successBox { margin: 0; }
+.title + p, .title + .subtitle { margin-top: var(--space-2); }

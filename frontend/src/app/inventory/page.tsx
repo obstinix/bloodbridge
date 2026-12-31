@@ -27,12 +27,12 @@ export default function InventoryPage() {
     <div className={styles.container}>
       <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}>
-          <h1 className={styles.title}>Blood Bank Inventory</h1>
+          <h1 className={styles.title}>Blood bank inventory</h1>
           <span className={styles.timestamp}>{data ? `${plural(units, 'unit')} of red cells in stock${updatedAt ? `, checked at ${time(updatedAt)}` : ''}` : 'Counting the units in stock'}</span>
         </div>
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         <div className={styles.filterRow}>
-          <Choices label="Show" options={[['all', 'All Types'], ['O', 'Type O'], ['A', 'Type A'], ['B', 'Type B'], ['AB', 'Type AB']]} value={family} onChange={setFamily} />
+          <Choices label="Show" options={[['all', 'All types'], ['O', 'Type O'], ['A', 'Type A'], ['B', 'Type B'], ['AB', 'Type AB']]} value={family} onChange={setFamily} />
         </div>
         <div className={styles.layout}>
           <div className={styles.mainGrid}>
@@ -61,7 +61,7 @@ export default function InventoryPage() {
               {short?.length === 0 && <p className={styles.explain}>Every group is above 40% of its target.</p>}
             </section>
             <section className={styles.panel}>
-              <h2 className={styles.panelTitle}>Where to Give</h2>
+              <h2 className={styles.panelTitle}>Where to give</h2>
               <ul className={styles.places}>{!places.data && !places.error && [0, 1, 2, 3].map((i) => <li key={i} aria-hidden="true"><strong>&nbsp;</strong><span>&nbsp;</span></li>)}{places.data?.centres.map((c) => <li key={c.id}><strong>{c.name}</strong><span>{c.city}</span></li>)}</ul>
               {places.data?.centres.length === 0 && <p className={styles.explain}>No donation centre is listed yet.</p>}
               <Button variant="link" arrow href="/dashboard/donor/schedule">Book a visit</Button>

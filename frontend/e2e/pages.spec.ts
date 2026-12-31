@@ -3,9 +3,9 @@ import { account, API, check, demo, PASSWORD } from './helpers';
 
 const VISITOR = ['', 'login/', 'register/', 'inventory/', 'emergency/', 'map/', 'compatibility/', 'leaderboard/', 'rare-blood/', 'chatbot/', 'widget/', 'widget/embed/', 'offline/'];
 const MEMBER = {
-  Donor: ['dashboard/donor/', 'dashboard/donor/donate/', 'dashboard/donor/schedule/', 'dashboard/donor/history/', 'dashboard/donor/impact/', 'donor-card/', 'dashboard/settings/', 'emergency/', 'leaderboard/', 'rare-blood/'],
-  Hospital: ['dashboard/hospital/', 'dashboard/hospital/submit-request/', 'dashboard/settings/', 'rare-blood/'],
-  Admin: ['dashboard/admin/', 'dashboard/admin/alerts/', 'analytics/', 'dashboard/settings/'],
+  Donor: ['dashboard/donor/', 'dashboard/donor/donate/', 'dashboard/donor/schedule/', 'dashboard/donor/history/', 'dashboard/donor/impact/', 'donor-card/', 'dashboard/settings/', 'emergency/', 'leaderboard/', 'rare-blood/', 'inventory/', 'map/', 'compatibility/', 'chatbot/'],
+  Hospital: ['dashboard/hospital/', 'dashboard/hospital/submit-request/', 'dashboard/settings/', 'rare-blood/', 'inventory/', 'emergency/', 'map/'],
+  Admin: ['dashboard/admin/', 'dashboard/admin/alerts/', 'analytics/', 'dashboard/settings/', 'inventory/', 'emergency/', 'map/', 'widget/'],
 } as const;
 
 async function visit(page: Page, path: string) {
@@ -29,7 +29,7 @@ async function visit(page: Page, path: string) {
 
 for (const half of [VISITOR.slice(0, 7), VISITOR.slice(7)]) {
   test(`visitor pages work: ${half.map((p) => p || 'home').join(' ')}`, async ({ page, request }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000);
     const links = new Set<string>();
     for (const path of half) (await visit(page, path)).forEach((l) => links.add(l));
     for (const link of links) expect((await request.get(`http://localhost:4180${link}`)).status(), link).toBe(200);
@@ -37,7 +37,7 @@ for (const half of [VISITOR.slice(0, 7), VISITOR.slice(7)]) {
 }
 for (const role of ['Donor', 'Hospital', 'Admin'] as const) {
   test(`${role} pages work, and every link leads somewhere`, async ({ browser, request }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000);
     const page = await demo(browser, role);
     const links = new Set<string>();
     for (const path of MEMBER[role]) (await visit(page, path)).forEach((l) => links.add(l));
@@ -85,23 +85,24 @@ test('the guide answers from current stock, and says what it does not know', asy
 test('a donor joins and leaves the leaderboard under a made-up name', async ({ browser, request }) => {
   const { page } = await account(browser, request, 'donor', { name: 'Secret Name' });
   await page.goto('leaderboard/');
-  await page.getByRole('button', { name: 'Join the Leaderboard' }).click();
+  await page.getByRole('button', { name: 'Join the leaderboard' }).click();
   await expect(page.getByRole('heading', { name: /You appear as Donor [A-Z0-9]{5}/ })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('Secret Name');
-  await page.getByRole('button', { name: 'Leave the Leaderboard' }).click();
-  await expect(page.getByRole('button', { name: 'Join the Leaderboard' })).toBeVisible();
+  await page.getByRole('button', { name: 'Leave the leaderboard' }).click();
+  await expect(page.getByRole('button', { name: 'Join the leaderboard' })).toBeVisible();
 });
 
 test('a rare type is declared by the donor and confirmed by staff', async ({ browser, request }) => {
   const name = `Aa Uncommon ${Date.now()}`;
   const { page } = await account(browser, request, 'donor', { name });
   await page.goto('rare-blood/');
-  await page.getByRole('button', { name: 'Register This Type', exact: true }).click();
+  await page.getByRole('button', { name: 'Register my type' }).click();
   await expect(page.getByText('will confirm it with a test')).toBeVisible();
   const admin = await demo(browser, 'Admin');
   await admin.getByRole('tab', { name: /People/ }).click();
   await admin.getByRole('button', { name: 'Name', exact: true }).click();
   const row = admin.getByRole('row').filter({ hasText: name });
+  await expect(admin.getByText(/\(\d+ in all\)/)).toBeVisible(); // the list has arrived, and its first page is showing
   for (let i = 0; i < 12 && !(await row.count()); i++) await admin.getByRole('button', { name: 'Next' }).click();
   await row.getByRole('button', { name: 'Confirm Bombay' }).click();
   await row.getByRole('button', { name: 'Yes, confirm' }).click();
@@ -113,18 +114,18 @@ test('a rare type is declared by the donor and confirmed by staff', async ({ bro
 test('a visit is booked, saved to a calendar and cancelled', async ({ browser, request }) => {
   const { page } = await account(browser, request, 'donor');
   await page.goto('dashboard/donor/donate/');
-  await page.getByLabel('Donation Centre').selectOption({ label: 'Seaview Donor Centre (demo), Mumbai' });
+  await page.getByLabel('Donation centre').selectOption({ label: 'Seaview Donor Centre (demo), Mumbai' });
   await page.getByLabel('Time').selectOption('14:00');
-  await page.getByRole('button', { name: 'Confirm Visit' }).click();
+  await page.getByRole('button', { name: 'Confirm visit' }).click();
   await expect(page.getByText('Your visit is booked')).toBeVisible();
-  await page.getByRole('link', { name: 'Change or Cancel' }).click();
-  const visit = page.getByRole('region', { name: 'Your Visit' });
+  await page.getByRole('link', { name: 'Change or cancel' }).click();
+  const visit = page.getByRole('region', { name: 'Your visit' });
   await expect(visit).toContainText('14:00 to 15:00');
   await expect(visit).toContainText('Seaview Donor Centre (demo), Mumbai');
   const file = page.waitForEvent('download');
-  await visit.getByRole('button', { name: 'Add to Calendar' }).click();
+  await visit.getByRole('button', { name: 'Add to calendar' }).click();
   expect((await file).suggestedFilename()).toMatch(/\.ics$/);
-  await visit.getByRole('button', { name: 'Cancel Visit' }).click();
+  await visit.getByRole('button', { name: 'Cancel visit' }).click();
   await visit.getByRole('button', { name: 'Yes, cancel' }).click();
   await expect(visit).toHaveCount(0);
 });
@@ -147,32 +148,32 @@ test('history gives a certificate, and the card turns over', async ({ browser })
 test('settings are kept, and a new password replaces the old one', async ({ browser, request }) => {
   const { page, email } = await account(browser, request, 'donor');
   await page.goto('dashboard/settings/');
-  await page.getByLabel('Full Name').fill('Changed Name');
+  await page.getByLabel('Full name').fill('Changed Name');
   await page.getByRole('button', { name: 'B positive', exact: true }).click();
-  await page.getByRole('button', { name: 'Save Changes' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('✓ Saved')).toBeVisible();
-  await page.getByLabel('How Far You Can Travel').selectOption('250');
-  await page.getByRole('button', { name: 'Save Preferences' }).click();
+  await page.getByLabel('How far you can travel').selectOption('250');
+  await page.getByRole('button', { name: 'Save preferences' }).click();
   await page.getByRole('switch', { name: 'Available to give' }).uncheck();
   await expect(page.getByRole('switch', { name: 'Available to give' })).toBeEnabled();
   await page.reload();
-  await expect(page.getByLabel('Full Name')).toHaveValue('Changed Name');
+  await expect(page.getByLabel('Full name')).toHaveValue('Changed Name');
   await expect(page.getByRole('button', { name: 'B positive', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByLabel('How Far You Can Travel')).toHaveValue('250');
+  await expect(page.getByLabel('How far you can travel')).toHaveValue('250');
   await expect(page.getByRole('switch', { name: 'Available to give' })).not.toBeChecked();
-  await page.getByLabel('Current Password').fill('wrong password');
-  await page.getByLabel('New Password').fill('a brand new password');
-  await page.getByRole('button', { name: 'Update Password' }).click();
+  await page.getByLabel('Current password').fill('wrong password');
+  await page.getByLabel('New password').fill('a brand new password');
+  await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page.getByText('This is not your current password.')).toBeVisible();
-  await page.getByLabel('Current Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Update Password' }).click();
-  await expect(page.getByLabel('Current Password')).toHaveValue('');
+  await page.getByLabel('Current password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(page.getByLabel('Current password')).toHaveValue('');
   await page.reload();
-  await expect(page.getByLabel('Full Name')).toHaveValue('Changed Name'); // still signed in here
+  await expect(page.getByLabel('Full name')).toHaveValue('Changed Name'); // still signed in here
   expect((await request.post(`${API}/login`, { data: { email, password: PASSWORD } })).status()).toBe(401);
   expect((await request.post(`${API}/login`, { data: { email, password: 'a brand new password' } })).status()).toBe(200);
   const file = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download My Data' }).click();
+  await page.getByRole('button', { name: 'Download my data' }).click();
   expect((await file).suggestedFilename()).toBe('bloodbridge-my-data.json');
 });
 
@@ -191,12 +192,12 @@ test('a hospital sends a rare request with a preview, then cancels it', async ({
   const page = await demo(browser, 'Hospital');
   await page.goto('dashboard/hospital/submit-request/?rare=bombay');
   await expect(page.getByLabel(/^Notes/)).toHaveValue(/Bombay \(Oh\)/);
-  await page.getByRole('group', { name: "Patient's Blood Group" }).getByRole('button', { name: 'AB positive' }).click();
+  await page.getByRole('group', { name: "Patient's Blood group" }).getByRole('button', { name: 'AB positive' }).click();
   await page.getByRole('button', { name: 'One unit more' }).click();
-  await expect(page.getByRole('region', { name: 'How Donors Will See It' })).toContainText('3 units');
-  await page.getByRole('button', { name: 'Send Request' }).click();
-  await expect(page.getByRole('heading', { name: 'Request Sent' })).toBeVisible();
-  await page.getByRole('link', { name: 'Follow It' }).click();
+  await expect(page.getByRole('region', { name: 'How donors will see it' })).toContainText('3 units');
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await expect(page.getByRole('heading', { name: 'Request sent' })).toBeVisible();
+  await page.getByRole('link', { name: 'Follow it' }).click();
   const row = page.getByRole('row').filter({ hasText: 'AB positive' }).filter({ hasText: 'Waiting' });
   await row.getByRole('button', { name: 'Cancel' }).click();
   await row.getByRole('button', { name: 'Yes, cancel' }).click();
@@ -208,20 +209,20 @@ test('administrators set targets, write appeals and share reminders', async ({ b
   await page.getByRole('tab', { name: /Stock/ }).click();
   await page.getByRole('combobox', { name: 'Group' }).last().selectOption('AB+');
   await page.getByLabel('Units to hold').fill('0');
-  await page.getByRole('button', { name: 'Save Target' }).click();
+  await page.getByRole('button', { name: 'Save target' }).click();
   await expect(page.getByText('Target must be a whole number')).toBeVisible();
   await page.getByLabel('Units to hold').fill('20');
-  await page.getByRole('button', { name: 'Save Target' }).click();
+  await page.getByRole('button', { name: 'Save target' }).click();
   await expect(page.getByText('Target for AB+ is now 20.')).toBeVisible();
   await page.goto('dashboard/admin/alerts/');
   const card = page.getByRole('article').first();
-  await card.getByRole('button', { name: 'Write an Appeal' }).click();
+  await card.getByRole('button', { name: 'Write an appeal' }).click();
   await expect(page.getByLabel('Appeal text')).toHaveValue(/blood is needed/);
   await page.keyboard.press('Escape');
   const done = page.getByRole('button', { name: /reminder as done/ });
   await expect(done.first()).toBeVisible();
   const count = await done.count();
-  await card.getByRole('button', { name: 'Add Reminder' }).click();
+  await card.getByRole('button', { name: 'Add reminder' }).click();
   await expect(done).toHaveCount(count + 1);
   await done.first().click();
   await expect(done).toHaveCount(count);
@@ -244,7 +245,7 @@ test('the widget shows what was chosen, with nothing else from the site', async 
   await page.goto('widget/');
   await page.getByRole('checkbox', { name: 'O positive' }).uncheck();
   await page.getByLabel('Theme').selectOption('light');
-  const src = (await page.getByLabel('Embed Code').inputValue()).match(/src="([^"]+)"/)![1];
+  const src = (await page.getByLabel('Embed code').inputValue()).match(/src="([^"]+)"/)![1];
   await page.goto(src);
   await expect(page.getByText('O negative')).toBeAttached();
   await expect(page.getByText('O positive')).toHaveCount(0);

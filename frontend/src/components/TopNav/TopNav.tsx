@@ -38,7 +38,7 @@ function useScroll(header: React.RefObject<HTMLElement | null>, pinned: boolean)
 /** Three quieter pages behind one word. It opens when pointed at or pressed, and the arrow keys move through it. */
 function More({ path, line, over, open, setOpen }: { path: string; line: boolean; over: () => void; open: boolean; setOpen: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
-  const timer = useRef(0), hovered = useRef(false);
+  const timer = useRef(0), hovered = useRef(false), inside = useRef(false);
   const links = () => [...box.current!.querySelectorAll<HTMLElement>('a')];
   useEffect(() => {
     if (!open) return;
@@ -59,8 +59,9 @@ function More({ path, line, over, open, setOpen }: { path: string; line: boolean
   };
   return (
     <div ref={box} className={styles.more} onKeyDown={key}
-      onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; over(); clearTimeout(timer.current); hovered.current = !open; setOpen(true); }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') timer.current = window.setTimeout(() => { if (!box.current?.contains(document.activeElement)) setOpen(false); }, 160); }}
+      // The browser also says "enter" when the page changes beneath a mouse at rest. Only a mouse that moves opens this.
+      onPointerMove={(e) => { if (e.pointerType !== 'mouse' || inside.current) return; inside.current = true; over(); clearTimeout(timer.current); hovered.current = !open; setOpen(true); }}
+      onPointerLeave={(e) => { inside.current = false; if (e.pointerType === 'mouse') timer.current = window.setTimeout(() => { if (!box.current?.contains(document.activeElement)) setOpen(false); }, 160); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       {/* The first press after pointing keeps it open rather than closing what has just appeared. */}
       <button ref={button} type="button" className={styles.link} aria-expanded={open} aria-controls="more" data-here={MORE.some((l) => l.path === path) || undefined} onFocus={over}
@@ -105,8 +106,8 @@ export default function TopNav() {
   const main = [...(me === null ? [] : [{ label: 'Dashboard', path: '/dashboard' }]), ...MAIN];
   const drawerLinks = [{ label: 'Home', path: '/' }, ...(me ? SIDEBAR[me.role].flatMap((g) => g.links) : []), ...MAIN, ...MORE]
     .filter((l, i, all) => all.findIndex((x) => x.path === l.path) === i)
-    .map((l) => ({ path: l.path, label: l.path === '/emergency' ? 'Open Requests' : l.label }));
-  const action = me?.role === 'hospital' ? { label: 'Emergency Request', path: '/dashboard/hospital/submit-request' } : { label: 'Open Requests', path: me?.role === 'donor' ? '/dashboard/donor#requests' : '/emergency' };
+    .map((l) => ({ path: l.path, label: l.path === '/emergency' ? 'Open requests' : l.label }));
+  const action = me?.role === 'hospital' ? { label: 'Emergency request', path: '/dashboard/hospital/submit-request' } : { label: 'Open requests', path: me?.role === 'donor' ? '/dashboard/donor#requests' : '/emergency' };
 
   return (
     <>
@@ -127,7 +128,7 @@ export default function TopNav() {
               <Button size="sm" href={action.path} className={styles.wide}>{action.label}</Button>
               <Link href="/dashboard/settings" className={styles.avatar}><span aria-hidden="true">{initials(me.name)}</span><span className="sr">Settings for {me.name}</span></Link>
             </> : me === null ? <>
-              <Link href="/login" className={`${styles.signIn} ${styles.wide}`}>Sign In</Link>
+              <Link href="/login" className={`${styles.signIn} ${styles.wide}`}>Sign in</Link>
               <Button size="sm" href="/register">Register</Button>
             </> : <span className={styles.unknown} aria-hidden="true"><i /><i /></span>}
             <button ref={menuButton} type="button" className={styles.hamburger} onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu">
@@ -139,7 +140,7 @@ export default function TopNav() {
       <div className={styles.scrim} data-open={open || undefined} onClick={() => setOpen(false)} />
       <div id="menu" ref={drawer} className={styles.drawer} data-open={open || undefined} inert={!open}>
         <nav aria-label="Menu" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }}>
-          {[...drawerLinks, ...(me === null ? [{ label: 'Sign In', path: '/login' }] : [])].map((l, i) => <Link key={l.path} href={l.path} className={styles.drawerLink} style={{ '--i': i } as React.CSSProperties} aria-current={path === l.path ? 'page' : undefined}>{l.label}</Link>)}
+          {[...drawerLinks, ...(me === null ? [{ label: 'Sign in', path: '/login' }] : [])].map((l, i) => <Link key={l.path} href={l.path} className={styles.drawerLink} style={{ '--i': i } as React.CSSProperties} aria-current={path === l.path ? 'page' : undefined}>{l.label}</Link>)}
         </nav>
         {me && <button type="button" className={styles.signOut} onClick={() => { setOpen(false); void signOut(); }}>Sign out</button>}
       </div>

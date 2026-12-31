@@ -15,7 +15,7 @@ interface Analytics {
   days: number; requests: number; requests_before: number; fulfilled_share: number | null; closed: number; hours_to_fulfil: number | null; most_wanted: Group | null; urgency: Record<Urgency, number>;
   groups: { blood_group: Group; received: number; issued: number }[]; cities: { city: string; requests: number; units: number; open: number }[]; donors: { month: string; donors: number }[]; forecast: Forecast;
 }
-const RANGES = [[7, 'Last 7 Days'], [30, 'Last 30 Days'], [90, 'Last 90 Days'], [180, 'Last 180 Days']] as const;
+const RANGES = [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [180, 'Last 180 days']] as const;
 
 export default function AnalyticsPage() {
   const [days, setDays] = useState(30);
@@ -26,17 +26,17 @@ export default function AnalyticsPage() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <div><h1 className={styles.title}>Demand and Supply</h1><p className={styles.subtitle}>Added up from the blood bank&apos;s own requests and stock movements.</p></div>
+        <div><h1 className={styles.title}>Demand and supply</h1><p className={styles.subtitle}>Added up from the blood bank&apos;s own requests and stock movements.</p></div>
         <select aria-label="Period" className={styles.datePicker} value={days} onChange={(e) => setDays(Number(e.target.value))}>{RANGES.map(([d, label]) => <option key={d} value={d}>{label}</option>)}</select>
       </div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.statsGrid}>
         <StatsCard value={data?.requests ?? '—'} label="Requests" delta={change === undefined ? undefined : `${Math.abs(change)}% on the period before`} deltaPositive={(change ?? 0) >= 0} />
-        <StatsCard value={!data ? '—' : data.fulfilled_share === null ? 'None closed' : `${data.fulfilled_share}%`} label="Closed Requests Fulfilled" status="adequate" />
-        <StatsCard value={!data ? '—' : data.hours_to_fulfil === null ? 'None yet' : `${data.hours_to_fulfil} h`} label="Average Time to Fulfil" />
-        <StatsCard value={data ? (data.most_wanted ? nice(data.most_wanted) : 'None') : '—'} label="Most Requested Group" status="critical" />
+        <StatsCard value={!data ? '—' : data.fulfilled_share === null ? 'None closed' : `${data.fulfilled_share}%`} label="Closed requests fulfilled" />
+        <StatsCard value={!data ? '—' : data.hours_to_fulfil === null ? 'None yet' : `${data.hours_to_fulfil} h`} label="Average time to fulfil" />
+        <StatsCard value={data ? (data.most_wanted ? nice(data.most_wanted) : 'None') : '—'} label="Most requested group" />
       </div>
-      <section className={styles.chartSection} aria-labelledby="ahead"><h2 id="ahead" className={styles.sectionTitle}>Demand Forecast (Next 2 Weeks)</h2><Pulse data={data?.forecast} /></section>
+      <section className={styles.chartSection} aria-labelledby="ahead"><h2 id="ahead" className={styles.sectionTitle}>Demand forecast (next 2 weeks)</h2><Pulse data={data?.forecast} /></section>
       <div className={styles.rowSplit}>
         <section className={styles.gridCard} aria-labelledby="units"><h2 id="units" className={styles.gridCardTitle}>Units in and out by blood group</h2>
           {data && <Tide groups={data.groups} />}</section>

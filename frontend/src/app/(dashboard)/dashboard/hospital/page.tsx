@@ -50,7 +50,7 @@ export default function HospitalDashboard() {
     { key: 'urgency' as const, header: 'Urgency', render: (v: keyof typeof TONE) => <span style={{ color: TONE[v], fontWeight: 600, textTransform: 'capitalize' }}>{v}</span> },
     { key: 'created_at' as const, header: 'Sent', sortable: true, render: (v: string) => <span style={{ whiteSpace: 'nowrap' }}>{ago(v)}</span> },
     { key: 'status' as const, header: 'Status', render: (v: string, r: StaffRequest) => (v === 'open' ? (r.offers.length ? plural(r.offers.length, 'offer') : 'Waiting') : v === 'fulfilled' ? <span style={{ color: 'var(--status-adequate)', whiteSpace: 'nowrap' }}>Issued {ago(r.closed_at!)}</span> : 'Cancelled') },
-    { key: 'donors_ready' as const, header: 'Donors Ready', render: (v: number | null) => v ?? <span aria-label="Closed">—</span> },
+    { key: 'donors_ready' as const, header: 'Donors ready', render: (v: number | null) => v ?? <span aria-label="Closed">—</span> },
     { key: 'actions' as const, header: 'Actions', render: (_: unknown, r: StaffRequest) => (r.status === 'open' ? <Confirm label="Cancel" ask="Cancel this request?" yes="Yes, cancel" variant="ghost" act={async () => { await api('POST', `/requests/${r.id}/cancel`); await Promise.all([reload(), stock.reload()]); }} /> : <span className={styles.closed}>Closed</span>) },
   ];
 
@@ -60,26 +60,26 @@ export default function HospitalDashboard() {
       {!me.verified && <p className={styles.waiting} role="status"><strong>An administrator is checking your hospital.</strong> You can ask for blood once it is confirmed. This page will show it.</p>}
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.statsGrid}>
-        <StatsCard value={<Count value={open?.length} duration={800} />} label="Open Requests" status={open?.length ? 'critical' : 'adequate'} />
-        <StatsCard value={<Count value={recent?.length} duration={800} />} label="Fulfilled in 30 Days" />
-        <StatsCard value={!data ? '—' : average === undefined ? 'None yet' : `${average.toFixed(average < 10 ? 1 : 0)} h`} label="Average Time to Fulfil" />
-        <StatsCard value={<Count value={open?.reduce((n, r) => n + r.offers.length, 0)} duration={800} />} label="Donors Who Offered" status="adequate" />
+        <StatsCard value={<Count value={open?.length} duration={800} />} label="Open requests" status={open?.length ? 'critical' : 'adequate'} />
+        <StatsCard value={<Count value={recent?.length} duration={800} />} label="Fulfilled in 30 days" />
+        <StatsCard value={!data ? '—' : average === undefined ? 'None yet' : `${average.toFixed(average < 10 ? 1 : 0)} h`} label="Average time to fulfil" />
+        <StatsCard value={<Count value={open?.reduce((n, r) => n + r.offers.length, 0)} duration={800} />} label="Donors who offered" status="adequate" />
       </div>
-      <section className={styles.inventorySection} aria-labelledby="stock"><h2 id="stock" className={styles.sectionTitle}>Blood Bank Stock</h2>
+      <section className={styles.inventorySection} aria-labelledby="stock"><h2 id="stock" className={styles.sectionTitle}>Blood bank stock</h2>
         <BloodBags groups={stock.data?.groups} /></section>
       <div className={styles.rowSplit}>
         <section className={styles.formContainer} aria-labelledby="ask">
-          <h2 id="ask" className={styles.sectionTitle}>Request Blood</h2>
+          <h2 id="ask" className={styles.sectionTitle}>Request blood</h2>
           <RequestForm draft={draft} change={(d) => { setSent(''); setDraft((old) => ({ ...old, ...d })); }} send={send} busy={action.busy} error={action.error} disabled={!me.verified} />
           <p role="status" className={styles.sent}>{sent && `✓ ${sent}`}</p>
         </section>
         <div className={styles.side}>
-          <section className={styles.tableContainer} aria-labelledby="requests"><h2 id="requests" className={styles.sectionTitle}>Your Requests</h2>
+          <section className={styles.tableContainer} aria-labelledby="requests"><h2 id="requests" className={styles.sectionTitle}>Your requests</h2>
             <DataTable data={[...(open ?? []), ...(data ?? []).filter((r) => r.status !== 'open').sort((a, b) => b.closed_at!.localeCompare(a.closed_at!))]} columns={columns} loading={!data && !error} rowsPerPage={8} emptyTitle="No requests yet" emptyMessage={me.verified ? 'Use the form to ask for blood.' : 'You can send one once your hospital is confirmed.'} /></section>
-          {!!open?.length && <section aria-labelledby="donors" className={styles.donorSection}><h2 id="donors" className={styles.sectionTitle}>Donors for Open Requests</h2>{open.map((r) => <Donors key={r.id} request={r} />)}</section>}
+          {!!open?.length && <section aria-labelledby="donors" className={styles.donorSection}><h2 id="donors" className={styles.sectionTitle}>Donors for open requests</h2>{open.map((r) => <Donors key={r.id} request={r} />)}</section>}
         </div>
       </div>
-      <p className={styles.subtitle}>For more room and a preview, use <Button variant="ghost" size="sm" href="/dashboard/hospital/submit-request">Submit Request</Button></p>
+      <p className={styles.subtitle}>For more room and a preview, use <Button variant="ghost" size="sm" href="/dashboard/hospital/submit-request">Submit request</Button></p>
     </div>
   );
 }

@@ -8,10 +8,9 @@
   gap: 10px;
   border: 1px solid transparent;
   border-radius: 0;
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.06em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
   text-align: center;
-  text-transform: uppercase;
   transition: color 200ms, border-color 200ms, background-color 200ms, transform 140ms var(--ease-out), translate 200ms var(--ease-out);
 }
 .btn:active { transform: scale(0.97); }
@@ -36,7 +35,7 @@
 .secondary { --fill: var(--hairline-strong); background-color: var(--canvas-high); border-color: var(--hairline-strong); color: var(--ink); }
 
 .ghost, .link { color: var(--ink); }
-.link { justify-content: flex-start; min-height: 28px; padding: 0; gap: 8px; font-size: var(--text-small); font-weight: var(--weight-semibold); letter-spacing: 0; text-transform: none; text-align: left; color: var(--crimson-text); }
+.link { justify-content: flex-start; min-height: 28px; padding: 0; gap: 8px; font-size: var(--text-small); font-weight: var(--weight-semibold); text-align: left; color: var(--crimson-text); }
 
 /* The line under the words is drawn from the left, and leaves to the right. */
 .words { position: relative; }
@@ -52,9 +51,9 @@
 }
 .arrow { flex-shrink: 0; transition: transform 200ms var(--ease-out); }
 
-.sm { height: 36px; padding: 0 16px; font-size: var(--text-micro); }
-.md { height: 48px; padding: 0 28px; font-size: var(--text-caption); }
-.lg { height: 56px; padding: 0 40px; font-size: var(--text-small); }
+.sm { height: 36px; padding: 0 16px; font-size: 13px; }
+.md { height: 48px; padding: 0 26px; font-size: var(--text-small); }
+.lg { height: 56px; padding: 0 34px; font-size: var(--text-body); }
 .fullWidth { width: 100%; }
 
 @media (hover: hover) and (pointer: fine) {

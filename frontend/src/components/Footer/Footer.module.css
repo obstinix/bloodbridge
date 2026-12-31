@@ -63,12 +63,10 @@
 }
 
 .footerCol h3 {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
+  font-size: var(--text-small);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-widest);
+  
   color: var(--ink);
-  text-transform: uppercase;
   margin-bottom: var(--space-3);
 }
 

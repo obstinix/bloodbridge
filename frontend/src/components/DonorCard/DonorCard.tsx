@@ -148,7 +148,7 @@ export default function DonorCard({ download = false, className = '', ...props }
         <button type="button" className={styles.turn} aria-label={flipped ? 'Donor card, code side. Turn it over.' : `${who}. Turn it over to see the code.`} onClick={press}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { leanX.set(0); leanY.set(0); }} />
       </div>
-      {download && card && <Button variant="secondary" loading={busy} onClick={() => void save()}>Download Card</Button>}
+      {download && card && <Button variant="secondary" loading={busy} onClick={() => void save()}>Download card</Button>}
       {error && <p role="alert" className={styles.problem}>The picture could not be made. Try another browser.</p>}
       {flat && <div ref={copy} className={styles.copy} aria-hidden="true" inert><div className={`${styles.face} ${styles.front}`}>{front}</div><div className={`${styles.face} ${styles.back}`}>{back}</div></div>}
     </div>

@@ -60,12 +60,12 @@ export default function HistoryPage() {
   ];
   return (
     <div className={styles.container}>
-      <div className={styles.header}><h1 className={styles.title}>Your Donation History</h1><p className={styles.subtitle}>Every visit you booked and every donation the blood bank recorded, with a certificate for each one received.</p></div>
+      <div className={styles.header}><h1 className={styles.title}>Your donation history</h1><p className={styles.subtitle}>Every visit you booked and every donation the blood bank recorded, with a certificate for each one received.</p></div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.layout}>
-        <section className={styles.historySection} aria-labelledby="log"><h2 id="log" className={styles.sectionTitle}>{data ? plural(data.length, 'Record') : 'Records'}</h2>
+        <section className={styles.historySection} aria-labelledby="log"><h2 id="log" className={styles.sectionTitle}>{data ? plural(data.length, 'record') : 'Records'}</h2>
           <DataTable data={data ?? []} columns={columns} loading={!data && !error} emptyTitle="No donations yet" emptyMessage="Your first visit will appear here once you book it." /></section>
-        <section className={styles.statsSection} aria-labelledby="sum"><h2 id="sum" className={styles.sectionTitle}>In Total</h2>
+        <section className={styles.statsSection} aria-labelledby="sum"><h2 id="sum" className={styles.sectionTitle}>In total</h2>
           <dl className={styles.statsRow}>{stats.map(([label, value, color]) => <div key={label} className={`${styles.statCard} ${styles.statMeta}`}><dt className={styles.statLabel}>{label}</dt><dd className={styles.statValue} style={{ color }}>{data ? value : '—'}</dd></div>)}</dl></section>
       </div>
       {open && <Certificate donation={open} me={me} close={() => setOpen(undefined)} />}
