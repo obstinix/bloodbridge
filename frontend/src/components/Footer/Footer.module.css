@@ -23,8 +23,6 @@
   gap: var(--space-4);
 }
 
-
-
 .footerTagline {
   font-family: var(--font-ui);
   font-size: var(--text-small);
@@ -50,9 +48,12 @@
               color var(--duration-fast) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .footerSocials a:hover {
   border-color: var(--crimson);
   color: var(--crimson-text);
+}
 }
 
 .footerLinks {
@@ -90,8 +91,11 @@
   text-decoration: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .footerCol li a:hover {
   color: var(--crimson-text);
+}
 }
 
 .footerBottom {
@@ -113,8 +117,11 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .footerBottom a:hover {
   color: var(--crimson-text);
+}
 }
 
 .footerRules { font-family: var(--font-mono); font-size: var(--text-micro); }

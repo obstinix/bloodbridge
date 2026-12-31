@@ -1,0 +1,47 @@
+.chip {
+  --tone: var(--crimson);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color 140ms, background-color 140ms, border-color 140ms, transform 140ms var(--ease-out);
+}
+.chip:active:not(:disabled) { transform: scale(0.96); }
+.chip[aria-pressed='true'] { color: var(--ink); }
+.chip:disabled { color: var(--ink-subtle); cursor: default; }
+.chip:disabled:not([aria-pressed='true']) { border-style: dashed; }
+
+.box { padding: 0 14px; border: 1px solid var(--hairline-mid); border-radius: var(--radius-sm); background-color: var(--canvas); }
+.box[aria-pressed='true'] { border-color: var(--tone); background-color: color-mix(in srgb, var(--tone) 20%, var(--canvas)); }
+.box:active:not(:disabled) { background-color: var(--canvas-overlay); }
+.box[aria-invalid] { border-color: var(--crimson-text); }
+.mono { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+
+.text { padding: 0 1px; }
+.words { position: relative; }
+.line { position: absolute; inset: auto 0 2px; height: 2px; background-color: var(--tone); }
+.ground { position: absolute; inset: -1px; border: 1px solid var(--tone); border-radius: inherit; background-color: color-mix(in srgb, var(--tone) 24%, var(--canvas)); }
+
+.choices { display: flex; flex-wrap: wrap; }
+.textRow { gap: 0 var(--space-5); }
+/* One frame round all the answers, so it reads as a single control. */
+.boxRow { flex-wrap: nowrap; width: fit-content; max-width: 100%; border: 1px solid var(--hairline-mid); border-radius: var(--radius-sm); background-color: var(--canvas); }
+.boxRow .chip { flex: 1; border-color: transparent; background: none; }
+/* Two rows of four, or one of eight where a page has the width. Never six and two. */
+.groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+/* One frame round all the answers, so it reads as a single control. */
+.groups .chip { padding: 0; min-height: 40px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not(:disabled) { color: var(--ink); }
+  .box:hover:not(:disabled) { border-color: var(--ink-subtle); background-color: var(--canvas-high); }
+  .box[aria-pressed='true']:hover:not(:disabled) { border-color: var(--tone); background-color: color-mix(in srgb, var(--tone) 30%, var(--canvas)); }
+}
+@media (hover: hover) and (pointer: fine) { .boxRow .chip:hover:not(:disabled) { border-color: transparent; background: none; } }
+@media (pointer: coarse) { .chip { min-height: 44px; } }

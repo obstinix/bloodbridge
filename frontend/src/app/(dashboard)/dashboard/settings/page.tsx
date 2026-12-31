@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/Button/Button';
+import { GroupChips } from '@/components/Chip/Chip';
 import Confirm from '@/components/Confirm/Confirm';
 import Field, { Form } from '@/components/Field/Field';
 import { api, token, useApi, type Centres, type Group, type Me } from '@/lib/api';
-import { GROUPS, nice, plural, spoken } from '@/lib/format';
+import { plural } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { useAction } from '@/lib/useAction';
 import styles from './settings.module.css';
@@ -52,9 +53,9 @@ function Profile({ me }: { me: Me }) {
         </>}
       </div>
       {donor && (
-        <div className={styles.inputGroup} role="group" aria-labelledby="bg">
+        <div className={styles.inputGroup}>
           <span id="bg" className={styles.label}>Blood Group</span>
-          <div className={styles.bloodGrid}>{GROUPS.map((g) => <button key={g} type="button" aria-label={spoken(g)} aria-pressed={group === g} disabled={me.verified} onClick={() => setGroup(g)} className={`${styles.bloodPill} ${group === g ? styles.bloodPillActive : ''}`}>{nice(g)}</button>)}</div>
+          <GroupChips labelledby="bg" className={styles.pick} selected={group} disabled={me.verified} onChoose={setGroup} />
           <p className={styles.toggleDesc}>{me.verified ? 'Recorded by staff when you gave blood, so it can no longer be changed here.' : 'You can correct this until your first donation is recorded.'}</p>
         </div>
       )}

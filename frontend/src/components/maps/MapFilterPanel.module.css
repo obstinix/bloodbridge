@@ -1,52 +1,3 @@
-.panel {
-  background-color: var(--canvas-overlay);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-modal);
-  width: 260px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  z-index: 10;
-  transition: transform var(--duration-base) var(--ease-out),
-              opacity var(--duration-base) var(--ease-out);
-}
-
-.collapsed {
-  transform: translateX(-280px);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: var(--space-2);
-}
-
-.title {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-  letter-spacing: var(--tracking-wide);
-}
-
-.closeBtn {
-  color: var(--ink-muted);
-  cursor: pointer;
-}
-
-.closeBtn:hover {
-  color: var(--ink);
-}
-
 .section {
   display: flex;
   flex-direction: column;
@@ -79,12 +30,15 @@
   text-align: center;
   border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
+
+@media (hover: hover) and (pointer: fine) {
 
 .typeChip:hover {
   border-color: var(--hairline-strong);
   color: var(--ink);
+}
 }
 
 .activeType {
@@ -93,43 +47,4 @@
   color: var(--crimson-text);
 }
 
-.rangeSlider {
-  width: 100%;
-  accent-color: var(--crimson);
-  background: var(--canvas-high);
-  outline: none;
-  height: 4px;
-  border-radius: var(--radius-pill);
-}
-
-.rangeMeta {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  color: var(--ink-muted);
-}
-
 /* Floating Toggle Button when collapsed */
-.expandBtn {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  z-index: 9;
-  background-color: var(--canvas-overlay);
-  border: 1px solid var(--hairline-mid);
-  color: var(--ink);
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-card);
-  transition: all var(--duration-fast) var(--ease-out);
-}
-
-.expandBtn:hover {
-  border-color: var(--hairline-strong);
-  transform: translateY(-1px);
-}

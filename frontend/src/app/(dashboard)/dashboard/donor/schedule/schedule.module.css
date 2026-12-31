@@ -38,12 +38,6 @@
   gap: var(--space-4);
 }
 
-.calendarControls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 .monthTitle {
   font-family: var(--font-ui);
   font-size: var(--text-subtitle);
@@ -79,13 +73,9 @@
   font-family: var(--font-mono);
   font-size: var(--text-small);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-.dayCell:hover:not(.dayIneligible) {
-  border-color: var(--hairline-strong);
-  color: var(--ink);
-}
 
 .dayToday {
   border: 2px solid var(--hairline-strong);
@@ -127,53 +117,7 @@
   font-weight: var(--weight-semibold);
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.label {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-medium);
-  color: var(--ink-muted);
-}
-
-.select {
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-sm);
-  height: 44px;
-  padding: 0 var(--space-3);
-  font-family: var(--font-ui);
-  font-size: var(--text-body);
-  color: var(--ink-body);
-  outline: none;
-}
-
 /* Notifications checkbox row */
-.checkboxGroup {
-  display: flex;
-  gap: var(--space-4);
-  margin-top: var(--space-1);
-}
-
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  color: var(--ink-body);
-  cursor: pointer;
-}
 
 /* Upcoming Appointments list */
 .appointmentsSection {
@@ -181,12 +125,6 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-}
-
-.appList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 
 .appItem {
@@ -287,13 +225,9 @@
   justify-content: center;
   cursor: pointer;
   user-select: none;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-.timelineCell:hover {
-  border-color: var(--hairline-strong);
-  background-color: var(--canvas-high);
-}
 
 .timelineCellToday {
   outline: 2px solid var(--crimson);
@@ -309,10 +243,6 @@
   border-color: rgba(39, 174, 96, 0.4);
 }
 
-.timelineCellEligible:hover {
-  background-color: rgba(39, 174, 96, 0.05);
-  border-color: var(--status-adequate);
-}
 
 .timelineCellSelected {
   background-color: var(--crimson) !important;
@@ -406,3 +336,12 @@
 
 /* Keeps the hidden label inside, or it would widen the page from within a scrolling row. */
 .timelineCell { position: relative; }
+
+/* Days answer to pointer, finger and keyboard. Days that can not be booked stay flat. */
+.dayCell, .timelineCell { transition: color 140ms, background-color 140ms, border-color 140ms, transform 140ms var(--ease-out); }
+.dayCell:active:not(:disabled), .timelineCell:active:not(:disabled) { transform: scale(0.93); }
+.dayCell:disabled { transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .dayEligible:hover, .timelineCellEligible:hover { background-color: rgba(39, 174, 96, 0.28); border-color: var(--status-adequate); color: var(--ink); }
+  .daySelected:hover, .timelineCellSelected:hover { background-color: var(--crimson); border-color: var(--crimson-text); }
+}

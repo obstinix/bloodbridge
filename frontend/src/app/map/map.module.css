@@ -13,11 +13,7 @@
   margin-top: var(--nav-height);
 }
 
-
-
-
 .sidebarStats { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--hairline); font-size: var(--text-small); color: var(--ink-muted); }
-
 
 .pinList {
   display: flex;
@@ -37,8 +33,11 @@
               border-color var(--duration-fast) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .pinListItem:hover {
   background-color: var(--canvas-high);
+}
 }
 
 .pinListItemActive {
@@ -85,8 +84,6 @@
   position: relative;
 }
 
-
-
 .container { height: calc(100vh - var(--banner-height)); height: calc(100svh - var(--banner-height)); }
 .filters { padding: 0 var(--space-4) var(--space-4); border-bottom: 1px solid var(--hairline); }
 .filters summary { padding: var(--space-3) 0; font-size: var(--text-small); font-weight: var(--weight-semibold); color: var(--ink); cursor: pointer; }
@@ -102,7 +99,9 @@
 .credit { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-3); text-align: center; font-size: var(--text-caption); color: var(--ink-muted); }
 .credit a { text-decoration: underline; text-underline-offset: 2px; }
 .back { position: absolute; top: var(--space-4); left: var(--space-4); padding: 10px 16px; background-color: var(--canvas-raised); border: 1px solid var(--hairline-mid); border-radius: var(--radius-sm); font-size: var(--text-small); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
 .back:hover { border-color: var(--crimson); }
+}
 
 @media (max-width: 900px) {
   .container { height: auto; overflow: visible; }

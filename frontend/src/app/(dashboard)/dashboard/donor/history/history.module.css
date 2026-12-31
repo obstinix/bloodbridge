@@ -95,23 +95,6 @@
   font-weight: var(--weight-bold);
   color: var(--ink);
 }
-
-.downloadBtn {
-  font-family: var(--font-ui);
-  font-size: 11px;
-  color: var(--crimson-text);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-}
-
-.downloadBtn:hover {
-  color: var(--ink);
-}
-
-.downloadBtn { min-height: 24px; }
 .dialog { margin: auto; width: min(560px, 92vw); padding: 0; border: 1px solid var(--hairline-strong); border-radius: var(--radius-lg); background-color: var(--canvas-raised); color: var(--ink); }
 .dialog::backdrop { background-color: rgba(0, 0, 0, 0.75); }
 .paper { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-7) var(--space-6); border-bottom: 4px solid #C41E3A; background-color: #fff; color: #1A1610; text-align: center; line-height: var(--leading-relaxed); }

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import InventoryBar from '../InventoryBar/InventoryBar';
+import { Choices } from '../Chip/Chip';
 import { BloodType } from '../BloodTypeBadge/BloodTypeBadge';
 import bar from '../InventoryBar/InventoryBar.module.css';
 import styles from './BloodInventoryGrid.module.css';
@@ -47,36 +48,8 @@ export default function BloodInventoryGrid({
     <div className={`${styles.container} ${className}`}>
       {/* Filter Chips */}
       <div className={styles.filterRow}>
-        <span className={styles.filterLabel}>Sort By</span>
-        <div className={styles.chips} role="group" aria-label="Sort by">
-          <button
-            aria-pressed={sortBy === 'urgency'}
-            onClick={() => setSortBy('urgency')}
-            className={`${styles.chip} ${
-              sortBy === 'urgency' ? styles.activeChip : ''
-            }`}
-          >
-            Urgency
-          </button>
-          <button
-            aria-pressed={sortBy === 'alphabetical'}
-            onClick={() => setSortBy('alphabetical')}
-            className={`${styles.chip} ${
-              sortBy === 'alphabetical' ? styles.activeChip : ''
-            }`}
-          >
-            Alphabetical
-          </button>
-          <button
-            aria-pressed={sortBy === 'volume'}
-            onClick={() => setSortBy('volume')}
-            className={`${styles.chip} ${
-              sortBy === 'volume' ? styles.activeChip : ''
-            }`}
-          >
-            Volume
-          </button>
-        </div>
+        <span className={styles.filterLabel}>Sort by</span>
+        <Choices label="Sort by" options={[['urgency', 'Urgency'], ['alphabetical', 'Alphabetical'], ['volume', 'Volume']]} value={sortBy} onChange={setSortBy} />
       </div>
 
       {/* Grid */}

@@ -66,7 +66,7 @@ export default function RareBloodPage() {
                 <span className={styles.cardFreq}>{t.freq}</span>
                 <p className={styles.cardDesc}>{t.desc}</p>
                 <a className={styles.source} href={t.source}>{t.type === 'AB-' || t.type === 'B-' ? 'Estimated from' : 'Source:'} {t.from}</a>
-                {(t.type === 'bombay' || t.type === 'rhnull') && <button className={styles.cardLink} onClick={() => { setStart(t.type); go('declare'); }}>Register this type</button>}
+                {(t.type === 'bombay' || t.type === 'rhnull') && <Button variant="link" arrow onClick={() => { setStart(t.type); go('declare'); }}>Register this type</Button>}
               </article>
             ))}
           </div>

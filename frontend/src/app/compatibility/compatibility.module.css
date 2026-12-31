@@ -60,7 +60,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-small);
   border-radius: var(--radius-sm);
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   position: relative;
 }
 
@@ -93,14 +93,6 @@
   cursor: help;
 }
 
-.highlightUniversalDonor {
-  box-shadow: 0 0 0 1px var(--crimson);
-}
-
-.highlightUniversalRecipient {
-  box-shadow: 0 0 0 1px var(--blood-ab);
-}
-
 .highlightHovered {
   filter: brightness(1.25);
   box-shadow: 0 0 0 1px var(--ink-muted);
@@ -127,8 +119,11 @@
   box-shadow: var(--shadow-elevated);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .td:hover .cellTooltip {
   opacity: 1;
+}
 }
 
 /* Section B Styles */
@@ -173,29 +168,6 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-4);
   margin-top: var(--space-2);
-}
-
-.donorCard {
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.donorHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.donorName {
-  font-family: var(--font-ui);
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  color: var(--ink);
 }
 
 /* Section C Styles */
@@ -260,93 +232,10 @@
 }
 
 /* Pill buttons group */
-.pillGroup {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.pill {
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  color: var(--ink-muted);
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-4);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-  user-select: none;
-}
-
-.pill:hover {
-  color: var(--ink);
-  border-color: var(--hairline-strong);
-  background-color: var(--canvas-high);
-}
-
-.pillActive {
-  color: var(--ink-on-crimson);
-  background-color: var(--crimson);
-  border-color: var(--crimson);
-}
-
-.pillActive:hover {
-  background-color: var(--crimson-soft);
-  border-color: var(--crimson-soft);
-}
 
 /* Mode toggle — segmented control */
-.modeToggle {
-  display: inline-flex;
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  cursor: pointer;
-  background-color: var(--canvas);
-  padding: 0;
-}
-
-.modeOption {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  padding: var(--space-2) var(--space-4);
-  color: var(--ink-muted);
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
-  white-space: nowrap;
-}
-
-.modeOptionActive {
-  background-color: var(--crimson);
-  color: var(--ink-on-crimson);
-}
 
 /* Clear button */
-.clearBtn {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  color: var(--ink-muted);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--hairline-mid);
-  background-color: var(--canvas);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
-}
-
-.clearBtn:hover {
-  background-color: var(--canvas-high);
-  color: var(--ink);
-}
 
 /* ============================================================
    MATRIX SELECTOR HIGHLIGHTS
@@ -369,7 +258,6 @@
 
 .page { padding: calc(var(--nav-height) + var(--space-5)) var(--space-5) var(--space-8); }
 .result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 28px; font-size: var(--text-small); color: var(--ink); }
-.modeOption { min-height: 36px; }
 .total { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink-muted); }
 .matrixWrapper { overflow-x: auto; }
 .td, .th { position: relative; transition: background-color var(--duration-fast), box-shadow var(--duration-fast); }
@@ -381,14 +269,14 @@
   .matrixTable .th > span { padding: 2px 4px; letter-spacing: 0; }
   .thLabel { font-size: 9px; letter-spacing: 0; white-space: normal; }
   .cellTooltip { display: none; }
-  .modeToggle { width: 100%; }
-  .modeOption { flex: 1; padding-inline: var(--space-2); }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .td:hover { z-index: 3; box-shadow: inset 0 0 0 2px var(--crimson-text); }
   .cellCompatible:hover { box-shadow: inset 0 0 0 2px var(--status-adequate); }
-  .pill:active, .modeOption:active { transform: scale(0.97); }
 }
 
 .page { min-height: 100vh; }
+
+.pick { grid-template-columns: repeat(8, minmax(52px, 1fr)); }
+@media (max-width: 640px) { .pick { grid-template-columns: repeat(4, 1fr); width: 100%; } }

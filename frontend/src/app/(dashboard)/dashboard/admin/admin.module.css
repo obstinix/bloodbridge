@@ -164,26 +164,7 @@
   margin-bottom: var(--space-4);
 }
 
-.tabBtn {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  color: var(--ink-muted);
-  padding: var(--space-2) var(--space-4);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: all var(--duration-fast) var(--ease-out);
-}
 
-.tabBtn:hover {
-  color: var(--ink);
-}
-
-.tabBtnActive {
-  background-color: var(--crimson-ghost);
-  color: var(--ink);
-  border: 1px solid var(--crimson-ghost-strong);
-}
 
 @media (max-width: 1024px) {
   .statsGrid {
@@ -202,10 +183,7 @@
     flex-wrap: wrap;
   }
 }
-
-.headline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .tabHeader { overflow-x: auto; scrollbar-width: none; }
-.tabBtn { white-space: nowrap; }
 .panelBody { display: grid; gap: var(--space-5); padding-top: var(--space-5); min-width: 0; }
 .panelBody > * { min-width: 0; }
 .tabsSection { margin-bottom: var(--space-6); }
@@ -222,9 +200,16 @@
 .timeline { list-style: none; }
 .timelineHeader { gap: var(--space-3); text-transform: uppercase; }
 .alertHeader { text-transform: uppercase; }
-.more { display: inline-block; padding: 4px 0; color: var(--crimson-text); font-size: var(--text-small); }
-.more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rowSplit > *, .forecastSection { min-width: 0; }
 @media (max-width: 768px) { .statsGrid { grid-template-columns: 1fr 1fr; gap: var(--space-3); } .statsGrid > * { padding: var(--space-4); } .forecastSection { padding: var(--space-4); } }
 
 .tabHeader, .panelBody { position: relative; }
+
+.tabHeader { gap: var(--space-5); padding-bottom: 0; }
+.tabBtn { position: relative; padding: 0 2px; height: 44px; font-size: var(--text-small); font-weight: var(--weight-semibold); color: var(--ink-muted); white-space: nowrap; transition: color 140ms; }
+.tabBtn[aria-selected='true'] { color: var(--ink); }
+.tabBtn:active { color: var(--crimson-text); }
+.tabBtn:focus-visible { outline-offset: -3px; }
+.tabLine { position: absolute; inset: auto 0 0; height: 2px; background-color: var(--crimson); }
+.tabCount { font-family: var(--font-mono); font-size: var(--text-caption); font-weight: 400; color: var(--ink-subtle); }
+@media (hover: hover) and (pointer: fine) { .tabBtn:hover { color: var(--ink); } }

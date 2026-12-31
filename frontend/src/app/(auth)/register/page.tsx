@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { api, useApi, type Group, type Me } from '@/lib/api';
-import { GROUPS, isoDay, nice, spoken } from '@/lib/format';
+import { isoDay } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import { useAction } from '@/lib/useAction';
 import Button from '@/components/Button/Button';
+import { Choices, GroupChips } from '@/components/Chip/Chip';
 import Field, { Form } from '@/components/Field/Field';
 import ServerNotice from '@/components/Notice/Notice';
 import AuthShell from '../AuthShell';
@@ -28,14 +29,9 @@ export default function RegisterPage() {
       <Form className={styles.form} submit={submit} error={error}>
         {error && <p className={styles.errorText} role="alert">{error.message}</p>}
         {overview?.demo && <p className={styles.demoNote}>This is a demonstration, so please use made-up details.</p>}
-        <div className={styles.inputGroup} role="group" aria-labelledby="join">
+        <div className={styles.inputGroup}>
           <span id="join" className={styles.label}>Join As</span>
-          <div className={styles.roleGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
-            {([['donor', 'Donor'], ['hospital', 'Hospital']] as const).map(([value, label]) => (
-              <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)} className={`${styles.roleCard} ${role === value ? styles.roleCardActive : ''}`}><span className={styles.roleLabel}>{label}</span>
-              </button>
-            ))}
-          </div>
+          <Choices look="box" labelledby="join" options={[['donor', 'Donor'], ['hospital', 'Hospital']]} value={role} onChange={setRole} />
         </div>
         <Field label={role === 'donor' ? 'Full Name' : 'Hospital Name'} error={bad.name}>{(p) => <input {...p} name="name" autoComplete={role === 'donor' ? 'name' : 'organization'} />}</Field>
         <Field label="Email Address" error={bad.email}>{(p) => <input {...p} name="email" type="email" autoComplete="email" placeholder="name@example.com" />}</Field>
@@ -45,13 +41,9 @@ export default function RegisterPage() {
           <Field label="City" error={bad.city}>{(p) => <select {...p} name="city" defaultValue=""><option value="" disabled>Choose</option>{data?.cities.map((c) => <option key={c}>{c}</option>)}</select>}</Field>
         </div>
         {role === 'donor' ? <>
-          <div className={styles.inputGroup} role="group" aria-labelledby="group" aria-describedby={bad.blood_group ? 'group-note' : undefined}>
+          <div className={styles.inputGroup}>
             <span id="group" className={styles.label}>Blood Group</span>
-            <div className={styles.bloodGrid}>
-              {GROUPS.map((g, i) => (
-                <button key={g} type="button" aria-label={spoken(g)} aria-pressed={group === g} aria-invalid={(bad.blood_group && i === 0) || undefined} onClick={() => setGroup(g)} className={`${styles.bloodPill} ${group === g ? styles.bloodPillActive : ''}`}>{nice(g)}</button>
-              ))}
-            </div>
+            <GroupChips labelledby="group" describedby={bad.blood_group ? 'group-note' : undefined} selected={group} invalid={!!bad.blood_group} onChoose={setGroup} />
             {bad.blood_group && <p id="group-note" className={styles.errorText}>{bad.blood_group}</p>}
           </div>
           <div className={styles.pair}>

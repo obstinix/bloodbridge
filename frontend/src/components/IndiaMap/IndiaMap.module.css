@@ -2,12 +2,11 @@
 .world { transition: transform 700ms var(--ease-in-out); }
 .land path { fill: var(--canvas-high); stroke: var(--hairline-strong); stroke-width: 0.8; }
 .place { cursor: pointer; outline: none; --tone: var(--status-surplus); }
-.critical { --tone: var(--status-critical); }
-.urgent { --tone: var(--status-low); }
-.routine { --tone: var(--status-adequate); }
 .dot { fill: var(--tone); fill-opacity: 0.65; stroke: var(--tone); stroke-width: 1.5; transition: fill-opacity var(--duration-base); }
 .place text { font-family: var(--font-ui); font-weight: 600; fill: var(--ink); stroke: var(--canvas); paint-order: stroke; pointer-events: none; }
-.place:hover .dot, .on .dot { fill-opacity: 1; stroke: var(--ink); }
+.on .dot { fill-opacity: 1; stroke: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+.place:hover .dot { fill-opacity: 1; stroke: var(--ink); } }
 .place:focus-visible .dot { fill-opacity: 1; stroke: var(--ink); stroke-width: 3; }
 
 .place text { font-size: calc(13px * var(--shrink)); }

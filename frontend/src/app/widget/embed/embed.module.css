@@ -78,10 +78,6 @@
   color: var(--ink-muted);
 }
 
-.barValueLight {
-  color: #555555;
-}
-
 .track {
   height: 6px;
   background-color: var(--canvas-high);

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Button from '../Button/Button';
 import styles from './DataTable.module.css';
 
 export interface Column<T> {
@@ -90,6 +91,7 @@ export default function DataTable<T>({
                 <th
                   key={index}
                   className={styles.th}
+                  aria-sort={!isSortable ? undefined : !isSorted ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending'}
                   style={{ width: col.width }}
                 >
                   {isSortable ? (
@@ -101,24 +103,7 @@ export default function DataTable<T>({
                       }`}
                     >
                       {col.header}
-                      {isSorted && (
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          {sortDirection === 'asc' ? (
-                            <path d="m18 15-6-6-6 6" />
-                          ) : (
-                            <path d="m6 9 6 6 6-6" />
-                          )}
-                        </svg>
-                      )}
+                      <svg className={styles.sortMark} data-way={isSorted ? sortDirection : undefined} width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 11V1M1.500 4.500 5 1l3.500 3.500" /></svg>
                     </button>
                   ) : (
                     col.header
@@ -189,23 +174,11 @@ export default function DataTable<T>({
       {!loading && data.length > rowsPerPage && (
         <div className={styles.footer}>
           <span>
-            Page {currentPage} of {totalPages} ({data.length} total items)
+            Page {currentPage} of {totalPages} ({data.length} in all)
           </span>
           <div className={styles.paginationBtns}>
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              disabled={currentPage === 1}
-              className={styles.pageBtn}
-            >
-              Prev
-            </button>
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className={styles.pageBtn}
-            >
-              Next
-            </button>
+            <Button size="sm" variant="secondary" onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} disabled={currentPage === 1}>Prev</Button>
+            <Button size="sm" variant="secondary" onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))} disabled={currentPage === totalPages}>Next</Button>
           </div>
         </div>
       )}

@@ -34,9 +34,7 @@ export default function LoginPage() {
           <h2 id="demo" className={styles.demoTitle}><span>Or look around as</span></h2>
           <div className={styles.roleGrid}>
             {DEMO.map(({ role, label }) => (
-              <button key={role} type="button" className={`${styles.roleCard} ${busy && using === role ? styles.roleCardActive : ''}`} disabled={busy} onClick={() => enter(role, '/demo-login', { role })}>
-                <span className={styles.roleLabel}>{busy && using === role ? 'Opening' : label}</span>
-              </button>
+              <Button key={role} variant="secondary" disabled={busy} loading={busy && using === role} onClick={() => enter(role, '/demo-login', { role })}>{label}</Button>
             ))}
           </div>
           <p className={styles.demoNote}>One click, no password. These accounts are shared, the people in them are invented, and they start afresh each day.</p>

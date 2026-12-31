@@ -10,10 +10,6 @@
               transform var(--duration-base) var(--ease-out);
 }
 
-.card:hover {
-  border-color: var(--hairline-strong);
-}
-
 .withStatus {
   border-left-width: 3px !important;
 }

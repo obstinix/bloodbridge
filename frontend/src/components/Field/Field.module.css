@@ -13,7 +13,8 @@
   color-scheme: dark;
   transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
-.input:hover { border-color: var(--hairline-strong); }
+@media (hover: hover) and (pointer: fine) {
+.input:hover { border-color: var(--hairline-strong); } }
 .input:focus { outline: none; border-color: var(--crimson-text); box-shadow: 0 0 0 3px var(--crimson-ghost-strong); }
 .input[aria-invalid] { border-color: var(--crimson-text); }
 .hint { font-size: var(--text-caption); color: var(--ink-muted); }

@@ -182,7 +182,9 @@
 .quiet { padding: var(--space-7) 0; text-align: center; color: var(--ink-muted); }
 .cardSkeleton { height: 194px; border: 1px solid var(--hairline); border-radius: var(--radius-lg); background: linear-gradient(90deg, var(--canvas-raised) 25%, var(--canvas-high) 50%, var(--canvas-raised) 75%); background-size: 200% 100%; animation: var(--kf-shimmer) 1.8s infinite linear; }
 .requestsGrid > *, .requestsGrid article { height: 100%; }
-.requestsGrid [data-glow]:hover::after { transform: translateY(-2px); } /* the card lifts by as much */
+@media (hover: hover) and (pointer: fine) {
+.requestsGrid [data-glow]:hover::after { transform: translateY(-2px); }
+} /* the card lifts by as much */
 
 .sectionTitle {
   font-family: var(--font-display);
@@ -243,9 +245,12 @@
               box-shadow var(--duration-base) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .stepCard:hover {
   border-color: var(--crimson);
   box-shadow: 0 0 24px var(--crimson-ghost);
+}
 }
 
 .stepConnector {
@@ -290,7 +295,10 @@
   padding: var(--space-1) 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .stepLink:hover { opacity: 0.7; }
+}
 
 /* ─── SECTION D: INVENTORY ─── */
 
@@ -422,9 +430,12 @@
               transform var(--duration-base) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .awarenessCard:hover {
   transform: translateY(-2px);
   border-color: var(--hue);
+}
 }
 
 .awarenessType {
@@ -550,7 +561,10 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .partnerName:hover { color: var(--ink); }
+}
 
 /* ─── SECTION H: CTA BAND ─── */
 

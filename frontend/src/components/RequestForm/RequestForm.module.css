@@ -2,22 +2,8 @@
 .group { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
 .label { font-size: var(--text-small); font-weight: var(--weight-medium); color: var(--ink-muted); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-.blood { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: var(--space-2); }
-.blood button, .urgency button { min-height: 40px; background-color: var(--canvas); border: 1px solid var(--hairline-mid); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--ink-muted); transition: border-color var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), transform 160ms var(--ease-out); }
-.blood button { border-radius: var(--radius-sm); font-family: var(--font-mono); }
-.urgency { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.urgency button { border-radius: var(--radius-md); text-transform: capitalize; }
-.blood button:hover, .urgency button:hover { border-color: var(--hairline-strong); color: var(--ink); }
-.blood button:active, .urgency button:active { transform: scale(0.97); }
-.blood button[aria-pressed='true'] { border-color: var(--crimson); background-color: var(--crimson-ghost); color: var(--ink); }
-.urgency button[aria-pressed='true'] { color: var(--ink); border-color: var(--status-adequate); background-color: rgba(39, 174, 96, 0.1); }
-.urgency button[aria-pressed='true'][data-level='urgent'] { border-color: var(--status-low); background-color: rgba(232, 130, 26, 0.12); }
-.urgency button[aria-pressed='true'][data-level='critical'] { border-color: var(--crimson); background-color: var(--crimson-ghost-strong); }
 .stepper { display: grid; grid-template-columns: 48px 1fr 48px; height: 48px; border: 1px solid var(--hairline-mid); border-radius: var(--radius-sm); overflow: hidden; background-color: var(--canvas); }
-.stepper button { font-size: 20px; color: var(--ink); background-color: var(--canvas-high); }
-.stepper button:hover:not(:disabled) { background-color: var(--canvas-overlay); }
-.stepper button:disabled { color: var(--ink-subtle); }
 .stepper output { display: grid; place-items: center; font-family: var(--font-mono); font-weight: var(--weight-bold); color: var(--ink); }
 .notes { height: 88px; padding-block: var(--space-3); resize: vertical; }
 .error { font-size: var(--text-caption); color: var(--crimson-text); }
-@media (max-width: 480px) { .blood { grid-template-columns: repeat(4, 1fr); } }
+.stepper button { width: 100%; height: 100%; border-radius: 0; background-color: var(--canvas-high); color: var(--ink); }

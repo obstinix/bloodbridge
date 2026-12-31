@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import * as m from 'motion/react-m';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import Button from '@/components/Button/Button';
 import Confirm from '@/components/Confirm/Confirm';
@@ -118,7 +118,7 @@ export default function AdminDashboard() {
           const i = (TABS.findIndex(([k]) => k === tab) + step + TABS.length) % TABS.length;
           setTab(TABS[i][0]); document.getElementById(`tab-${TABS[i][0]}`)?.focus();
         }}>
-          {TABS.map(([key, label]) => <button key={key} id={`tab-${key}`} role="tab" aria-selected={tab === key} aria-controls="panel" tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)} className={`${styles.tabBtn} ${tab === key ? styles.tabBtnActive : ''}`}>{label} ({counts[key] ?? '…'})</button>)}
+          {TABS.map(([key, label]) => <button key={key} id={`tab-${key}`} role="tab" aria-selected={tab === key} aria-controls="panel" tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)} className={styles.tabBtn}>{tab === key && <m.span layoutId="admin-tab" className={styles.tabLine} transition={{ type: 'spring', duration: 0.32, bounce: 0.1 }} aria-hidden="true" />}{label} <span className={styles.tabCount}>({counts[key] ?? '…'})</span></button>)}
         </div>
         <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className={styles.panelBody}>
           {tab === 'requests' && <>
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
             {short?.map((g) => <div key={g.blood_group} className={styles.alertItem} style={g.level === 'low' ? { borderLeftColor: 'var(--status-low)' } : undefined}><div className={styles.alertHeader} style={{ color: g.level === 'low' ? 'var(--status-low)' : 'var(--crimson-text)' }}><span>{nice(g.blood_group)} {g.level}</span><span>{g.changed_at && ago(g.changed_at)}</span></div><p className={styles.alertDesc}>{plural(g.units, 'unit')} against a target of {g.target}{g.requested ? `, with ${g.requested} asked for` : ''}.</p></div>)}
             {short?.length === 0 && <p className={styles.quiet}>Every group is above 40% of its target.</p>}
           </div>
-          <Link href="/dashboard/admin/alerts" className={styles.more}>See what is ahead</Link></section>
+          <Button variant="link" arrow href="/dashboard/admin/alerts">See what is ahead</Button></section>
       </div>
       <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand Forecast</h2><ForecastChart data={analytics.data?.forecast} /></section>
     </div>

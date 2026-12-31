@@ -40,37 +40,14 @@
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .ctaLink:hover {
   opacity: 0.85;
 }
+}
 
 /* ─── Right: dismiss ─── */
-.right {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  margin-left: var(--space-3);
-}
-
-.dismissBtn {
-  background-color: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  font-family: var(--font-ui);
-  font-weight: var(--weight-medium);
-  font-size: var(--text-small);
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: color var(--duration-fast), background-color var(--duration-fast);
-  line-height: 1;
-  margin-left: var(--space-3);
-  flex-shrink: 0;
-}
-
-.dismissBtn:hover {
-  color: var(--ink-on-crimson);
-  background-color: rgba(255, 255, 255, 0.1);
-}
 
 /* ─── Progress bar (drains left→right) ─── */
 .progressTrack {
@@ -91,8 +68,12 @@
   animation: drain var(--dismiss-duration, 8000ms) linear forwards;
 }
 
-.banner:hover .progressBar,
 .banner:focus-within .progressBar { animation-play-state: paused; }
+
+@media (hover: hover) and (pointer: fine) {
+
+.banner:hover .progressBar { animation-play-state: paused; }
+}
 
 /* Without the moving bar there is no countdown, so the banner waits to be dismissed. */
 @media (prefers-reduced-motion: reduce) {
@@ -102,7 +83,6 @@
 @media (max-width: 480px) {
   .banner { padding: var(--space-2) var(--space-4); }
   .left { flex-wrap: wrap; row-gap: 0; }
-  .dismissBtn { min-width: 40px; min-height: 40px; }
 }
 
 @keyframes drain {
@@ -113,3 +93,6 @@
     transform: scaleX(0);
   }
 }
+.dismiss { margin-left: var(--space-3); color: rgba(255, 255, 255, 0.85); }
+.dismiss:active { background-color: rgba(0, 0, 0, 0.25); }
+@media (hover: hover) and (pointer: fine) { .dismiss:hover:not(:disabled) { color: white; background-color: rgba(0, 0, 0, 0.18); } }

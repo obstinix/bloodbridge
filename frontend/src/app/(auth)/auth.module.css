@@ -22,8 +22,6 @@
   text-align: center;
 }
 
-
-
 .logoMark { display: inline-block; margin-bottom: var(--space-5); }
 .flow { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -53,7 +51,6 @@
   font-size: var(--text-small);
 }
 
-
 .statRow dt { color: var(--ink-muted); }
 .statRow dd { color: var(--ink); font-weight: var(--weight-bold); }
 .statRow .statHot { color: var(--crimson-text); }
@@ -66,11 +63,6 @@
 
 .consent { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--text-small); color: var(--ink-body); cursor: pointer; }
 .consent input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--crimson); }
-
-.statVal {
-  color: var(--ink);
-  font-weight: var(--weight-bold);
-}
 
 .rightPanel {
   flex: 11;
@@ -122,28 +114,6 @@
   color: var(--ink-muted);
 }
 
-.input {
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-sm);
-  height: 48px;
-  padding: 0 var(--space-4);
-  font-family: var(--font-ui);
-  font-size: var(--text-body);
-  color: var(--ink-body);
-  outline: none;
-  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.input:focus {
-  border-color: var(--crimson);
-  box-shadow: 0 0 0 3px var(--crimson-ghost-strong);
-}
-
-.inputError {
-  border-color: var(--status-critical);
-}
-
 .errorText {
   font-size: var(--text-caption);
   color: var(--crimson-text);
@@ -156,75 +126,7 @@
   gap: var(--space-2);
 }
 
-.roleCard {
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: pointer;
-  transition: border-color var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), transform 160ms var(--ease-out);
-}
-
-.roleCard:hover {
-  border-color: var(--crimson);
-  background-color: var(--crimson-ghost);
-}
-.roleCard:hover .roleLabel { color: var(--ink); }
-.roleCard:active { transform: scale(0.97); }
-.roleCard:disabled { cursor: progress; }
-
-.roleCardActive {
-  border-color: var(--crimson);
-  background-color: var(--crimson-ghost);
-}
-
-
-
-.roleLabel {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  color: var(--ink-body);
-}
-
-.roleCardActive .roleLabel {
-  color: var(--ink);
-}
-
 /* Blood Type Selector Grid */
-.bloodGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-2);
-}
-
-.bloodPill {
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) 0;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-bold);
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: border-color var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), transform 160ms var(--ease-out);
-}
-
-.bloodPill:hover {
-  border-color: var(--hairline-strong);
-}
-
-.bloodPillActive {
-  border-color: var(--crimson);
-  background-color: var(--crimson-ghost);
-  color: var(--ink);
-}
 
 .footerLink {
   text-align: center;
@@ -238,8 +140,11 @@
   font-weight: var(--weight-semibold);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .footerLink a:hover {
   text-decoration: underline;
+}
 }
 
 @media (max-width: 900px) {

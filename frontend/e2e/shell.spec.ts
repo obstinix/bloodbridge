@@ -74,6 +74,7 @@ test('the closed menu casts no shadow and can not be reached', async ({ page }) 
 test('the More menu works from the keyboard and with the mouse', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 850 });
   await page.goto('inventory/');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Register' })).toBeVisible(); // the page is awake
   const button = page.getByRole('button', { name: 'More' }), link = (name: string) => page.locator('#more').getByRole('link', { name });
   await expect(link('Guide')).toBeHidden();
   await button.focus();

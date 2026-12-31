@@ -5,6 +5,7 @@ import Footer from '@/components/Footer/Footer';
 import DataTable from '@/components/DataTable/DataTable';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import Button from '@/components/Button/Button';
+import { Choices } from '@/components/Chip/Chip';
 import ServerNotice from '@/components/Notice/Notice';
 import { api, useApi, type Group } from '@/lib/api';
 import { plural } from '@/lib/format';
@@ -37,7 +38,7 @@ export default function LeaderboardPage() {
     <div className={styles.container}>
       <main id="main" tabIndex={-1} className={styles.content}>
         <div className={styles.header}><h1 className={styles.title}>Community Leaderboard</h1><p className={styles.subtitle}>Completed donations of donors who chose to take part, under made-up names.</p></div>
-        <div className={styles.filterRow} role="group" aria-label="Period">{RANGES.map(([key, label]) => <button key={key} aria-pressed={range === key} onClick={() => setRange(key)} className={`${styles.chip} ${range === key ? styles.chipActive : ''}`}>{label}</button>)}</div>
+        <Choices label="Period" className={styles.filterRow} options={RANGES} value={range} onChange={setRange} />
         <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
         {!data && !error && <div className={styles.podiumSkeleton} />}
         {top.length === 3 && (

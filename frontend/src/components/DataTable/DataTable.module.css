@@ -36,8 +36,11 @@
   gap: var(--space-2);
 }
 
+@media (hover: hover) and (pointer: fine) {
+
 .sortableHeader:hover {
   color: var(--ink);
+}
 }
 
 .sortedActive {
@@ -53,10 +56,6 @@
 
 .tr:last-child .td {
   border-bottom: none;
-}
-
-.tr:hover {
-  background-color: var(--canvas-high);
 }
 
 .clickableRow {
@@ -101,30 +100,6 @@
   gap: var(--space-2);
 }
 
-.pageBtn {
-  background-color: var(--canvas-raised);
-  border: 1px solid var(--hairline-mid);
-  color: var(--ink-body);
-  font-family: var(--font-ui);
-  font-size: var(--text-micro);
-  font-weight: var(--weight-bold);
-  padding: 4px 10px;
-  border-radius: var(--radius-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wider);
-  transition: all var(--duration-fast) var(--ease-out);
-}
-
-.pageBtn:hover:not(:disabled) {
-  border-color: var(--hairline-strong);
-  color: var(--ink);
-  background-color: var(--canvas-high);
-}
-
-.pageBtn:disabled {
-  opacity: 0.35;
-}
-
 /* Empty state */
 .emptyState {
   padding: var(--space-8) var(--space-6);
@@ -156,3 +131,15 @@
 .wrapper, .td { position: relative; }
 
 .wrapper { overflow-x: auto; }
+
+/* Every column that can be sorted shows a faint arrow. The one in use is lit, and points the way it runs. */
+.sortableHeader { transition: color 140ms; }
+.sortableHeader:active { color: var(--crimson-text); }
+.sortMark { opacity: 0.28; transition: opacity 140ms, transform 200ms var(--ease-out); }
+.sortMark[data-way] { opacity: 1; }
+.sortMark[data-way='desc'] { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .sortableHeader:hover .sortMark { opacity: 1; }
+  .clickableRow:hover { background-color: var(--canvas-high); }
+}
+.clickableRow:active { background-color: var(--canvas-overlay); }

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Footer from '@/components/Footer/Footer';
 import Button from '@/components/Button/Button';
+import { Choices } from '@/components/Chip/Chip';
 import ServerNotice from '@/components/Notice/Notice';
 import Offer from '@/components/Offer/Offer';
 import RequestCard from '@/components/RequestCard/RequestCard';
@@ -41,11 +42,7 @@ export default function EmergencyPage() {
         <div className={styles.content}>
           <ServerNotice error={all.error ?? mine.error} waiting={!all.data} stale={!!all.data} retry={() => { void all.reload(); void mine.reload(); }} />
           <div className={styles.filterRow}>
-            <div className={styles.chips} role="group" aria-label="Urgency">
-              {(['all', 'critical', 'urgent', 'routine'] as const).map((u) => (
-                <button key={u} aria-pressed={urgency === u} onClick={() => setUrgency(u)} className={`${styles.chip} ${urgency === u ? styles.chipActive : ''}`} style={urgency === u && u !== 'all' ? { borderColor: EDGE[u] } : undefined}>{u === 'all' ? 'All Requests' : u}</button>
-              ))}
-            </div>
+            <Choices label="Urgency" options={[['all', 'All Requests'], ['critical', 'Critical'], ['urgent', 'Urgent'], ['routine', 'Routine']]} value={urgency} onChange={setUrgency} tones={EDGE} />
             <div className={styles.selectors}>
               <select aria-label="Blood group" className={styles.select} value={group} onChange={(e) => setGroup(e.target.value as Group)}>
                 <option value="all">All Blood Types</option>{GROUPS.map((g) => <option key={g} value={g}>{nice(g)}</option>)}
@@ -70,7 +67,7 @@ export default function EmergencyPage() {
             })}
           </div>
           {all.data?.length === 0 && <p className={styles.empty}>No hospital is waiting for blood right now. New requests appear here by themselves.</p>}
-          {!!all.data?.length && shown?.length === 0 && <p className={styles.empty}>No open request matches these filters. <button onClick={clear}>Show all requests</button></p>}
+          {!!all.data?.length && shown?.length === 0 && <p className={styles.empty}>No open request matches these filters. <Button variant="link" onClick={clear}>Show all requests</Button></p>}
         </div>
       </main>
       <Footer />

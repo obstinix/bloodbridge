@@ -13,14 +13,6 @@
   border-left: 3px solid transparent;
 }
 
-.card:hover {
-  border-top-color: var(--hairline-strong);
-  border-right-color: var(--hairline-strong);
-  border-bottom-color: var(--hairline-strong);
-  box-shadow: var(--shadow-card);
-  transform: translateY(-2px);
-}
-
 /* Left Accent borders */
 .critical {
   border-left-color: var(--status-critical);

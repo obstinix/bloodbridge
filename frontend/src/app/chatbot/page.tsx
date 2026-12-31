@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Button from '@/components/Button/Button';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
+import Chip from '@/components/Chip/Chip';
 import SidePanel from '@/components/SidePanel/SidePanel';
 import { api, type ApiError, type StockGroup } from '@/lib/api';
 import { plural, time } from '@/lib/format';
@@ -38,7 +39,7 @@ export default function AssistantPage() {
         <SidePanel title="Try asking" label="Questions to try" className={styles.side}>
           <div className={styles.sideBody}>
           <Button size="sm" className={styles.newChatBtn} onClick={() => setMessages([])} disabled={!messages.length}>New Conversation</Button>
-          <div className={styles.historyList}>{TOPICS.map((t) => <button key={t} className={styles.historyItem} disabled={busy} onClick={() => void ask(t)}><span className={styles.historyTitle}>{t}</span></button>)}</div>
+          <div className={styles.topics}>{TOPICS.map((t) => <button key={t} type="button" className={styles.topic} disabled={busy} onClick={() => void ask(t)}>{t}</button>)}</div>
           <p className={styles.about}>This is a simple guide, not an AI. It looks for words it knows and answers from the current stock and the donor rules. Questions are not stored.</p>
           </div>
         </SidePanel>
@@ -48,7 +49,7 @@ export default function AssistantPage() {
             {messages.map((m) => (
               <div key={m.id} className={`${styles.messageRow} ${m.from === 'user' ? styles.userRow : styles.botRow}`}>
                 <div className={`${styles.bubble} ${m.from === 'user' ? styles.userBubble : styles.botBubble}`}>
-                  {m.from === 'user' ? m.text : m.from === 'error' ? <div role="alert"><p>{m.text}</p><button className={styles.link} onClick={() => void ask(m.question)}>Try again</button></div> : <>
+                  {m.from === 'user' ? m.text : m.from === 'error' ? <div role="alert"><p>{m.text}</p><Button variant="link" onClick={() => void ask(m.question)}>Try again</Button></div> : <>
                     <p>{m.reply.answer}</p>
                     {m.reply.stock && (
                       <div className={styles.queryResultCard}>
@@ -70,7 +71,7 @@ export default function AssistantPage() {
             <div ref={end} />
           </div>
           <form className={styles.inputSection} onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
-            <div className={styles.promptRow}>{PROMPTS.map((p) => <button key={p} type="button" disabled={busy} onClick={() => void ask(p)} className={styles.promptChip}>{p}</button>)}</div>
+            <div className={styles.promptRow}>{PROMPTS.map((p) => <Chip key={p} className={styles.prompt} disabled={busy} onClick={() => void ask(p)}>{p}</Chip>)}</div>
             <div className={styles.inputBox}>
               <textarea className={styles.textarea} aria-label="Your question" placeholder="Ask the guide a question" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void ask(text); } }} />
               <Button size="sm" type="submit" disabled={busy || !text.trim()}>Send</Button>

@@ -59,31 +59,6 @@
   padding-bottom: var(--space-4);
 }
 
-.chips {
-  display: flex;
-  gap: var(--space-5);
-}
-
-.chip {
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-medium);
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
-}
-
-.chip:hover { color: var(--ink); }
-
-.chipActive {
-  color: var(--ink);
-  border-color: var(--crimson);
-}
-
 .selectors {
   display: flex;
   gap: var(--space-3);
@@ -136,7 +111,6 @@
 
 .banner { position: static; height: auto; padding: calc(var(--nav-height) + var(--space-5)) 0 var(--space-5); }
 .bannerContent { flex-wrap: wrap; gap: var(--space-3); }
-.chip { text-transform: capitalize; }
 .feedCard, .feedCard > article { height: 100%; }
 .note { font-size: var(--text-caption); color: var(--ink-muted); }
 .empty { padding: var(--space-8) 0; text-align: center; color: var(--ink-muted); }
@@ -145,7 +119,7 @@
 @media (max-width: 768px) {
   .bannerContent, .content { padding-inline: var(--space-4); }
   .bannerTitleGroup { flex-wrap: wrap; }
-  .chips, .selectors { flex-wrap: wrap; }
+  .selectors { flex-wrap: wrap; }
 }
 
 /* On crimson, the badge needs its own dark ground. */

@@ -2,8 +2,10 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
+import { X } from 'lucide-react';
 import type { StockGroup } from '@/lib/api';
 import { nice, plural, spoken } from '@/lib/format';
+import IconButton from '../IconButton/IconButton';
 import styles from './EmergencyBanner.module.css';
 
 export default function EmergencyBanner({ stock, seconds, onDismiss, respond }: { stock: StockGroup; seconds: number; onDismiss: () => void; respond: string }) {
@@ -21,7 +23,7 @@ export default function EmergencyBanner({ stock, seconds, onDismiss, respond }: 
         <span><strong aria-hidden="true">{nice(stock.blood_group)}</strong><span className="sr">{spoken(stock.blood_group)}</span> is critically low, with {plural(stock.units, 'unit')} left.</span>
         <Link href={respond} className={styles.ctaLink}>See who needs help</Link>
       </div>
-      <button onClick={onDismiss} className={styles.dismissBtn} aria-label="Dismiss alert"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" /></svg></button>
+      <IconButton label="Dismiss alert" className={styles.dismiss} onClick={onDismiss}><X size={18} aria-hidden="true" /></IconButton>
       {/* Drains over eight seconds, pauses while someone is on the banner, then closes it. */}
       <div className={styles.progressTrack}><div className={styles.progressBar} onAnimationEnd={onDismiss} /></div>
     </div>

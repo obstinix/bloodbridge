@@ -83,7 +83,7 @@ export default function AlertsPage() {
       <section className={styles.remindersSection} aria-labelledby="reminders">
         <h2 id="reminders" className={styles.remindersTitle}>Reminders</h2>
         {reminders.data?.length === 0 && <p className={styles.subtitle}>Nothing to follow up. Every administrator sees the same list.</p>}
-        <div className={styles.reminderTimeline}>{reminders.data?.map((r) => <div key={r.id} className={styles.reminderItem}><div className={styles.reminderDot} style={{ backgroundColor: 'var(--status-low)' }} /><div className={styles.reminderContent}><span className={styles.reminderText}><strong>{nice(r.blood_group)}</strong> {r.note}</span><span className={styles.reminderMeta}>Added {ago(r.created_at)}</span></div><button className={styles.deleteBtn} disabled={busy} onClick={() => resolve(r)} aria-label={`Mark the ${nice(r.blood_group)} reminder as done`}>Done</button></div>)}</div>
+        <div className={styles.reminderTimeline}>{reminders.data?.map((r) => <div key={r.id} className={styles.reminderItem}><div className={styles.reminderDot} style={{ backgroundColor: 'var(--status-low)' }} /><div className={styles.reminderContent}><span className={styles.reminderText}><strong>{nice(r.blood_group)}</strong> {r.note}</span><span className={styles.reminderMeta}>Added {ago(r.created_at)}</span></div><Button variant="link" disabled={busy} onClick={() => resolve(r)} aria-label={`Mark the ${nice(r.blood_group)} reminder as done`}>Done</Button></div>)}</div>
       </section>
       {appeal && <Campaign alert={appeal} close={() => setAppeal(undefined)} />}
     </div>

@@ -22,11 +22,6 @@
 }
 
 /* Row 1: Hero Stats */
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
-}
 
 /* Row 2: Split Layout (Timeline + Achievements) */
 .layout {
@@ -96,10 +91,6 @@
   box-shadow: 0 0 8px var(--crimson);
 }
 
-.dotScheduled {
-  background-color: var(--status-adequate);
-}
-
 .dotStored {
   background-color: var(--hairline-strong);
 }
@@ -126,51 +117,6 @@
 }
 
 /* Achievements Grid */
-.badgesGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
-}
-
-.badgeCard {
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline-mid);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-2);
-  transition: border-color var(--duration-fast) var(--ease-out);
-}
-
-.badgeCard:hover {
-  border-color: var(--hairline-strong);
-}
-
-.badgeIcon {
-  color: var(--crimson-text);
-}
-
-.badgeName {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-}
-
-.badgeDesc {
-  font-family: var(--font-ui);
-  font-size: var(--text-caption);
-  color: var(--ink-muted);
-  line-height: var(--leading-tight);
-}
-
-.badgeLocked {
-  opacity: 0.35;
-  filter: grayscale(1);
-}
 
 /* Milestone Progress */
 .milestoneBox {
@@ -292,15 +238,6 @@
   line-height: 1.1;
 }
 
-.breakdownUnit {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  font-weight: var(--weight-normal, 400);
-  color: var(--ink-muted);
-  font-style: normal;
-  margin-left: 2px;
-}
-
 .breakdownLabel {
   font-family: var(--font-ui);
   font-size: var(--text-caption);
@@ -310,14 +247,8 @@
 }
 
 @media (max-width: 900px) {
-  .statsGrid {
-    grid-template-columns: 1fr;
-  }
   .layout {
     grid-template-columns: 1fr;
-  }
-  .badgesGrid {
-    grid-template-columns: repeat(2, 1fr);
   }
   .breakdownRow {
     grid-template-columns: repeat(2, 1fr);

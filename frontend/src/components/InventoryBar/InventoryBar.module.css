@@ -9,10 +9,6 @@
   transition: border-color var(--duration-base) var(--ease-out);
 }
 
-.container:hover {
-  border-color: var(--hairline-strong);
-}
-
 .header {
   display: flex;
   align-items: center;
@@ -84,6 +80,4 @@
 
 @media (hover: hover) and (pointer: fine) {
   .container { transition: border-color var(--duration-base), transform var(--duration-base) var(--ease-out), background-color var(--duration-base); }
-  .container:hover { transform: translateY(-2px); background-color: var(--canvas-high); }
-  .container:hover .fill { filter: brightness(1.25); }
 }

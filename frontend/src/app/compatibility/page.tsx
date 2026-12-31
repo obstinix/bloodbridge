@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Footer from '@/components/Footer/Footer';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
+import { Choices, GroupChips } from '@/components/Chip/Chip';
 import InventoryBar from '@/components/InventoryBar/InventoryBar';
 import ServerNotice from '@/components/Notice/Notice';
 import type { Group } from '@/lib/api';
@@ -37,14 +38,11 @@ export default function CompatibilityPage() {
           <div className={styles.selectorPanel}>
             <div className={styles.selectorRow}>
               <span id="iam" className={styles.selectorLabel}>I am blood type</span>
-              <div className={styles.pillGroup} role="group" aria-labelledby="iam">{GROUPS.map((g) => <button key={g} aria-label={spoken(g)} aria-pressed={type === g} className={cx(styles.pill, type === g && styles.pillActive)} onClick={() => setType(type === g ? undefined : g)}>{nice(g)}</button>)}</div>
+              <GroupChips labelledby="iam" className={styles.pick} selected={type} onChoose={(g) => setType(type === g ? undefined : g)} />
             </div>
             <div className={styles.selectorRow}>
               <span id="showme" className={styles.selectorLabel}>Show me</span>
-              <div className={styles.modeToggle} role="group" aria-labelledby="showme">
-                <button aria-pressed={mode === 'give'} onClick={() => setMode('give')} className={cx(styles.modeOption, mode === 'give' && styles.modeOptionActive)}>Who I can give to</button>
-                <button aria-pressed={mode === 'receive'} onClick={() => setMode('receive')} className={cx(styles.modeOption, mode === 'receive' && styles.modeOptionActive)}>Who can give to me</button>
-              </div>
+              <Choices look="box" labelledby="showme" options={[['give', 'Who I can give to'], ['receive', 'Who can give to me']]} value={mode} onChange={setMode} />
             </div>
             <p className={styles.result} role="status">{type && list ? <>{mode === 'give' ? `${nice(type)} red cells suit` : `A ${nice(type)} patient can receive`} {list.map((g) => <BloodTypeBadge key={g} type={g} size="sm" />)}</> : 'Choose a blood group to light up its row or column.'}</p>
           </div>

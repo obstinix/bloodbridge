@@ -50,7 +50,7 @@ export default function HistoryPage() {
     { key: 'date' as const, header: 'Date', sortable: true, render: (v: string) => <span style={{ whiteSpace: 'nowrap' }}>{day(v)}</span> },
     { key: 'centre' as const, header: 'Location', render: (v: Donation['centre']) => (v ? `${v.name.replace(' (demo)', '')}, ${v.city}` : 'Blood bank') },
     { key: 'status' as const, header: 'Status', sortable: true, render: (v: Donation['status']) => <span style={{ color: COLOR[v], fontWeight: 600 }}>{WORD[v]}</span> },
-    { key: 'id' as const, header: 'Document', render: (_: number, d: Donation) => (d.status === 'completed' ? <button className={styles.downloadBtn} onClick={() => setOpen(d)}>Certificate</button> : <span style={{ color: 'var(--ink-muted)' }}>None</span>) },
+    { key: 'id' as const, header: 'Document', render: (_: number, d: Donation) => (d.status === 'completed' ? <Button variant="link" onClick={() => setOpen(d)}>Certificate</Button> : <span style={{ color: 'var(--ink-muted)' }}>None</span>) },
   ];
   const stats: [string, string, string?][] = [
     ['Donations received', String(given.length)],
