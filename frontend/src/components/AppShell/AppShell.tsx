@@ -25,6 +25,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const member = me === undefined ? !!token.get() : !!me;
     if (member) document.documentElement.dataset.member = ''; else delete document.documentElement.dataset.member;
   }, [me]);
+  // One key brings the search of the sidebar up from anywhere, unless someone is typing. It listens here, because this never leaves the page
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
+      const field = [...document.querySelectorAll<HTMLElement>('[data-find]')].find((f) => f.offsetParent); if (field) { e.preventDefault(); field.focus(); }
+    };
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, []);
   return (
     <div className={bare ? undefined : styles.frame} data-side={side || undefined}>
       {path !== '/' && path !== '/widget/embed' && <div className="flow" aria-hidden="true"><i style={ground} /><i style={ground} /></div>}

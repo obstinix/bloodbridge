@@ -61,10 +61,7 @@ const plain = (s: string) => s.toLowerCase();
 /** The one way round for members: every page, a search, and who they are. On a phone it becomes a tab bar and a sheet. */
 export default function DashboardSidebar({ me }: { me?: Me }) {
   const path = here(usePathname()), router = useRouter(), { signOut } = useSession(), { narrow, toggle } = useRail(path), { tip, handlers } = useTips(narrow);
-  const [find, setFind] = useState(''), [moreOn, setMoreOn] = useState<string>(), field = useRef<HTMLInputElement>(null);
-  // One key brings the search up from anywhere, unless someone is typing
-  useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !(e.target as HTMLElement).closest('input, textarea, select, [contenteditable]') && field.current?.offsetParent) { e.preventDefault(); field.current.focus(); } }; addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, []);
-
+  const [find, setFind] = useState(''), [moreOn, setMoreOn] = useState<string>();
   // We know someone is signed in, but not who. The space is kept, and nothing is claimed.
   if (!me) return <div className={`glass ${styles.sidebar} ${styles.waiting}`} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
   const every = places(me.role), words = plain(find.trim()), groups = words ? every.map((g) => ({ ...g, links: g.links.filter((l) => plain(l.label).includes(words)) })).filter((g) => g.links.length) : every;
@@ -81,9 +78,9 @@ export default function DashboardSidebar({ me }: { me?: Me }) {
       ))}
     </div>
   ));
-  const search = (ref?: React.Ref<HTMLInputElement>, done?: () => void) => (
+  const search = (done?: () => void) => (
     <form className={styles.search} role="search" onSubmit={(e) => { e.preventDefault(); if (words && first) { router.push(first.path); setFind(''); done?.(); } }}>
-      <Search size={18} aria-hidden="true" /><input ref={ref} type="search" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a page" placeholder="Find a page" onKeyDown={(e) => { if (e.key === 'Escape') setFind(''); }} />
+      <Search size={18} aria-hidden="true" /><input type="search" data-find value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find a page" placeholder="Find a page" onKeyDown={(e) => { if (e.key === 'Escape') setFind(''); }} />
     </form>
   );
 
@@ -94,7 +91,7 @@ export default function DashboardSidebar({ me }: { me?: Me }) {
           <Link href="/" className={styles.home} data-tip="Home" aria-label="BloodBridge, home"><Logo size={26} variant={narrow ? 'mark' : 'full'} /></Link>
           <IconButton className={styles.toggle} label={narrow ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!narrow} onClick={toggle} data-tip="Expand">{narrow ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}</IconButton>
         </div>
-        {!narrow && search(field)}
+        {!narrow && search()}
         <m.div className={styles.scroll} layoutScroll data-lenis-prevent>
           <nav aria-label="Dashboard pages">{pages('side-line')}{words && !groups.length && <p className={styles.none}>No page has that name.</p>}</nav>
         </m.div>
@@ -114,7 +111,7 @@ export default function DashboardSidebar({ me }: { me?: Me }) {
         <button type="button" aria-expanded={moreOn === path} aria-controls="everything" onClick={() => setMoreOn(path)}><Ellipsis size={21} aria-hidden="true" /><span>More</span></button>
       </nav>
       <Sheet id="everything" label="All pages" open={moreOn === path} onClose={() => { setMoreOn(undefined); setFind(''); }}>
-        {search(undefined, () => setMoreOn(undefined))}
+        {search(() => setMoreOn(undefined))}
         <nav aria-label="All pages">{pages('sheet-line', () => setMoreOn(undefined))}</nav>
         <button type="button" className={styles.item} onClick={() => { setMoreOn(undefined); void signOut(); }}><span className={styles.icon}><LogOut size={20} aria-hidden="true" /></span><span className={styles.label}>Sign out</span></button>
       </Sheet>
