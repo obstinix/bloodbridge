@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import type { Group, StockGroup } from '@/lib/api';
-import { canGive, hue, receivers } from '@/lib/blood';
+import { BLOOD, canGive, hue, receivers } from '@/lib/blood';
 import { GROUPS, nice, plural, spoken } from '@/lib/format';
 import Graph, { graph, Point, Tip } from './Graph';
 import styles from './Ribbons.module.css';
@@ -33,7 +33,7 @@ export default function Ribbons({ groups, chosen }: { groups: readonly StockGrou
           <svg width={w} height={H} role="group" aria-label="Donor groups on the left, patients on the right">
             {left.flatMap((l) => right.filter((r) => canGive(l.group, r.group)).map((r) => {
               const t = Math.max(1, units[l.group] * scale), a = l.y, b = r.slots[l.group];
-              return units[l.group] > 0 && <path key={`${l.group}${r.group}`} className={`${styles.ribbon} ${graph.show}`} data-lit={focus ? lit(l.group, r.group) : undefined} fill={hue(l.group)}
+              return units[l.group] > 0 && <path key={`${l.group}${r.group}`} className={`${styles.ribbon} ${graph.show}`} data-lit={focus ? lit(l.group, r.group) : undefined} fill={BLOOD}
                 d={`M${x1} ${a}C${x1 + c} ${a} ${x2 - c} ${b} ${x2} ${b}V${b + t}C${x2 - c} ${b + t} ${x1 + c} ${a + t} ${x1} ${a + t}Z`} />;
             }))}
             {left.map((l) => (

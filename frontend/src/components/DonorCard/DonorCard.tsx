@@ -5,37 +5,34 @@ import { flushSync } from 'react-dom';
 import { animate, useMotionValue, useSpring } from 'motion/react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { Card, Group } from '@/lib/api';
-import { family, HEX } from '@/lib/blood';
 import { day, nice, plural, spoken } from '@/lib/format';
 import { useAction } from '@/lib/useAction';
 import Button from '../Button/Button';
-import Logo, { ARCH, DROP } from '../Logo/Logo';
+import Logo from '../Logo/Logo';
+import Window from './Window';
 import styles from './DonorCard.module.css';
 
 const LEAN = 8; // degrees, at most, towards the pointer
-const SLICES = [-2, -1, 0, 1, 2]; // the thickness of the card, in pixels
-const SETTLE = { type: 'spring', stiffness: 190, damping: 22, mass: 0.9 } as const;
+const SLICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]; // the thickness of the glass, in pixels
+const SETTLE = { type: 'spring', stiffness: 120, damping: 17, mass: 1.1 } as const;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const serial = (code: string) => `BB-${code.replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase()}`;
 
 /** Without a card it is a blank one in the chosen group, for people who are not donors yet. */
 type Props = { card: Card; example?: undefined } | { card?: undefined; example: Group };
 
-function Front({ card, example }: Props) {
+function Front({ card, example, live, lean }: Props & { live: boolean; lean?: () => [number, number] }) {
   const group = card?.blood_group ?? example!;
   return (
     <>
-      <Logo className={styles.brand} />
+      <Logo className={styles.brand} mono />
       {!card && <span className={styles.example}>Example card</span>}
-      {/* The drop from the logo carries the group. */}
-      <div className={styles.emblem}>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path d={ARCH} fill={HEX[family(group)]} /><path d={DROP} fill="#F4F0EC" /></svg>
-        <span className={styles.group} style={{ color: family(group) === 'O' ? '#FFFFFF' : '#080808' }}><span aria-hidden="true">{nice(group)}</span><span className="sr">Blood group {spoken(group)}</span></span>
-      </div>
+      <Window group={group} live={live} lean={lean} />
       <div className={styles.who}>
-        <strong className={styles.name} data-long={(card?.name.length ?? 0) > 22 || undefined}>{card ? card.name : 'Your name'}</strong>
-        <span className={styles.status} data-met={card?.confirmed_by_staff || undefined}>{!card ? 'Blank until you register' : card.confirmed_by_staff ? 'Confirmed by staff' : 'Registered donor'}</span>
+        <strong className={styles.name} data-long={(card?.name.length ?? 0) > 18 || undefined}>{card ? card.name : 'Your name'}</strong>
+        <span className={styles.status}>{!card ? 'Blank until you register' : card.confirmed_by_staff ? 'Confirmed by staff' : 'Registered donor'}</span>
       </div>
+      <span className={styles.group}><span aria-hidden="true">{nice(group)}</span><span className="sr">Blood group {spoken(group)}</span></span>
       <dl className={styles.facts}>
         <div><dt>Given</dt><dd>{card ? plural(card.donations, 'donation') : '–'}</dd></div>
         <div><dt>Donor since</dt><dd>{card ? day(card.since) : '–'}</dd></div>
@@ -78,7 +75,7 @@ export default function DonorCard({ download = false, className = '', ...props }
   useEffect(() => {
     const paint = () => {
       if (body.current) body.current.style.transform = reduced() ? '' : `rotateX(${leanX.get()}deg) rotateY(${turn.get() + leanY.get()}deg)`;
-      if (shine.current) shine.current.style.transform = `translateX(${(leanY.get() / LEAN) * 38}%)`;
+      if (shine.current) shine.current.style.transform = `translateX(${(leanY.get() / LEAN) * 38 + Math.sin((turn.get() * Math.PI) / 180) * 60}%)`;
     };
     const stop = [turn, leanX, leanY].map((v) => v.on('change', paint));
     return () => stop.forEach((off) => off());
@@ -127,7 +124,7 @@ export default function DonorCard({ download = false, className = '', ...props }
     flushSync(() => setFlat(true));
     try {
       const { default: html2canvas } = await import('html2canvas');
-      const canvas = await html2canvas(copy.current!, { backgroundColor: '#080808', scale: 2.5, logging: false });
+      const canvas = await html2canvas(copy.current!, { backgroundColor: '#1C0405', scale: 2.5, logging: false });
       const a = document.createElement('a');
       a.download = 'bloodbridge-donor-card.png';
       a.href = canvas.toDataURL('image/png');
@@ -135,14 +132,15 @@ export default function DonorCard({ download = false, className = '', ...props }
     } finally { setFlat(false); }
   });
 
-  const front = <Front {...props} />, back = <Back card={card} link={link} />;
+  const lean = useCallback((): [number, number] => [leanY.get() / LEAN + Math.sin((turn.get() * Math.PI) / 180) * 1.6, leanX.get() / LEAN], [leanX, leanY, turn]);
+  const front = (live: boolean) => <Front {...props} live={live} lean={lean} />, back = <Back card={card} link={link} />;
   const who = card ? `Donor card of ${card.name}, ${nice(card.blood_group)}` : `Example donor card, ${nice(example!)}`;
   return (
     <div className={`${styles.holder} ${className}`}>
       <div className={styles.scene} data-side={flipped ? 'back' : 'front'} data-donor-card>
         <div ref={body} className={styles.body}>
           {SLICES.map((z) => <i key={z} className={styles.slice} style={{ transform: `translateZ(${z}px)` }} />)}
-          <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped} inert={flipped}>{front}<div ref={shine} className={styles.shine} /></div>
+          <div className={`${styles.face} ${styles.front}`} aria-hidden={flipped} inert={flipped}>{front(true)}<div ref={shine} className={styles.shine} /></div>
           <div className={`${styles.face} ${styles.back}`} aria-hidden={!flipped} inert={!flipped}>{back}</div>
         </div>
         <button type="button" className={styles.turn} aria-label={flipped ? 'Donor card, code side. Turn it over.' : `${who}. Turn it over to see the code.`} onClick={press}
@@ -150,7 +148,7 @@ export default function DonorCard({ download = false, className = '', ...props }
       </div>
       {download && card && <Button variant="secondary" loading={busy} onClick={() => void save()}>Download card</Button>}
       {error && <p role="alert" className={styles.problem}>The picture could not be made. Try another browser.</p>}
-      {flat && <div ref={copy} className={styles.copy} aria-hidden="true" inert><div className={`${styles.face} ${styles.front}`}>{front}</div><div className={`${styles.face} ${styles.back}`}>{back}</div></div>}
+      {flat && <div ref={copy} className={styles.copy} aria-hidden="true" inert><div className={`${styles.face} ${styles.front}`}>{front(false)}</div><div className={`${styles.face} ${styles.back}`}>{back}</div></div>}
     </div>
   );
 }

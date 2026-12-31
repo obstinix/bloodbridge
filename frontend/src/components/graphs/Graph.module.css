@@ -7,9 +7,9 @@
 .toggle { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--ink-muted); }
 
 /* One axis for all: thin, grey, small figures. */
-.axis { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-muted); }
+.axis { font-variant-numeric: tabular-nums; font-size: 11px; fill: var(--ink-muted); }
 .word { font-family: var(--font-ui); font-size: 12px; fill: var(--ink-muted); }
-.strong { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--ink); }
+.strong { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; fill: var(--ink); }
 .group { font-family: var(--font-ui); font-size: 14px; font-weight: 700; }
 .grid { fill: none; stroke: var(--hairline-mid); stroke-width: 1; }
 .base { fill: none; stroke: var(--ink-subtle); stroke-width: 1; }
@@ -19,14 +19,14 @@
 
 .tip { position: absolute; top: 0; left: 0; z-index: 5; display: grid; gap: 1px; width: max-content; max-width: 240px; padding: 8px 12px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-md); background-color: var(--canvas-overlay); font-size: var(--text-caption); color: var(--ink-body); pointer-events: none; }
 .tip b { font-weight: 600; color: var(--ink); }
-.tip strong { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+.tip strong { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
 
 .scroll { overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
 .table th, .table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--hairline-mid); text-align: right; white-space: nowrap; color: var(--ink-body); font-weight: 400; }
 .table th:first-child { text-align: left; color: var(--ink); font-weight: 600; }
 .table thead th { font-size: var(--text-caption); color: var(--ink-muted); font-weight: 500; }
-.table td { font-family: var(--font-mono); }
+.table td { font-variant-numeric: tabular-nums; }
 
 /* One entrance: things rise from where they stand, one after the other. */
 .rise, .sink, .spread, .spreadLeft { transform-box: fill-box; }

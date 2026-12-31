@@ -1,0 +1,16 @@
+.graph { display: grid; gap: 12px; }
+.stage { position: relative; height: clamp(420px, 62svh, 640px); overflow: hidden; border-radius: 28px; background-color: #350707; box-shadow: inset 0 0 0 1px var(--hairline); }
+.reel.reel { position: absolute; inset: 0; background: none; }
+.reel.reel img { opacity: 0.6; }
+.items { position: absolute; inset: 0; background: linear-gradient(transparent 62%, rgb(24 2 3 / 0.88) 86%); }
+.item { position: absolute; top: 0; bottom: 0; width: 12%; translate: -50% 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 20px; border-radius: 20px; text-align: center; cursor: default; }
+.item strong { position: relative; font-size: clamp(20px, 2vw, 30px); font-weight: 700; line-height: 1.1; text-shadow: 0 0 12px #200, 0 0 3px #200; }
+.item b { position: relative; font-size: 16px; font-weight: 620; color: var(--ink); text-shadow: 0 0 8px #200; }
+.item small { position: relative; font-size: 14.5px; color: var(--ink-body); }
+.item small[data-level='critical'] { color: #FF9AA2; font-weight: 650; }
+.item:focus-visible { outline-offset: -6px; }
+/* A still strip of the same blood, as wide as the share */
+.item i { position: absolute; top: -10px; bottom: -10px; left: 50%; width: calc(14% + 74% * var(--w)); translate: -50% 0; border-radius: 40px; background: var(--strip) center / auto 900px repeat-y; box-shadow: inset 5px 0 7px rgb(255 130 112 / 0.85), inset -5px 0 7px rgb(255 130 112 / 0.85); }
+.items { isolation: isolate; } .item i { z-index: -1; }
+.waiting { height: clamp(420px, 62svh, 640px); border-radius: 28px; background-color: rgb(60 10 12 / 0.4); }
+@media (max-width: 700px) { .stage, .waiting { height: 440px; border-radius: 24px; } .item { width: 12.4%; padding-bottom: 14px; } .item strong { font-size: 17px; } .item b { font-size: 14px; } .item b, .item small { white-space: normal; line-height: 1.2; } .item small { font-size: 13px; min-height: 32px; overflow-wrap: anywhere; hyphens: auto; } }

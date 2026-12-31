@@ -4,7 +4,7 @@
   "description": "Connects hospitals that need blood with stock and donors. A demonstration.",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#080808",
+  "background_color": "#1C0405",
   "theme_color": "#C41E3A",
   "orientation": "portrait-primary",
   "icons": [

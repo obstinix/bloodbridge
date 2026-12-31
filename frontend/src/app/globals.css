@@ -3,30 +3,31 @@
   --crimson: #C41E3A;
   --crimson-deep: #9B1530;
   --crimson-soft: #E8304C;
-  --crimson-text: #EC4F6B;     /* small crimson text, readable on every dark surface */
+  --crimson-text: #FF7A86;     /* small crimson text, readable on every dark surface */
   --crimson-ghost: rgba(196, 30, 58, 0.12);
   --crimson-ghost-strong: rgba(196, 30, 58, 0.25);
 
-  /* --- CANVAS (dark-first surfaces) --- */
-  --canvas: #080808;          
-  --canvas-raised: #111111;   
-  --canvas-high: #181818;     
-  --canvas-overlay: #202020;  
-  --canvas-light: #FFFFFF;    
-  --surface-soft-light: #F8F6F4; 
+  /* --- SURFACES. Warm and dark, like the film with its light turned down --- */
+  --canvas: #150607;
+  --canvas-raised: #210C0E;
+  --canvas-high: #2D1315;
+  --canvas-overlay: #3A1B1D;
+  --well: rgb(12 2 3 / 0.46);
+  --canvas-light: #FFFFFF;
+  --surface-soft-light: #F8F6F4;
 
   /* --- HAIRLINES & BORDERS --- */
-  --hairline: #1E1E1E;        
-  --hairline-mid: #2A2A2A;    
-  --hairline-strong: #383838; 
-  --hairline-light: #E2DDD9;  
+  --hairline: rgba(255, 214, 200, 0.085);
+  --hairline-mid: rgba(255, 214, 200, 0.14);
+  --hairline-strong: rgba(255, 214, 200, 0.24);
+  --hairline-light: #E2DDD9;
 
   /* --- TEXT HIERARCHY (dark surfaces) --- */
-  --ink: #F4F0EC;             
-  --ink-body: #BFBAB4;        
-  --ink-muted: #98928C;       
-  --ink-subtle: #87817B;      
-  --ink-on-crimson: #FFFFFF;  
+  --ink: #FFF1EA;
+  --ink-body: #E6CEC5;
+  --ink-muted: #C3A69D;
+  --ink-subtle: #AF9088;
+  --ink-on-crimson: #FFFFFF;
 
   /* --- TEXT (light surfaces) --- */
   --ink-on-light: #1A1610;    
@@ -56,13 +57,13 @@
   --text-mega: 72px;       
   --text-display: 48px;    
   --text-headline: 32px;   
-  --text-page: clamp(34px, 2.2vw + 10px, 46px); /* the title of every page */
+  --text-page: clamp(40px, 3.4vw + 8px, 68px); /* the title of every page */
   --text-title: 22px;      
   --text-subtitle: 18px;   
   --text-body: 16px;       
-  --text-small: 14px;      
-  --text-caption: 12px;    
-  --text-micro: 11px;      
+  --text-small: 15px;      
+  --text-caption: 13.5px;    
+  --text-micro: 13px;      
 
   /* Font weights */
   --weight-normal: 400;
@@ -97,11 +98,11 @@
 
   /* --- BORDER RADIUS --- */
   --radius-none: 0px;
-  --radius-xs: 2px;
-  --radius-sm: 4px;    
-  --radius-md: 6px;    
-  --radius-lg: 10px;   
-  --radius-xl: 16px;   
+  --radius-xs: 6px;
+  --radius-sm: 12px;    
+  --radius-md: 16px;    
+  --radius-lg: 20px;   
+  --radius-xl: 28px;   
   --radius-pill: 9999px; 
 
   /* --- SHADOWS --- */
@@ -113,6 +114,9 @@
   /* --- MOTION --- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Springs, written out so that plain transitions can use them */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --spring-soft: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
   --duration-fast: 120ms;
   --duration-base: 220ms;
   --duration-slow: 400ms;
@@ -127,15 +131,15 @@
   --kf-slideDown: slideDown;
 
   /* --- LAYOUT --- */
-  --nav-height: 60px;
+  --nav-height: 84px;
   --banner-height: 0px;       /* set by the emergency banner while it is open */
   --top: calc(var(--nav-height) + var(--banner-height));
-  --rail: 240px;              /* the sidebar's width, 64px while it is narrow */
+  --rail: 268px;              /* the room the sidebar takes, with the air round it */
   --content-max: 1280px;
   --content-narrow: 860px;
 }
 
-html[data-rail='narrow'] { --rail: 64px; }
+html[data-rail='narrow'] { --rail: 92px; }
 
 /* Reduced motion: suppress all transitions */
 @media (prefers-reduced-motion: reduce) {
@@ -156,15 +160,14 @@ html[data-rail='narrow'] { --rail: 64px; }
 html {
   font-size: 16px;
   font-synthesis-weight: none; /* Instrument Serif has one weight. An imitated bold looks smeared. */
+  background-color: var(--canvas);
   caret-color: var(--crimson-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--canvas);
   color: var(--ink-body);
   font-family: var(--font-ui);
   font-size: var(--text-body);
@@ -181,7 +184,7 @@ body {
 
 /* Scrollbar (dark, thin) */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--ink-subtle); }
 
@@ -329,7 +332,7 @@ img { max-width: 100%; display: block; }
   }
 }
 
-:focus-visible { outline: 2px solid var(--crimson-text); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--crimson-text); outline-offset: 3px; border-radius: 10px; }
 [id] { scroll-margin-top: calc(var(--top) + var(--space-5)); }
 
 h1, h2, h3, blockquote { text-wrap: balance; }
@@ -359,3 +362,28 @@ time, dd, td { font-variant-numeric: tabular-nums; }
   transform: translateY(-200%);
 }
 .skip:focus { transform: none; }
+
+/* ── LIQUID GLASS ──
+   For what floats above the page: navigation, menus, sheets, notices, the card. Content sits on solid ground, and glass never lies on glass. */
+:root { --mark-a: #F0A62E; --mark-b: #46ACF0; --mark-d: #E4F7E2; }
+.glass {
+  --gx: 50%; --gy: -20%;
+  position: relative;
+  background: radial-gradient(260px circle at var(--gx) var(--gy), rgb(255 235 225 / 0.13), transparent 70%), linear-gradient(rgb(255 226 214 / 0.10), rgb(255 226 214 / 0.045)), rgb(38 9 11 / 0.62);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgb(255 240 232 / 0.34), inset 0 0 0 1px rgb(255 226 214 / 0.10), inset 0 -14px 22px -16px rgb(0 0 0 / 0.45), 0 22px 60px -18px rgb(12 0 0 / 0.62);
+}
+/* Chromium can bend what lies behind it as well */
+@supports (backdrop-filter: url('#bend') blur(1px)) and (font-tech(variations)) { .glass[data-bend] { backdrop-filter: url('#bend') blur(20px) saturate(160%); } }
+@supports not (backdrop-filter: blur(1px)) { .glass { background: #2A0D0F; } }
+@media (prefers-reduced-transparency: reduce) { .glass, .glass[data-bend] { background: #2A0D0F; backdrop-filter: none; } }
+
+/* The page's own ground: blood far out of focus, dark, and always moving a little */
+.flow { position: fixed; inset: 0; z-index: -1; overflow: hidden; background-color: var(--canvas); pointer-events: none; }
+.flow i { position: absolute; inset: -22%; background: center / cover no-repeat; animation: drift 46s ease-in-out infinite alternate; will-change: transform; }
+.flow i { opacity: 0.8; }
+.flow i + i { opacity: 0.35; animation: drift 71s ease-in-out infinite alternate-reverse; mix-blend-mode: screen; scale: -1.25 1.25; }
+@keyframes drift { from { transform: translate3d(-5%, 3%, 0) scale(1.02); } to { transform: translate3d(6%, -4%, 0) scale(1.14) rotate(3deg); } }
+
+/* Words on warm daylight: the last chapter and what follows it */
+[data-light] { --ink: #2A120E; --ink-body: #4C2A22; --ink-muted: #6B4A41; --ink-subtle: #6B4A41; --crimson-text: #97132E; --hairline-strong: rgb(80 40 30 / 0.3); --hairline-mid: rgb(80 40 30 / 0.2); }

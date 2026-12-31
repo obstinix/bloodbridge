@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: var(--canvas);
+  background-color: var(--well);
 }
 
 .layout {
@@ -23,7 +23,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: var(--canvas);
+  background-color: var(--well);
   position: relative;
 }
 
@@ -92,7 +92,7 @@
 }
 
 .queryStats {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   display: flex;
   flex-direction: column;
@@ -174,7 +174,7 @@
 .container { height: calc(100vh - var(--banner-height)); height: calc(100svh - var(--banner-height)); }
 .about { margin-top: auto; padding-top: var(--space-4); font-size: var(--text-caption); color: var(--ink-muted); }
 .intro { max-width: 620px; margin: auto auto var(--space-5); text-align: center; }
-.intro h1 { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: 40px; color: var(--ink); }
+.intro h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; color: var(--ink); }
 .intro p { color: var(--ink-muted); }
 .intro a, .link { color: var(--crimson-text); text-decoration: underline; text-underline-offset: 3px; }
 .intro:not(:has(+ .messageRow)) { margin-block: auto; }

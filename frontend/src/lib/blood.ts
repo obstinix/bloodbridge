@@ -7,8 +7,8 @@ export const canGive = (donor: Group, patient: Group) => antigens(donor).every((
 export const receivers = (donor: Group) => GROUPS.filter((p) => canGive(donor, p));
 export const givers = (patient: Group) => GROUPS.filter((d) => canGive(d, patient));
 
-/** The colour of each ABO group, the same as the variables in globals.css. Written out for pictures and the 3D scene, which can not read variables. */
-export const HEX = { O: '#C41E3A', A: '#E8A838', B: '#38A8E8', AB: '#AA68EF' };
-export const family = (g: Group) => g.slice(0, -1) as keyof typeof HEX;
+/** Blood is red in every group. The colours below belong to labels, tags and the markers on a cell, never to the blood itself. */
+export const BLOOD = '#C4142C', BLOOD_DEEP = '#7E0A1C';
+export const family = (g: Group) => g.slice(0, -1) as 'O' | 'A' | 'B' | 'AB';
 /** For words and thin lines, where crimson itself is too dark to read. */
 export const hue = (g: Group) => ({ O: 'var(--crimson-text)', A: 'var(--blood-a)', B: 'var(--blood-b)', AB: 'var(--blood-ab)' })[family(g)];

@@ -5,9 +5,11 @@ import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar';
 import EmergencyBannerWrapper from '@/components/EmergencyBanner/EmergencyBannerWrapper';
 import AppShell from '@/components/AppShell/AppShell';
 import { FIRST } from '@/components/AppShell/rail';
+import Glass from '@/components/Glass';
 import Motion from '@/components/Motion/Motion';
 import PageTransition from '@/components/PageTransition';
 import Reveal from '@/components/Reveal/Reveal';
+import Smooth from '@/components/Smooth';
 import { Providers } from '@/lib/session';
 
 // Served from this site. The stand-ins shown while they load have the same widths, so the page does not jump.
@@ -29,16 +31,18 @@ export const metadata: Metadata = {
   manifest: `${base}/manifest.json`,
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'BloodBridge' },
 };
-export const viewport: Viewport = { themeColor: '#080808' };
+export const viewport: Viewport = { themeColor: '#1C0405' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${instrumentSerif.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${instrumentSerif.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: FIRST }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <ServiceWorkerRegistrar />
         <Reveal />
+        <Smooth />
+        <Glass />
         <Providers>
           <Motion>
             <EmergencyBannerWrapper />

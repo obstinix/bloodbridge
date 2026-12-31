@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { Group } from '@/lib/api';
-import { family, HEX, hue } from '@/lib/blood';
+import { BLOOD, hue } from '@/lib/blood';
 import { nice, plural, spoken } from '@/lib/format';
 import Graph, { graph, Point, Tip } from './Graph';
 
@@ -22,12 +22,12 @@ export default function Tide({ groups }: { groups: { blood_group: Group; receive
           <svg width={w} height={H} role="group" aria-label="Received above the line, issued below">
             <path className={graph.base} d={`M0 ${top}H${w}M0 ${low}H${w}`} />
             {groups.map((g, i) => {
-              const mid = step * (i + 0.5), color = HEX[family(g.blood_group)];
+              const mid = step * (i + 0.5), color = BLOOD;
               return (
                 <Point key={g.blood_group} style={{ '--i': i } as React.CSSProperties} label={`${spoken(g.blood_group)}: ${plural(g.received, 'unit')} received, ${g.issued} issued`} tip={<Tip title={nice(g.blood_group)} rows={[[g.received, 'received'], [g.issued, 'issued']]} />}>
                   <rect x={step * i} y={0} width={step} height={H} fill="transparent" />
                   {g.received > 0 && <path className={graph.rise} d={column(mid - wide / 2, wide, top, top - g.received * s)} fill={color} />}
-                  {g.issued > 0 && <path className={graph.sink} d={column(mid - wide / 2, wide, low, low + g.issued * s)} fill={color} fillOpacity={0.28} stroke={hue(g.blood_group)} strokeWidth={1.4} />}
+                  {g.issued > 0 && <path className={graph.sink} d={column(mid - wide / 2, wide, low, low + g.issued * s)} fill={color} fillOpacity={0.28} stroke="#FF7A86" strokeWidth={1.4} />}
                   <text className={graph.group} x={mid} y={(top + low) / 2} textAnchor="middle" dominantBaseline="central" fill={hue(g.blood_group)}>{nice(g.blood_group)}</text>
                   <text className={graph.strong} x={mid} y={top - g.received * s - 7} textAnchor="middle">{g.received}</text>
                   <text className={graph.strong} x={mid} y={low + g.issued * s + 16} textAnchor="middle">{g.issued}</text>

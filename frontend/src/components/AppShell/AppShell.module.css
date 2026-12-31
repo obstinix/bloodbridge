@@ -1,11 +1,9 @@
-.frame { min-height: 100vh; background-color: var(--canvas); }
-
+.frame { min-height: 100vh; }
 /* Room for the sidebar is kept from the first paint, whether or not we know the person's name yet. */
+:global(html[data-member]) .frame[data-side] { --nav-height: 12px; --top: 12px; }
 @media (min-width: 769px) {
   :global(html[data-member]) .frame[data-side] { padding-left: var(--rail); }
-  :global(html[data-sliding]) .frame[data-side] { transition: padding-left var(--duration-base) var(--ease-out); }
+  :global(html[data-sliding]) .frame[data-side] { transition: padding-left 520ms var(--spring-soft); }
 }
 /* And for the tab bar on a phone. */
-@media (max-width: 768px) {
-  :global(html[data-member]) .frame[data-side] { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-}
+@media (max-width: 768px) { :global(html[data-member]) .frame[data-side] { padding-bottom: calc(92px + env(safe-area-inset-bottom)); } }

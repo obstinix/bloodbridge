@@ -122,7 +122,7 @@
 }
 }
 
-.footerRules { font-family: var(--font-mono); font-size: var(--text-micro); }
+.footerRules { font-variant-numeric: tabular-nums; font-size: var(--text-micro); }
 
 @media (max-width: 768px) {
   .footer { padding: var(--space-7) var(--space-4) var(--space-6); }

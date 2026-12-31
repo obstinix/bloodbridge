@@ -14,7 +14,7 @@
 .liquid { animation: drift 5s linear infinite; }
 .item:nth-child(even) .liquid { animation-duration: 6.5s; animation-direction: reverse; }
 @keyframes drift { to { transform: translateX(50px); } }
-.units { margin-top: 2px; font-family: var(--font-mono); font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.units { margin-top: 2px; font-variant-numeric: tabular-nums; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .share { font-size: var(--text-caption); color: var(--ink-muted); white-space: nowrap; }
 .word { margin-top: 2px; font-size: var(--text-caption); font-weight: 600; color: var(--ink-body); }
 .word[data-level='critical'] { color: var(--crimson-text); }

@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const submit = (v: Record<string, string>) => void run(async () => signIn(await api<{ token: string; user: Me }>('POST', '/register', { ...v, role, blood_group: group, consent: v.consent === 'on' })));
 
   return (
-    <AuthShell title="Register" desc="Create your account to join the network." tagline="Every second counts in an emergency. Join as a donor, or register your hospital.">
+    <AuthShell wide title="Register" desc="Create your account to join the network.">
       {!data && <ServerNotice error={down} waiting retry={() => void reload()} />}
       <Form className={styles.form} submit={submit} error={error}>
         {error && <p className={styles.errorText} role="alert">{error.message}</p>}

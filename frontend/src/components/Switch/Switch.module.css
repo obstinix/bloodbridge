@@ -46,7 +46,7 @@
 .switch { flex-shrink: 0; }
 
 /* The knob stretches a little while it is pressed, and moves when it is let go. */
-.slider, .slider::before { transition: background-color 180ms, border-color 180ms, transform 200ms var(--ease-out); }
+.slider, .slider::before { transition: background-color 180ms, border-color 180ms, transform 520ms var(--spring); }
 .switch input:checked + .slider::before { background-color: var(--crimson-soft); }
 .switch input:active:not(:disabled) + .slider::before { transform: scaleX(1.25); transform-origin: 0 50%; }
 .switch input:checked:active:not(:disabled) + .slider::before { transform: translateX(24px) scaleX(1.25); transform-origin: 100% 50%; }

@@ -7,7 +7,7 @@
 .land path { fill: var(--canvas-high); stroke: var(--hairline-strong); stroke-width: 0.8; transition: fill 160ms; }
 .leader { fill: none; stroke: var(--ink-subtle); stroke-width: 1; }
 .arc { fill: none; stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 4; }
-.km { position: absolute; top: 0; left: 0; padding: 1px 6px; border-radius: var(--radius-sm); background-color: var(--canvas); font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink); white-space: nowrap; pointer-events: none; }
+.km { position: absolute; top: 0; left: 0; padding: 1px 6px; border-radius: var(--radius-sm); background-color: var(--well); font-variant-numeric: tabular-nums; font-size: var(--text-caption); color: var(--ink); white-space: nowrap; pointer-events: none; }
 
 /* A round target of 40px. Markers are kept at least that far apart. */
 .place { position: absolute; top: -20px; left: -20px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }

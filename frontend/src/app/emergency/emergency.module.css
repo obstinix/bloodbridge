@@ -1,9 +1,9 @@
 .container {
   min-height: 100vh;
-  background-color: var(--canvas);
+  
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .content {
   max-width: var(--content-max);

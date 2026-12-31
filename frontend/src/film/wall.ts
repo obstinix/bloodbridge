@@ -9,9 +9,9 @@ export function wall(shared: Uniforms, along = 260, around = 128) {
   for (let i = 0; i < along; i++) for (let a = 0; a < around; a++) { const p = i * (around + 1) + a, r = p + around + 1; index.push(p, p + 1, r, p + 1, r + 1, r); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(index);
   const mesh = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, side: THREE.DoubleSide,
-    vertexShader: `${HEAD}${NOISE}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform float uGone; out vec3 vWorld, vN, vD, vS; out vec2 vAt; out float vDeep;
-      void main() { float s = uStart + position.x * uLength, f = position.y * 6.2831853; vec3 c, d, a, b; frame(s, c, d, a, b); vec3 n = a * cos(f) + b * sin(f);
-        float R = radius(s) * (1.0 + 0.03 * noise(vec3(cos(f) * 1.3, sin(f) * 1.3, (s + uGone) * 0.16))); vWorld = c + n * R; vN = -n; vD = d; vS = cross(d, n); vAt = vec2(s + uGone, f / 6.2831853); vec4 e = uView * vec4(vWorld, 1.0); vDeep = -e.z; gl_Position = uProj * e; }`,
+    vertexShader: `${HEAD}${NOISE}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform float uGoneBy; out vec3 vWorld, vN, vD, vS; out vec2 vAt; out float vDeep;
+      void main() { float s = uStart + position.x * uLength, f = position.y * 6.2831853; vec3 c, d, a, b; frame(0, s, c, d, a, b); vec3 n = a * cos(f) + b * sin(f);
+        float R = radius(0, s) * (1.0 + 0.03 * noise(vec3(cos(f) * 1.3, sin(f) * 1.3, (s + uGoneBy) * 0.16))); vWorld = c + n * R; vN = -n; vD = d; vS = cross(d, n); vAt = vec2(s + uGoneBy, f / 6.2831853); vec4 e = uView * vec4(vWorld, 1.0); vDeep = -e.z; gl_Position = uProj * e; }`,
     fragmentShader: `${HEAD}${NOISE}${LIGHT} in vec3 vWorld, vN, vD, vS; in vec2 vAt; in float vDeep; uniform vec3 uEye; uniform float uTime; out vec4 o;
       // Noise that meets itself on the way round
       float round_(vec2 p, float a, float b, float c) { float f = p.y * 6.2831853; return noise(vec3(p.x * a + c, vec2(cos(f), sin(f)) * b)); }
@@ -24,7 +24,7 @@ export function wall(shared: Uniforms, along = 260, around = 128) {
       void main() {
         vec3 v = uEye - vWorld; float dist = length(v); v /= dist; float fine = exp(-dist * 0.055), e = 0.05 + dist * 0.014; float h = high(vAt), hx = high(vAt + vec2(e, 0.0)), hy = high(vAt + vec2(0.0, e / 32.0));
         vec3 n = normalize(normalize(vN) - (normalize(vD) * (hx - h) + normalize(vS) * (hy - h)) / e * 0.62 * fine);
-        vec3 L1 = uLamp - vWorld, L2 = uLamp2 - vWorld, L3 = uKey - vWorld; float d1 = length(L1), d2 = length(L2), d3 = length(L3); L1 /= d1; L2 /= d2; L3 /= d3; float I1 = 660.0 / (d1 * d1 + 60.0), I2 = 34.0 / (d2 * d2 + 8.0), I3 = 13.0 / (d3 * d3 + 6.0);
+        vec3 L1 = uLamp - vWorld, L2 = uLamp2 - vWorld, L3 = uKey - vWorld; float d1 = length(L1), d2 = length(L2), d3 = length(L3); L1 /= d1; L2 /= d2; L3 /= d3; float I1 = uPower.x * 660.0 / (d1 * d1 + 60.0), I2 = uPower.y * 34.0 / (d2 * d2 + 8.0), I3 = uPower.z * 13.0 / (d3 * d3 + 6.0);
         // Light sinks in and comes out redder, so shade is red, never grey
         vec3 red = vec3(0.44, 0.011, 0.021), sink = vec3(0.30, 0.05, 0.03); vec3 b1 = smoothstep(-sink, vec3(1.0), vec3(dot(n, L1))), b2 = smoothstep(-sink, vec3(1.0), vec3(dot(n, L2))), b3 = smoothstep(-sink, vec3(1.0), vec3(dot(n, L3)));
         float shade = 0.45 + 0.75 * smoothstep(-0.35, 0.35, round_(vAt, 0.22, 1.3, -uTime * 0.25) + 0.5 * round_(vAt, 0.6, 3.0, 4.0 - uTime * 0.6));

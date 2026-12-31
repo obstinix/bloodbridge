@@ -3,7 +3,7 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: var(--canvas);
+  
   padding: var(--space-5);
 }
 
@@ -36,7 +36,7 @@
 
 .title {
   font-family: var(--font-display);
-  font-style: italic;
+ 
   font-size: var(--text-headline);
   color: var(--ink);
   margin: 0;
@@ -54,13 +54,13 @@
 
 
 .statusText {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   color: var(--ink-muted);
 }
 
 .note {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-micro);
   color: var(--ink-subtle);
   margin: 0;

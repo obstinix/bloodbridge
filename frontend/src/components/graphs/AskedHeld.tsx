@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { StockGroup } from '@/lib/api';
-import { family, HEX, hue } from '@/lib/blood';
+import { BLOOD, hue } from '@/lib/blood';
 import { nice, plural, spoken } from '@/lib/format';
 import Graph, { graph, Point, Tip } from './Graph';
 
@@ -20,7 +20,7 @@ export default function AskedHeld({ groups }: { groups: readonly StockGroup[] })
           <svg width={w} height={HEAD + groups.length * ROW} role="group" aria-label="Asked for on the left, held on the right">
             <text className={graph.word} x={mid - gutter} y={10} textAnchor="end">Asked for</text><text className={graph.word} x={mid + gutter} y={10}>Held</text>
             {groups.map((g, i) => {
-              const y = HEAD + i * ROW, color = HEX[family(g.blood_group)], short = g.requested > g.units;
+              const y = HEAD + i * ROW, color = BLOOD, short = g.requested > g.units;
               return (
                 <Point key={g.blood_group} style={{ '--i': i } as React.CSSProperties} label={`${spoken(g.blood_group)}: ${plural(g.requested, 'unit')} asked for, ${g.units} held${short ? ', not enough of this group' : ''}`}
                   tip={<Tip title={nice(g.blood_group)} rows={[[g.requested, 'asked for'], [g.units, 'held'], ...(short ? [[g.requested - g.units, 'more needed, or another suitable group'] as [number, string]] : [])]} />}>

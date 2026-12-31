@@ -1,19 +1,20 @@
 .panel {
-  --inset: var(--space-4);
+  --inset: 20px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   width: 320px;
   min-height: 0;
-  background-color: var(--canvas-raised);
-  border-right: 1px solid var(--hairline);
+  margin-bottom: 14px;
+  border-radius: 28px;
+  overflow: hidden;
 }
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 60px;
+  min-height: 62px;
   padding: 0 10px 0 var(--inset);
   border-bottom: 1px solid var(--hairline);
 }
@@ -27,7 +28,7 @@
 .panel[data-folded] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 900px) {
-  .panel, .panel[data-folded] { width: 100%; border-right: none; border-top: 1px solid var(--hairline); }
+  .panel, .panel[data-folded] { width: 100%; margin-bottom: 0; }
   .panel[data-folded] .header { justify-content: space-between; padding: 0 10px 0 var(--inset); }
   .panel[data-folded] .title { position: static; width: auto; height: auto; clip-path: none; }
   .body { overflow: visible; }

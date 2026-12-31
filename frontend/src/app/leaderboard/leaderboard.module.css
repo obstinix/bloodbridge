@@ -1,6 +1,6 @@
 .container {
   min-height: 100vh;
-  background-color: var(--canvas);
+  
 }
 
 .content {
@@ -18,7 +18,7 @@
   text-align: center;
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -69,7 +69,7 @@
   position: absolute;
   top: var(--space-3);
   left: var(--space-3);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-title);
   font-weight: var(--weight-bold);
   color: var(--ink-subtle);
@@ -83,7 +83,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-strong);
   display: flex;
   align-items: center;
@@ -109,7 +109,7 @@
 }
 
 .donorMetric {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-small);
   color: var(--ink-muted);
 }
@@ -147,10 +147,10 @@
   }
 }
 
-.mono { font-family: var(--font-mono); }
+.mono { font-variant-numeric: tabular-nums; }
 .you { margin-left: var(--space-2); font-size: var(--text-small); color: var(--crimson-text); }
 .donorMetric { margin-top: auto; }
-.donorMetric strong { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-title); color: var(--ink); }
+.donorMetric strong { font-family: var(--font-display); font-weight: 400; font-size: var(--text-title); color: var(--ink); }
 .empty { padding: var(--space-7) 0; text-align: center; color: var(--ink-muted); }
 .ctaBox h2 { font-size: var(--text-title); color: var(--ink); font-weight: var(--weight-semibold); margin-bottom: var(--space-2); }
 .ctaBox p { font-size: var(--text-small); color: var(--ink-muted); margin-bottom: var(--space-4); }

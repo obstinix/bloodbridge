@@ -5,16 +5,22 @@ import Footer from '@/components/Footer/Footer';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import { Choices, GroupChips } from '@/components/Chip/Chip';
 import BloodBags from '@/components/graphs/BloodBags';
+import Reel from '@/components/Film/Reel';
 import Ribbons from '@/components/graphs/Ribbons';
 import ServerNotice from '@/components/Notice/Notice';
+import type { Shot } from '@/film/shots';
 import type { Group } from '@/lib/api';
 import { canGive, givers, receivers } from '@/lib/blood';
 import { GROUPS, nice, spoken } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './compatibility.module.css';
 
+/** What stands on the membrane of a cell of this group. */
+const carries = (g: Group) => { const has = [g.includes('A') && 'A', g.includes('B') && 'B', g.includes('+') && 'RhD'].filter(Boolean); return has.length ? `Its cells carry ${has.length === 3 ? 'A, B and RhD' : has.join(' and ')}. A patient without ${has.length > 1 ? 'all of them' : 'it'} would react against ${has.length > 1 ? 'the ones they lack' : 'it'}.` : 'Its cells carry none of the three markers, so nobody reacts against them.'; };
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
+const ALL: [number, number, number, number] = [0, 0, 1, 1];
+const CLOSE: Shot[] = [1.4, 1.6].map((p) => ({ p, at: [0, 0, -11], side: -0.3, rise: 0.08, size: [1.25, 1.12], lens: 80, open: 0.05, wide: ALL, phone: ALL, fit: true }));
 /** Rows are patients and columns are donors, here and in every highlight below. */
 export default function CompatibilityPage() {
   const { data, error, reload } = useOverview();
@@ -23,6 +29,7 @@ export default function CompatibilityPage() {
   const [type, setType] = useState<Group>();
   const [over, setOver] = useState<{ patient?: Group; donor?: Group }>({});
   const [patient, setPatient] = useState<Group>('O-');
+  useEffect(() => { let on = true; void import('@/film/film').then(({ story }) => { if (on) story.group = Math.max(0, GROUPS.indexOf(type ?? 'O-')); }); return () => { on = false; }; }, [type]);
   const own = me?.blood_group;
   useEffect(() => { if (own) setType(own); }, [own]);
 
@@ -34,22 +41,21 @@ export default function CompatibilityPage() {
     <>
       <main id="main" tabIndex={-1} className={styles.page}>
         <div className={styles.container}>
-          <div className={styles.header}><h1 className={styles.title}>Blood compatibility reference</h1><p className={styles.subtitle}>Who can give red cells to whom, by ABO and RhD group. Choose a group, or point at any square.</p></div>
-
-          <div className={styles.selectorPanel}>
-            <div className={styles.selectorRow}>
-              <span id="iam" className={styles.selectorLabel}>I am blood type</span>
-              <GroupChips labelledby="iam" className={styles.pick} selected={type} onChoose={(g) => setType(type === g ? undefined : g)} />
+          <div className={styles.hero}>
+            <div className={styles.cell}><Reel p={1.5} still="flow" className={styles.reel} light shots={CLOSE} /><img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/film/cells-${(type ?? 'O-').replace('-', 'n').replace('+', 'p').toLowerCase()}.webp`} alt="" width={248} height={400} className={styles.cells} /></div>
+            <div className={styles.choose}>
+              <h1 className={styles.title}>Who can give to whom</h1>
+              <div className={styles.selectorRow}>
+                <span id="iam" className={styles.selectorLabel}>I am blood type</span>
+                <GroupChips labelledby="iam" className={styles.pick} selected={type} onChoose={(g) => setType(type === g ? undefined : g)} />
+              </div>
+              <Choices look="box" label="Show me" options={[['give', 'Who I can give to'], ['receive', 'Who can give to me']]} value={mode} onChange={setMode} />
+              <div className={styles.result} role="status">{type && list ? <><p>{mode === 'give' ? `${nice(type)} red cells suit` : `A ${nice(type)} patient can receive`}</p><p className={styles.suits}>{list.map((g) => <BloodTypeBadge key={g} type={g} size="lg" />)}</p><p className={styles.carries}>{carries(type)}</p></> : <p>Choose a blood group to see its cell, its markers, and who it suits.</p>}</div>
             </div>
-            <div className={styles.selectorRow}>
-              <span id="showme" className={styles.selectorLabel}>Show me</span>
-              <Choices look="box" labelledby="showme" options={[['give', 'Who I can give to'], ['receive', 'Who can give to me']]} value={mode} onChange={setMode} />
-            </div>
-            <p className={styles.result} role="status">{type && list ? <>{mode === 'give' ? `${nice(type)} red cells suit` : `A ${nice(type)} patient can receive`} {list.map((g) => <BloodTypeBadge key={g} type={g} size="sm" />)}</> : 'Choose a blood group to light up its row or column.'}</p>
           </div>
 
           <section className={cx(styles.section, 'reveal')} aria-labelledby="matrix">
-            <h2 id="matrix" className={styles.sectionTitle}>Interactive compatibility matrix</h2>
+            <h2 id="matrix" className={styles.sectionTitle}>The whole table</h2>
             <div className={styles.matrixWrapper} tabIndex={0} role="group" aria-label="Matrix, can be scrolled sideways">
               <table className={styles.matrixTable} onMouseLeave={() => setOver({})}>
                 <thead><tr>

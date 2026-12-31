@@ -1,0 +1,8 @@
+.scrim { position: fixed; inset: 0; z-index: 118; background-color: rgb(14 2 3 / 0.55); opacity: 0; pointer-events: none; transition: opacity 260ms ease; }
+.scrim[data-open] { opacity: 1; pointer-events: auto; }
+.sheet.sheet { position: fixed; inset: auto 8px calc(8px + env(safe-area-inset-bottom)); z-index: 120; max-width: 560px; max-height: min(82svh, 720px); margin-inline: auto; display: flex; flex-direction: column; border-radius: 30px; visibility: hidden; transform: translateY(calc(100% + 24px)); transition: transform 340ms var(--ease-out), visibility 0s linear 340ms; box-shadow: none; }
+.sheet.sheet[data-open] { visibility: visible; transform: none; transition: transform 620ms var(--spring-soft), visibility 0s; box-shadow: inset 0 1px 0 rgb(255 240 232 / 0.34), inset 0 0 0 1px rgb(255 226 214 / 0.10), 0 22px 60px -10px rgb(12 0 0 / 0.8); }
+.sheet.sheet { background: linear-gradient(rgb(255 226 214 / 0.10), rgb(255 226 214 / 0.04)), rgb(38 9 11 / 0.86); }
+.grip { flex-shrink: 0; display: grid; place-items: center; height: 34px; cursor: grab; touch-action: none; }
+.grip i { width: 44px; height: 5px; border-radius: 5px; background-color: rgb(255 226 214 / 0.42); }
+.body { overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 18px; }

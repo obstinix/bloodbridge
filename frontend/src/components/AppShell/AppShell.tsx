@@ -11,11 +11,12 @@ import styles from './AppShell.module.css';
 
 /** Pages that stand alone: forms with their own panel, the notice for no connection, and the widget on other people's sites. */
 const BARE = ['/login', '/register', '/sign-in', '/offline', '/widget/embed'];
-/** Pages with the top bar only. */
+/** Pages with the capsule, also for members. */
 const OPEN = ['/', '/verify'];
+const ground = { backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/film/flow.webp)` };
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-/** The top bar and the sidebar. They live above the pages, so they stay in place while pages change. */
+/** The capsule or the sidebar, and the slow dark blood behind every page. They live above the pages, so they stay in place while pages change. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = here(usePathname());
   const { me } = useSession();
@@ -26,6 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, [me]);
   return (
     <div className={bare ? undefined : styles.frame} data-side={side || undefined}>
+      {path !== '/' && path !== '/widget/embed' && <div className="flow" aria-hidden="true"><i style={ground} /><i style={ground} /></div>}
       {!bare && <TopNav />}
       {side && <DashboardSidebar me={me} />}
       {children}

@@ -1,33 +1,8 @@
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--mark) * 0.32);
-  color: var(--ink);
-  line-height: 1;
-  white-space: nowrap;
-}
-.mark { width: var(--mark); height: var(--mark); flex-shrink: 0; overflow: visible; }
-.word { font-size: calc(var(--mark) * 0.86); letter-spacing: -0.01em; }
-.word i { font-family: var(--font-display); font-weight: 400; font-size: 1.12em; color: var(--crimson-text); }
-.word b { font-family: var(--font-ui); font-weight: var(--weight-bold); }
-.mono .mark, .mono .word, .mono .word i { color: inherit; }
-
-/* The small drop falls from the crown of the arch. Once when a visit starts, and again when someone points at the logo. */
-.logo[data-logo='falling'] .drop { animation: fall 700ms cubic-bezier(0.5, 0, 0.3, 1) both; }
-@media (hover: hover) and (pointer: fine) {
-  .logo:hover .drop, a:hover > .logo .drop { animation: settle 620ms cubic-bezier(0.4, 0, 0.3, 1); }
-}
-@keyframes fall {
-  0% { transform: translateY(-34px); opacity: 0; }
-  25% { opacity: 1; }
-  68% { transform: translateY(2.5px); }
-  84% { transform: translateY(-1px); }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes settle {
-  0% { transform: none; }
-  30% { transform: translateY(-5px); }
-  66% { transform: translateY(2.5px); }
-  84% { transform: translateY(-0.8px); }
-  100% { transform: none; }
-}
+.logo { display: inline-flex; align-items: center; gap: calc(var(--mark) * 0.36); color: var(--ink); line-height: 1; white-space: nowrap; }
+.mark { width: var(--mark); height: var(--mark); flex-shrink: 0; overflow: visible; transform-origin: 50% 50%; transition: transform 900ms var(--spring); }
+.word { font-family: var(--font-ui); font-size: calc(var(--mark) * 0.76); font-weight: 650; letter-spacing: -0.025em; }
+.mono .mark, .mono .word { color: inherit; }
+/* A cell tumbles in the flow. Once when a visit starts, and a little when someone points at it. */
+.logo[data-logo='turning'] .mark { animation: tumble 1100ms var(--spring-soft) both; }
+@media (hover: hover) and (pointer: fine) { .logo:hover .mark, a:hover > .logo .mark { transform: rotate(24deg) scale(1.05); } }
+@keyframes tumble { from { transform: rotate(-150deg) scale(0.6); opacity: 0; } }

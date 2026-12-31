@@ -6,7 +6,7 @@
   padding-bottom: var(--space-4);
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -19,7 +19,7 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-small);
   color: var(--ink-body);
   display: flex;
@@ -116,7 +116,7 @@
 .cities li > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); margin-bottom: var(--space-2); }
 .cities strong { color: var(--ink); font-weight: var(--weight-semibold); }
 .cities span { color: var(--ink-muted); }
-.bar { height: 6px; border-radius: var(--radius-pill); background-color: var(--canvas); overflow: hidden; }
+.bar { height: 6px; border-radius: var(--radius-pill); background-color: var(--well); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--crimson); transition: width 700ms var(--ease-out); }
 @media (max-width: 1024px) { .rowSplit { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .statsGrid { grid-template-columns: 1fr 1fr; gap: var(--space-3); } .statsGrid > * { padding: var(--space-4); } .chartSection, .gridCard { padding: var(--space-4); } }

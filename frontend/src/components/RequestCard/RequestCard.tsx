@@ -21,9 +21,9 @@ interface RequestCardProps {
 }
 
 export default function RequestCard({ id, bloodType, unitsNeeded, urgency, hospital, location, distance, postedAt, onAccept, onViewDetails, children, className = '' }: RequestCardProps) {
-  const [edge, pill] = urgency === 'critical' ? [styles.critical, styles.urgencyCritical] : urgency === 'urgent' ? [styles.urgent, styles.urgencyUrgent] : [styles.standard, styles.urgencyStandard];
+  const pill = urgency === 'critical' ? styles.urgencyCritical : urgency === 'urgent' ? styles.urgencyUrgent : styles.urgencyStandard;
   return (
-    <article className={`${styles.card} ${edge} ${className}`}>
+    <article className={`${styles.card} ${className}`}>
       <div className={styles.topRow}>
         <div className={styles.badgeGroup}><BloodTypeBadge type={bloodType} size="md" /><span className={styles.unitsLabel}>{unitsNeeded} {unitsNeeded === 1 ? 'unit' : 'units'}</span></div>
         <span className={`${styles.urgency} ${pill}`}>{urgency}</span>

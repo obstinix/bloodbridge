@@ -7,7 +7,7 @@
 .header {
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -57,14 +57,14 @@
 
 .dayCell {
   aspect-ratio: 1;
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
   color: var(--ink-body);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-small);
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
@@ -121,7 +121,7 @@
 }
 
 .appItem {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -137,7 +137,7 @@
 }
 
 .appDate {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-body);
   font-weight: var(--weight-bold);
   color: var(--ink);
@@ -208,7 +208,7 @@
 .timelineCell {
   flex: 0 0 54px;
   height: 64px;
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   border-radius: var(--radius-md);
   display: flex;
@@ -246,7 +246,7 @@
 }
 
 .timelineDay {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-body);
   font-weight: var(--weight-bold);
   color: var(--ink);
@@ -286,7 +286,7 @@
   font-size: 2.25rem;
   font-weight: var(--weight-bold);
   color: var(--crimson-text);
-  font-style: italic;
+ 
   margin: var(--space-1) 0;
   line-height: 1;
 }

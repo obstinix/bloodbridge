@@ -7,7 +7,7 @@
 .header {
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -91,7 +91,7 @@
 .timelineMeta {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   color: var(--ink-muted);
 }
@@ -125,14 +125,14 @@
 .milestoneHeader {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-small);
   color: var(--ink-muted);
 }
 
 .progressBar {
   height: 6px;
-  background-color: var(--canvas);
+  background-color: var(--well);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -176,7 +176,7 @@
   font-size: var(--text-headline);
   font-weight: var(--weight-bold);
   color: var(--ink);
-  font-style: italic;
+ 
   line-height: 1.1;
 }
 

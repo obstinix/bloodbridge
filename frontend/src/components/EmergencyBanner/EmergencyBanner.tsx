@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import type { StockGroup } from '@/lib/api';
@@ -8,24 +8,18 @@ import { nice, plural, spoken } from '@/lib/format';
 import IconButton from '../IconButton/IconButton';
 import styles from './EmergencyBanner.module.css';
 
-export default function EmergencyBanner({ stock, seconds, onDismiss, respond }: { stock: StockGroup; seconds: number; onDismiss: () => void; respond: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  // The page moves down by the banner's own height, so it never covers anything.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const size = new ResizeObserver(() => root.style.setProperty('--banner-height', `${ref.current?.offsetHeight ?? 0}px`));
-    size.observe(ref.current!);
-    return () => { size.disconnect(); root.style.setProperty('--banner-height', '0px'); };
-  }, []);
+/** A small glass notice that grows out of a dot beside the navigation. After a while it folds back into the dot, and moves nothing on the page. */
+export default function EmergencyBanner({ stock, seconds, folded, onDismiss, onOpen, respond }: { stock: StockGroup; seconds: number; folded: boolean; onDismiss: () => void; onOpen: () => void; respond: string }) {
+  const [still, setStill] = useState(false), held = useRef(false), done = useRef(onDismiss); done.current = onDismiss;
+  // It waits while someone is on it. Afterwards the dot keeps it in reach, so nobody can miss it for being slow
+  useEffect(() => { if (folded || still) return; let left = seconds * 10; const t = setInterval(() => { if (!held.current && !document.hidden && --left <= 0) done.current(); }, 100); return () => clearInterval(t); }, [folded, still, seconds]);
+  const name = <><strong aria-hidden="true">{nice(stock.blood_group)}</strong><span className="sr">{spoken(stock.blood_group)}</span></>;
+  if (folded) return <button type="button" className={`glass ${styles.dot}`} data-banner-dot onClick={() => { setStill(true); onOpen(); }} aria-label={`Blood shortage: ${spoken(stock.blood_group)}. Show it.`}><i aria-hidden="true" /></button>;
   return (
-    <div ref={ref} className={styles.banner} role="region" data-banner aria-label="Blood shortage" style={{ '--dismiss-duration': `${seconds}s` } as React.CSSProperties}>
-      <div className={styles.left}>
-        <span><strong aria-hidden="true">{nice(stock.blood_group)}</strong><span className="sr">{spoken(stock.blood_group)}</span> is critically low, with {plural(stock.units, 'unit')} left.</span>
-        <Link href={respond} className={styles.ctaLink}>See who needs help</Link>
-      </div>
-      <IconButton label="Dismiss alert" className={styles.dismiss} onClick={onDismiss}><X size={18} aria-hidden="true" /></IconButton>
-      {/* Drains over eight seconds, pauses while someone is on the banner, then closes it. */}
-      <div className={styles.progressTrack}><div className={styles.progressBar} onAnimationEnd={onDismiss} /></div>
+    <div className={`glass ${styles.notice}`} data-bend role="region" data-banner aria-label="Blood shortage" onPointerEnter={() => { held.current = true; }} onPointerLeave={() => { held.current = false; }} onFocus={() => { held.current = true; }} onBlur={() => { held.current = false; }}>
+      <i aria-hidden="true" />
+      <p>{name} is critically low, with {plural(stock.units, 'unit')} left. <Link href={respond}>See who needs help</Link></p>
+      <IconButton label="Dismiss alert" className={styles.close} onClick={onDismiss} autoFocus={still}><X size={18} aria-hidden="true" /></IconButton>
     </div>
   );
 }

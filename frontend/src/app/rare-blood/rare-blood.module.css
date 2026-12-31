@@ -18,7 +18,7 @@
   padding-bottom: var(--space-6);
 }
 
-.heroTitle { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.heroTitle { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .heroDesc {
   font-family: var(--font-ui);
@@ -114,7 +114,7 @@
 }
 
 .select {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   border-radius: var(--radius-sm);
   height: 44px;
@@ -154,7 +154,7 @@
 }
 
 .resultCard {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
@@ -177,7 +177,7 @@
 }
 
 .resultMeta {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-muted);
 }

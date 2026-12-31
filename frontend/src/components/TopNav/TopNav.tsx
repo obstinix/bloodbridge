@@ -8,31 +8,22 @@ import * as m from 'motion/react-m';
 import { useSession } from '@/lib/session';
 import Button from '../Button/Button';
 import Logo from '../Logo/Logo';
+import Sheet from '../Sheet/Sheet';
 import { here, initials, MAIN, MORE, SIDEBAR } from './links';
 import styles from './TopNav.module.css';
 
-const SLIDE = { type: 'spring', duration: 0.38, bounce: 0.14 } as const;
+const SLIDE = { type: 'spring', duration: 0.5, bounce: 0.26 } as const;
 const Line = () => <m.span layoutId="nav-line" className={styles.line} transition={SLIDE} aria-hidden="true" />;
 
-/** Slides away while someone reads on and comes back when they turn round. Never while the keyboard is in it, a menu is open, or a banner hangs from it. */
-function useScroll(header: React.RefObject<HTMLElement | null>, pinned: boolean) {
-  const [solid, setSolid] = useState(false);
-  const [away, setAway] = useState(false);
+/** The capsule draws itself together while someone reads on, and opens again when they turn round or reach for it. */
+function useSmall() {
+  const [small, setSmall] = useState(false);
   useEffect(() => {
     let last = scrollY;
-    const move = () => {
-      const y = Math.max(0, scrollY), by = y - last;
-      setSolid(y > 8);
-      if (pinned || header.current?.contains(document.activeElement) || document.querySelector('[data-banner]')) setAway(false);
-      else if (Math.abs(by) > 6) setAway(by > 0 && y > 120);
-      if (Math.abs(by) > 6 || y < 120) last = y;
-    };
-    move();
-    addEventListener('scroll', move, { passive: true });
-    return () => removeEventListener('scroll', move);
-  }, [header, pinned]);
-  useEffect(() => { document.documentElement.dataset.nav = away ? 'away' : ''; return () => { delete document.documentElement.dataset.nav; }; }, [away]);
-  return { solid, away, back: () => setAway(false) };
+    const move = () => { const y = Math.max(0, scrollY), by = y - last; if (y < 60) setSmall(false); else if (Math.abs(by) > 8) setSmall(by > 0); if (Math.abs(by) > 8 || y < 60) last = y; };
+    move(); addEventListener('scroll', move, { passive: true }); return () => removeEventListener('scroll', move);
+  }, []);
+  return small;
 }
 
 /** Three quieter pages behind one word. It opens when pointed at or pressed, and the arrow keys move through it. */
@@ -66,8 +57,7 @@ function More({ path, line, over, open, setOpen }: { path: string; line: boolean
       {/* The first press after pointing keeps it open rather than closing what has just appeared. */}
       <button ref={button} type="button" className={styles.link} aria-expanded={open} aria-controls="more" data-here={MORE.some((l) => l.path === path) || undefined} onFocus={over}
         onClick={() => { if (hovered.current) hovered.current = false; else setOpen(!open); }}>
-        More<svg className={styles.caret} width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m1 1 4 4 4-4" /></svg>
-        {line && <Line />}
+        {line && <Line />}<span>More</span><svg className={styles.caret} width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m1 1 4 4 4-4" /></svg>
       </button>
       <div id="more" className={styles.sheet} data-open={open || undefined}>
         <ul>
@@ -78,72 +68,47 @@ function More({ path, line, over, open, setOpen }: { path: string; line: boolean
   );
 }
 
+/** The way round for visitors: one glass capsule. Members have the sidebar, so on their pages this is not shown. */
 export default function TopNav() {
-  const path = here(usePathname());
-  const { me, signOut } = useSession();
+  const path = here(usePathname()), { me, signOut } = useSession();
   // Remembering the page they were opened on closes both menus by themselves when the page changes.
-  const [openOn, setOpenOn] = useState<string>();
-  const [moreOn, setMoreOn] = useState<string>();
-  const open = openOn === path, more = moreOn === path;
-  const setOpen = (on: boolean) => setOpenOn(on ? path : undefined);
-  const setMore = React.useCallback((on: boolean) => setMoreOn(on ? path : undefined), [path]);
-  const [over, setOver] = useState<string>();
-  const header = useRef<HTMLElement>(null), menuButton = useRef<HTMLButtonElement>(null), drawer = useRef<HTMLDivElement>(null);
-  const { solid, away, back } = useScroll(header, open || more);
-
-  useEffect(() => {
-    if (!open) return;
-    drawer.current?.querySelector<HTMLElement>('a')?.focus();
-    document.body.style.overflow = 'hidden';
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenOn(undefined); menuButton.current?.focus(); } };
-    document.addEventListener('keydown', key);
-    return () => { document.body.style.overflow = ''; document.removeEventListener('keydown', key); };
-  }, [open]);
-
-  const active = path.startsWith('/dashboard') ? '/dashboard' : MORE.some((l) => l.path === path) ? 'more' : path;
-  const line = over ?? active;
+  const [openOn, setOpenOn] = useState<string>(), [moreOn, setMoreOn] = useState<string>(), open = openOn === path, more = moreOn === path;
+  const setMore = React.useCallback((on: boolean) => setMoreOn(on ? path : undefined), [path]), [over, setOver] = useState<string>(), small = useSmall();
+  const active = path.startsWith('/dashboard') ? '/dashboard' : MORE.some((l) => l.path === path) ? 'more' : path, line = over ?? active;
   // Until we know who this is, the Dashboard link is shown only in a browser that holds a session.
   const main = [...(me === null ? [] : [{ label: 'Dashboard', path: '/dashboard' }]), ...MAIN];
-  const drawerLinks = [{ label: 'Home', path: '/' }, ...(me ? SIDEBAR[me.role].flatMap((g) => g.links) : []), ...MAIN, ...MORE]
-    .filter((l, i, all) => all.findIndex((x) => x.path === l.path) === i)
-    .map((l) => ({ path: l.path, label: l.path === '/emergency' ? 'Open requests' : l.label }));
-  const action = me?.role === 'hospital' ? { label: 'Emergency request', path: '/dashboard/hospital/submit-request' } : { label: 'Open requests', path: me?.role === 'donor' ? '/dashboard/donor#requests' : '/emergency' };
+  const all = [{ label: 'Home', path: '/' }, ...(me ? SIDEBAR[me.role].flatMap((g) => g.links) : []), ...MAIN, ...MORE].filter((l, i, xs) => xs.findIndex((x) => x.path === l.path) === i).map((l) => ({ path: l.path, label: l.path === '/emergency' ? 'Open requests' : l.label }));
 
   return (
     <>
-      <header ref={header} className={styles.nav} data-solid={solid || path !== '/' || undefined} data-away={away || undefined} onFocus={back}>
-        <m.div layoutRoot className={styles.container}>
+      <header className={styles.nav}>
+        <m.div layoutRoot className={`glass ${styles.capsule}`} data-bend data-small={(small && !more && !open) || undefined}>
           <Link href="/" className={styles.logo}><Logo intro /></Link>
           <nav className={styles.menu} aria-label="Main" onPointerLeave={() => setOver(undefined)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(undefined); }}>
             {main.map((l) => (
               <Link key={l.path} href={l.path} className={`${styles.link} ${me === undefined && l.path === '/dashboard' ? styles.member : ''}`} aria-current={active === l.path ? 'page' : undefined}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setOver(l.path)} onFocus={() => setOver(l.path)}>
-                {l.label}{line === l.path && <Line />}
+                {line === l.path && <Line />}<span>{l.label}</span>
               </Link>
             ))}
             <More path={path} line={line === 'more'} over={() => setOver('more')} open={more} setOpen={setMore} />
           </nav>
           <div className={styles.actions}>
-            {me ? <>
-              <Button size="sm" href={action.path} className={styles.wide}>{action.label}</Button>
-              <Link href="/dashboard/settings" className={styles.avatar}><span aria-hidden="true">{initials(me.name)}</span><span className="sr">Settings for {me.name}</span></Link>
-            </> : me === null ? <>
-              <Link href="/login" className={`${styles.signIn} ${styles.wide}`}>Sign in</Link>
-              <Button size="sm" href="/register">Register</Button>
-            </> : <span className={styles.unknown} aria-hidden="true"><i /><i /></span>}
-            <button ref={menuButton} type="button" className={styles.hamburger} onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu">
-              <span /><span /><span />
-            </button>
+            {me ? <Link href="/dashboard/settings" className={styles.avatar}><span aria-hidden="true">{initials(me.name)}</span><span className="sr">Settings for {me.name}</span></Link>
+              : me === null ? <>
+                <Link href="/login" className={`${styles.link} ${styles.wide}`}><span>Sign in</span></Link>
+                <Button size="sm" href="/register">Register</Button>
+              </> : <span className={styles.unknown} aria-hidden="true"><i /></span>}
+            <button type="button" className={styles.hamburger} onClick={() => setOpenOn(open ? undefined : path)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu"><span /><span /></button>
           </div>
         </m.div>
       </header>
-      <div className={styles.scrim} data-open={open || undefined} onClick={() => setOpen(false)} />
-      <div id="menu" ref={drawer} className={styles.drawer} data-open={open || undefined} inert={!open}>
-        <nav aria-label="Menu" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }}>
-          {[...drawerLinks, ...(me === null ? [{ label: 'Sign in', path: '/login' }] : [])].map((l, i) => <Link key={l.path} href={l.path} className={styles.drawerLink} style={{ '--i': i } as React.CSSProperties} aria-current={path === l.path ? 'page' : undefined}>{l.label}</Link>)}
+      <Sheet id="menu" label="Menu" open={open} onClose={() => setOpenOn(undefined)}>
+        <nav className={styles.list} aria-label="All pages" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpenOn(undefined); }}>
+          {[...all, ...(me === null ? [{ label: 'Sign in', path: '/login' }, { label: 'Become a donor', path: '/register' }] : [])].map((l) => <Link key={l.path} href={l.path} aria-current={path === l.path ? 'page' : undefined}>{l.label}</Link>)}
+          {me && <button type="button" onClick={() => { setOpenOn(undefined); void signOut(); }}>Sign out</button>}
         </nav>
-        {me && <button type="button" className={styles.signOut} onClick={() => { setOpen(false); void signOut(); }}>Sign out</button>}
-      </div>
+      </Sheet>
     </>
   );
 }

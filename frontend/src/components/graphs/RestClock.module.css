@@ -8,4 +8,4 @@
 .hand circle { fill: var(--ink); }
 .drop { fill: var(--ink); stroke: var(--canvas-raised); stroke-width: 2; paint-order: stroke; }
 .next { fill: var(--canvas-raised); stroke: var(--status-adequate); stroke-width: 3; }
-.big { font-family: var(--font-display); font-style: italic; font-size: 46px; fill: var(--ink); }
+.big { font-family: var(--font-display); font-size: 46px; fill: var(--ink); }

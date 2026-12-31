@@ -7,7 +7,7 @@
 .header {
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -71,7 +71,7 @@
 }
 
 .metricValue {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-body);
   font-weight: var(--weight-bold);
   color: var(--ink);
@@ -106,7 +106,7 @@
 }
 
 .textarea {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
@@ -183,7 +183,7 @@
 }
 
 .reminderMeta {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--ink-subtle);
 }
@@ -195,7 +195,7 @@
 .cardBody { flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
 .metrics { display: grid; grid-template-columns: auto auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
 .cardActions { flex-wrap: wrap; }
-.reminderText strong { font-family: var(--font-mono); color: var(--ink); }
+.reminderText strong { font-variant-numeric: tabular-nums; color: var(--ink); }
 .clear, .problem { padding: var(--space-6) 0; color: var(--ink-muted); }
 .problem { padding: 0; color: var(--crimson-text); }
 @media (max-width: 600px) { .alertsGrid { grid-template-columns: minmax(0, 1fr); } }

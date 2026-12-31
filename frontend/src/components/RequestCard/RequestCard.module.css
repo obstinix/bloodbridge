@@ -2,7 +2,7 @@
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -10,21 +10,8 @@
   transition: border-color var(--duration-base) var(--ease-out),
               box-shadow var(--duration-base) var(--ease-out),
               transform var(--duration-base) var(--ease-out);
-  border-left: 3px solid transparent;
 }
 
-/* Left Accent borders */
-.critical {
-  border-left-color: var(--status-critical);
-}
-
-.urgent {
-  border-left-color: var(--status-low);
-}
-
-.standard {
-  border-left-color: var(--status-adequate);
-}
 
 .topRow {
   display: flex;
@@ -39,13 +26,14 @@
 }
 
 .unitsLabel {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-small);
   font-weight: var(--weight-bold);
   color: var(--ink);
 }
 
-.urgency { font-size: var(--text-small); font-weight: var(--weight-semibold); text-transform: capitalize; }
+.urgency { display: inline-flex; align-items: center; gap: 7px; font-size: var(--text-small); font-weight: var(--weight-semibold); text-transform: capitalize; }
+.urgency::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background-color: currentColor; }
 
 .urgencyCritical { color: var(--crimson-text); }
 
@@ -87,7 +75,7 @@
 }
 
 .postedTime {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-micro);
   color: var(--ink-subtle);
 }

@@ -12,7 +12,7 @@
   padding-bottom: var(--space-4);
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -57,7 +57,7 @@
 }
 
 .select {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   border-radius: var(--radius-sm);
   height: 40px;
@@ -72,7 +72,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-2);
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
@@ -82,18 +82,18 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-body);
   cursor: pointer;
 }
 
 .codeArea {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-muted);
   resize: none;
@@ -125,7 +125,7 @@
   border: 1px dashed var(--hairline-strong);
   border-radius: var(--radius-md);
   padding: var(--space-4);
-  background-color: var(--canvas);
+  background-color: var(--well);
   display: flex;
   justify-content: center;
   align-items: center;

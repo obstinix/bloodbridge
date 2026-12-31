@@ -39,7 +39,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   color: var(--ink-muted);
 }
@@ -70,5 +70,5 @@
 .grid { list-style: none; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .locked { opacity: 1; filter: none; }
 .locked .iconWrapper { opacity: 0.5; }
-.progress { margin-top: auto; font-family: var(--font-mono); font-size: var(--text-micro); color: var(--ink-muted); }
+.progress { margin-top: auto; font-variant-numeric: tabular-nums; font-size: var(--text-micro); color: var(--ink-muted); }
 .unlocked .progress { color: var(--status-adequate); }

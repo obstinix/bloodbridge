@@ -50,7 +50,7 @@ const ACTIONS: Record<Role | 'visitor', (c: City) => { label: string; href: stri
 function Detail({ city, role, arcs, setArcs, others, close }: { city: City; role: Role | 'visitor'; arcs: boolean; setArcs: (on: boolean) => void; others: number; close: () => void }) {
   const [first, second] = ACTIONS[role](city);
   return (
-    <section className={styles.detail} aria-labelledby="city">
+    <section className={`glass ${styles.detail}`} aria-labelledby="city">
       <header><h2 id="city">{city.city}</h2><IconButton label="Close details" onClick={close}><X size={18} aria-hidden="true" /></IconButton></header>
       <div className={styles.detailBody}>
         {city.hospitals.map((h) => (

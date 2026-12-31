@@ -13,7 +13,7 @@
 }
 
 .th {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border-bottom: 1px solid var(--hairline-mid);
   padding: var(--space-3) var(--space-4);
   font-family: var(--font-ui);
@@ -87,8 +87,8 @@
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--hairline-mid);
-  background-color: var(--canvas);
-  font-family: var(--font-mono);
+  background-color: var(--well);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-micro);
   color: var(--ink-muted);
 }

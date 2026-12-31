@@ -1,12 +1,12 @@
 .button {
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   color: var(--ink-muted);
-  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), transform 140ms var(--ease-out);
+  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast), transform 460ms var(--spring);
 }
 .framed { border: 1px solid var(--hairline-mid); background-color: var(--canvas-raised); color: var(--ink-body); }
 .button svg { transition: transform 160ms var(--ease-out); }

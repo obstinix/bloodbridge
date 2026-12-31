@@ -2,7 +2,7 @@
   margin-bottom: var(--space-6);
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -92,7 +92,7 @@
 .timelineHeader {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   color: var(--ink-muted);
 }
@@ -120,10 +120,10 @@
 }
 
 .alertItem {
-  border-left: 3px solid var(--status-critical);
-  background-color: var(--canvas);
+  
+  background-color: var(--well);
   padding: var(--space-3);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -132,7 +132,7 @@
 .alertHeader {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: var(--weight-bold);
 }
@@ -204,6 +204,6 @@
 .tabBtn:active { color: var(--crimson-text); }
 .tabBtn:focus-visible { outline-offset: -3px; }
 .tabLine { position: absolute; inset: auto 0 0; height: 2px; background-color: var(--crimson); }
-.tabCount { font-family: var(--font-mono); font-size: var(--text-caption); font-weight: 400; color: var(--ink-subtle); }
+.tabCount { font-variant-numeric: tabular-nums; font-size: var(--text-caption); font-weight: 400; color: var(--ink-subtle); }
 @media (hover: hover) and (pointer: fine) { .tabBtn:hover { color: var(--ink); } }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }

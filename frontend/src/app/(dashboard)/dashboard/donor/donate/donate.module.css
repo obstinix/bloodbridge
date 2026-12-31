@@ -7,7 +7,7 @@
 .header {
 }
 
-.title { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
+.title { font-family: var(--font-display); font-weight: 400; font-size: var(--text-page); line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); }
 
 .subtitle {
   font-family: var(--font-ui);
@@ -52,7 +52,7 @@
 }
 
 .requestItem {
-  background-color: var(--canvas);
+  background-color: var(--well);
   border: 1px solid var(--hairline-mid);
   border-radius: var(--radius-md);
   padding: var(--space-4);
@@ -77,7 +77,7 @@
 }
 
 .requestMeta {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--ink-muted);
 }
@@ -114,7 +114,7 @@
 .requestInfo { flex: 1 1 240px; }
 .requestMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .quiet { font-size: var(--text-small); color: var(--ink-muted); }
-.wait { padding: var(--space-4); border: 1px solid var(--hairline-mid); border-left: 3px solid var(--status-low); border-radius: var(--radius-lg); background-color: var(--canvas-raised); font-size: var(--text-small); }
+.wait { padding: var(--space-4); border: 1px solid var(--hairline-mid);  border-radius: var(--radius-lg); background-color: var(--canvas-raised); font-size: var(--text-small); }
 .formSection { height: auto; align-self: start; }
 .successBox { margin: 0; }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }

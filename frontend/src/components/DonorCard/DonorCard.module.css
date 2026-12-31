@@ -3,46 +3,48 @@
 .scene { position: relative; width: 100%; aspect-ratio: 1.586; perspective: 1100px; }
 .body { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
 
-/* The edge: thin layers, one behind the other, which only show when the card turns. */
-.slice { position: absolute; inset: 0; border-radius: 4cqw; background-color: #5d1423; }
-.slice:first-child { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); }
-.slice:nth-child(3) { background-color: #7c1a2e; }
+/* A thick slab of clear glass, tinted red. The edge is made of layers, one behind the other, which show when the card turns. */
+.slice { position: absolute; inset: 0; border-radius: 6cqw; background-color: rgb(176 18 44 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 170 160 / 0.30); }
+.slice:first-child { background-color: #6E0A1E; box-shadow: 0 30px 60px -18px rgb(50 6 6 / 0.62), 0 8px 20px -8px rgb(50 6 6 / 0.5); }
+.slice:last-child { box-shadow: inset 0 0 0 1px rgb(255 214 205 / 0.55); }
 
-.face { position: absolute; inset: 0; overflow: hidden; border-radius: 4cqw; border: 1px solid #34282a; backface-visibility: hidden; font-size: 3.1cqw; color: #BFBAB4; text-align: left; }
-.front { background-color: #151112; transform: translateZ(2.6px); }
-.back { display: grid; grid-template-columns: 54cqw 1fr; align-items: center; gap: 4cqw; padding: 4.5cqw; background-color: #1c1618; transform: rotateY(180deg) translateZ(2.6px); }
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: 6cqw; backface-visibility: hidden; font-size: 3.6cqw; color: #FFE4DC; text-align: left; }
+.front { transform: translateZ(5.6px); background: radial-gradient(90% 120% at 12% 0%, rgb(255 120 110 / 0.40), transparent 55%), radial-gradient(70% 90% at 100% 100%, rgb(70 0 12 / 0.75), transparent 70%), linear-gradient(150deg, #C31F3B, #8B0C27 58%, #6A081D); box-shadow: inset 0 1.5px 0 rgb(255 232 226 / 0.75), inset 1.5px 0 0 rgb(255 200 190 / 0.35), inset 0 -2px 2px rgb(60 0 10 / 0.5), inset 0 0 5cqw rgb(255 130 120 / 0.28); }
+.back { display: grid; grid-template-columns: 54cqw 1fr; align-items: center; gap: 4cqw; padding: 4.5cqw; transform: rotateY(180deg) translateZ(5.6px); background: linear-gradient(210deg, #A8152F, #6A081D); box-shadow: inset 0 1.5px 0 rgb(255 232 226 / 0.6), inset 0 0 5cqw rgb(255 130 120 / 0.2); }
 
-.brand { position: absolute; top: 5cqw; left: 5.5cqw; --mark: 6cqw !important; }
-.example { position: absolute; bottom: 5cqw; right: 5.5cqw; font-size: max(11px, 3cqw); color: #BFBAB4; }
-.emblem { position: absolute; top: 4cqw; right: 3cqw; width: 46cqw; height: 46cqw; }
-.emblem svg { width: 100%; height: 100%; display: block; }
-.group { position: absolute; top: 15.5cqw; left: 0; right: 0; font-family: var(--font-display); font-style: italic; font-size: 14.5cqw; line-height: 1; letter-spacing: -0.03em; text-align: center; }
-.who { position: absolute; left: 5.5cqw; top: 21cqw; width: 48cqw; }
-.name { display: block; font-family: var(--font-display); font-weight: 400; font-size: 8.4cqw; line-height: 1.02; color: #F4F0EC; overflow-wrap: anywhere; }
-.name[data-long] { font-size: 6cqw; }
-.status { display: block; margin-top: 2cqw; font-size: max(11px, 3.3cqw); }
-.status[data-met] { color: #3FBF76; }
-.facts { position: absolute; left: 5.5cqw; bottom: 5cqw; display: flex; gap: 6cqw; font-family: var(--font-mono); }
-.facts dt { font-family: var(--font-ui); font-size: max(10px, 2.7cqw); color: #98928C; }
-.facts dd { font-size: max(10.5px, 3.1cqw); color: #F4F0EC; white-space: nowrap; }
+.brand { position: absolute; top: 6cqw; left: 6.5cqw; --mark: 6.4cqw !important; color: #FFF3EE !important; }
+.example { position: absolute; top: 6.8cqw; right: 33cqw; font-size: max(11px, 3.1cqw); font-weight: 600; color: #FFE4DC; }
+/* The chamber, let into the glass: a dark inner edge above and a bright one below */
+.window { position: absolute; top: 6cqw; bottom: 6cqw; right: 6cqw; width: 23cqw; overflow: hidden; border-radius: 12cqw; background: radial-gradient(90% 60% at 40% 20%, #FFF6EE, #F0D9C9 60%, #DDB9A6); box-shadow: inset 0 1.2cqw 2.4cqw rgb(110 30 24 / 0.55), inset 0 -0.6cqw 1cqw rgb(255 255 255 / 0.75), 0 1px 0 rgb(255 200 190 / 0.7); }
+.window :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.window canvas { opacity: 0; } .window[data-live] canvas { opacity: 1; } .window[data-live] img { opacity: 0; }
+.window::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, rgb(255 255 255 / 0.55) 4%, transparent 26%, transparent 82%, rgb(255 255 255 / 0.28)); }
+.who { position: absolute; left: 6.5cqw; top: 19.5cqw; width: 58cqw; }
+.name { display: block; font-family: var(--font-display); font-weight: 400; font-size: 9.2cqw; line-height: 1; color: #FFF8F4; overflow-wrap: anywhere; }
+.name[data-long] { font-size: 6.6cqw; }
+.status { display: block; margin-top: 1.6cqw; font-size: max(11.5px, 3.5cqw); }
+.group { position: absolute; left: 6.5cqw; bottom: 5cqw; font-size: 11.5cqw; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: #FFF8F4; }
+.facts { position: absolute; right: 33cqw; bottom: 5.6cqw; display: flex; gap: 5cqw; text-align: left; }
+.facts dt { font-size: max(10.5px, 2.8cqw); color: #FFD3C9; }
+.facts dd { font-size: max(11px, 3.2cqw); font-weight: 600; color: #FFF8F4; white-space: nowrap; }
 
-.shine { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0.02) 56%, transparent 62%); opacity: 0; transition: opacity 220ms; }
+.shine { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 36%, rgb(255 236 230 / 0.30) 47%, rgb(255 236 230 / 0.06) 56%, transparent 62%); opacity: 0.35; transition: opacity 220ms; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .scene:hover .shine { opacity: 1; } }
 
-.field { display: grid; place-items: center; width: 54cqw; height: 54cqw; padding: 3cqw; border-radius: 2cqw; background-color: #F8F6F4; }
+.field { display: grid; place-items: center; width: 54cqw; height: 54cqw; padding: 3cqw; border-radius: 4cqw; background-color: #F8F6F4; }
 .field svg { width: 100%; height: 100%; display: block; }
 .noCode { padding: 4cqw; font-size: max(12px, 3.6cqw); color: #6B6560; text-align: center; }
 .about { display: grid; align-content: center; gap: 2cqw; min-width: 0; font-size: max(10.5px, 2.8cqw); line-height: 1.35; }
-.about strong { font-size: max(12px, 3.8cqw); line-height: 1.2; font-weight: 600; color: #F4F0EC; }
+.about strong { font-size: max(12px, 3.8cqw); line-height: 1.2; font-weight: 600; color: #FFF8F4; }
 .serial { margin-top: 1cqw; font-family: var(--font-mono); font-size: max(10.5px, 2.9cqw); color: #F4F0EC; }
 
-.turn { position: absolute; inset: 0; z-index: 1; border-radius: 4cqw; cursor: grab; touch-action: pan-y; user-select: none; }
+.turn { position: absolute; inset: 0; z-index: 1; border-radius: 6cqw; cursor: grab; touch-action: pan-y; user-select: none; }
 .turn:active { cursor: grabbing; }
-.turn:focus-visible { border-radius: 4cqw; outline-offset: 5px; }
+.turn:focus-visible { border-radius: 6cqw; outline-offset: 5px; }
 .problem { font-size: var(--text-small); color: var(--crimson-text); }
 
 /* Both sides, one above the other, out of sight, for the picture. */
-.copy { position: fixed; left: -2000px; top: 0; display: grid; gap: 20px; width: 460px; padding: 20px; background-color: #080808; }
+.copy { position: fixed; left: -2000px; top: 0; display: grid; gap: 20px; width: 460px; padding: 20px; background-color: #1C0405; }
 .copy .face { position: relative; inset: auto; width: 420px; height: 265px; container-type: inline-size; transform: none; backface-visibility: visible; }
 
 /* Less motion: the sides change places with a short fade, and nothing leans or turns. */
@@ -53,5 +55,4 @@
   .scene[data-side='front'] .back, .scene[data-side='back'] .front { opacity: 0; }
 }
 /* The drawing tool sets this typeface lower than browsers do. */
-.copy .group { top: 7.8cqw; }
 .copy .brand > span { position: relative; top: -2.4cqw; }

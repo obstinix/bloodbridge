@@ -1,75 +1,64 @@
+/* Every button is a capsule. The main one is red glass with a light that drifts inside it. */
 .btn {
-  --from: 0;
+  --px: 50%;
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0;
+  border-radius: 99px;
+  font-weight: 620;
+  letter-spacing: -0.005em;
   text-align: center;
-  transition: color 200ms, border-color 200ms, background-color 200ms, transform 140ms var(--ease-out), translate 200ms var(--ease-out);
+  transition: color 200ms, background-color 200ms, box-shadow 260ms, opacity 200ms, scale 520ms var(--spring), translate 420ms var(--spring-soft);
 }
-.btn:active { transform: scale(0.97); }
-.btn:disabled { opacity: 0.38; cursor: default; }
-.btn[aria-busy] { cursor: progress; }
+.btn:active:not(:disabled) { scale: 0.955; transition-duration: 200ms, 200ms, 260ms, 200ms, 90ms, 420ms; }
+.btn:disabled { opacity: 0.42; cursor: default; }
+.btn[aria-busy] { opacity: 1; cursor: progress; }
 .magnetic { will-change: translate; }
 
-/* Liquid. A tall body with a curved surface waits below the edge. It comes up tilted from the pointer's side, then lies level. */
-.primary, .danger, .outline, .secondary { overflow: hidden; }
-.primary::before, .danger::before, .outline::before, .secondary::before {
+.primary, .danger { overflow: hidden; color: #FFF6F2; background: linear-gradient(#D92B45, #A70F2B); box-shadow: inset 0 1px 0 rgb(255 226 218 / 0.55), inset 0 -10px 16px -10px rgb(70 0 10 / 0.75), 0 10px 26px -10px rgb(120 4 26 / 0.7); }
+.primary::before, .danger::before {
   content: '';
   position: absolute;
-  inset: -24px -14% -90%;
+  inset: -60% -20%;
   z-index: -1;
-  border-radius: 50% 50% 0 0 / 14px 14px 0 0;
-  background-color: var(--fill);
-  transform: translateY(100%);
-  transition: transform 260ms var(--ease-out);
+  background: radial-gradient(42% 60% at var(--px) 74%, rgb(255 122 104 / 0.62), transparent 72%), radial-gradient(30% 46% at 78% 20%, rgb(255 180 150 / 0.26), transparent 70%);
+  animation: glide 9s ease-in-out infinite alternate;
+  transition: opacity 300ms;
+  opacity: 0.8;
 }
-.primary, .danger { --fill: var(--crimson-deep); background-color: var(--crimson); color: var(--ink-on-crimson); }
-.outline { --fill: var(--crimson); border-color: var(--crimson); color: var(--crimson-text); }
-.secondary { --fill: var(--hairline-strong); background-color: var(--canvas-high); border-color: var(--hairline-strong); color: var(--ink); }
+.danger { background: linear-gradient(#B3142E, #7C0A20); }
 
-.ghost, .link { color: var(--ink); }
-.link { justify-content: flex-start; min-height: 28px; padding: 0; gap: 8px; font-size: var(--text-small); font-weight: var(--weight-semibold); text-align: left; color: var(--crimson-text); }
+.outline, .secondary { color: var(--ink); background: linear-gradient(rgb(255 232 222 / 0.15), rgb(255 232 222 / 0.06)), rgb(44 10 12 / 0.36); box-shadow: inset 0 1px 0 rgb(255 240 232 / 0.38), inset 0 0 0 1px rgb(255 228 218 / 0.24); }
+.outline { backdrop-filter: blur(14px) saturate(150%); }
+.secondary { background: linear-gradient(rgb(255 232 222 / 0.13), rgb(255 232 222 / 0.06)), var(--canvas-high); }
+:global([data-light]) :is(.outline, .secondary) { background: linear-gradient(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.28)); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(96 40 28 / 0.26); }
 
-/* The line under the words is drawn from the left, and leaves to the right. */
+.ghost { color: var(--ink); }
+.link { justify-content: flex-start; min-height: 28px; gap: 8px; font-size: var(--text-body); text-align: left; color: var(--crimson-text); }
 .words { position: relative; }
-.ghost .words::after, .link .words::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -3px;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: 100% 50%;
-  transition: transform 240ms var(--ease-out);
-}
-.arrow { flex-shrink: 0; transition: transform 200ms var(--ease-out); }
+.ghost .words::after, .link .words::after { content: ''; position: absolute; inset: auto 0 -3px; height: 1px; background-color: currentColor; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 300ms var(--ease-out); }
+.arrow { flex-shrink: 0; transition: transform 500ms var(--spring); }
 
-.sm { height: 36px; padding: 0 16px; font-size: 13px; }
-.md { height: 48px; padding: 0 26px; font-size: var(--text-small); }
-.lg { height: 56px; padding: 0 34px; font-size: var(--text-body); }
+.sm { height: 38px; padding: 0 18px; font-size: 15px; }
+.md { height: 48px; padding: 0 26px; font-size: var(--text-body); }
+.lg { height: 58px; padding: 0 32px; font-size: 17px; }
 .fullWidth { width: 100%; }
 
 @media (hover: hover) and (pointer: fine) {
-  /* A keyframe, because the side is only known at the moment the pointer arrives */
-  .btn:hover:not(:disabled)::before { transform: none; animation: pour 260ms var(--ease-out); }
-  .outline:hover:not(:disabled) { color: var(--ink-on-crimson); }
+  .primary:hover:not(:disabled), .danger:hover:not(:disabled) { scale: 1.028; box-shadow: inset 0 1px 0 rgb(255 232 224 / 0.75), inset 0 -10px 16px -10px rgb(70 0 10 / 0.6), 0 16px 36px -10px rgb(150 8 34 / 0.8); }
+  .primary:hover::before, .danger:hover::before { opacity: 1; }
+  .outline:hover:not(:disabled), .secondary:hover:not(:disabled) { scale: 1.02; box-shadow: inset 0 1px 0 rgb(255 240 232 / 0.6), inset 0 0 0 1px rgb(255 228 218 / 0.46); }
+  .btn:active:hover:not(:disabled) { scale: 0.955; }
   .ghost:hover:not(:disabled) .words::after, .link:hover:not(:disabled) .words::after { transform: none; transform-origin: 0 50%; }
-  .btn:hover .arrow { transform: translateX(4px); }
+  .btn:hover .arrow { transform: translateX(5px); }
 }
-/* A finger or a key has no side to come from, so the press itself fills it. */
-.primary:active:not(:disabled), .danger:active:not(:disabled) { background-color: var(--crimson-deep); }
-.outline:active:not(:disabled) { background-color: var(--crimson); color: var(--ink-on-crimson); }
 .ghost:active .words::after, .link:active .words::after, .ghost:focus-visible .words::after, .link:focus-visible .words::after { transform: none; }
+.btn:focus-visible { outline-offset: 4px; }
 
-.loader { width: 16px; height: 16px; border: 2px solid currentColor; border-bottom-color: transparent; border-radius: 50%; animation: rotation 700ms linear infinite; }
-@keyframes pour { from { transform: translateY(74%) rotate(calc(var(--from) * -16deg)); } }
+.loader { width: 18px; height: 18px; border: 2.5px solid currentColor; border-bottom-color: transparent; border-radius: 50%; animation: rotation 800ms linear infinite; }
+@keyframes glide { from { transform: translate3d(-9%, 4%, 0); } to { transform: translate3d(12%, -5%, 0); } }
 @keyframes rotation { to { transform: rotate(360deg); } }
-
 @media (max-width: 400px) { .lg { padding-inline: 24px; } }

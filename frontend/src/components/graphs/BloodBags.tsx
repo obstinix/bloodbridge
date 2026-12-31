@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { StockGroup } from '@/lib/api';
-import { family, HEX } from '@/lib/blood';
+import { BLOOD } from '@/lib/blood';
 import { ago, GROUPS, nice, plural, spoken } from '@/lib/format';
 import BloodTypeBadge from '../BloodTypeBadge/BloodTypeBadge';
 import { Choices } from '../Chip/Chip';
@@ -25,7 +25,7 @@ export function Bag({ group, units, target }: { group: StockGroup['blood_group']
       <g clipPath={`url(#${id})`}>
         <g className={graph.rise}><g className={styles.level} style={{ transform: `translateY(${level}px)` }}>
           {/* Twice as wide as the bag, so the surface can drift by one wave and start again */}
-          {units > 0 && <path className={styles.liquid} fill={HEX[family(group)]} d="M-100 0Q-87.500-3.500-75 0T-50 0T-25 0T0 0T25 0T50 0T75 0T100 0T125 0T150 0T175 0T200 0V140H-100Z" />}
+          {units > 0 && <path className={styles.liquid} fill={BLOOD} d="M-100 0Q-87.500-3.500-75 0T-50 0T-25 0T0 0T25 0T50 0T75 0T100 0T125 0T150 0T175 0T200 0V140H-100Z" />}
         </g></g>
       </g>
       {/* The marks at 20 and 40 percent, and the target */}

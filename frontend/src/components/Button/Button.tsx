@@ -5,7 +5,7 @@ import Link from 'next/link';
 import styles from './Button.module.css';
 
 interface ButtonProps {
-  /** `link` reads as part of the text. Every other kind is a box. */
+  /** `link` reads as part of the text. Every other kind is a capsule. */
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'link';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
@@ -28,10 +28,10 @@ interface ButtonProps {
 
 const PULL = 6;
 
-/** The fill rises from the side the pointer came in, and settles level. */
+/** The light inside the glass goes to where the pointer is. */
 const enter = (e: React.PointerEvent<HTMLElement>) => {
   const box = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--from', String(Math.max(-1, Math.min(1, ((e.clientX - box.left) / box.width) * 2 - 1)).toFixed(2)));
+  e.currentTarget.style.setProperty('--px', `${Math.round(((e.clientX - box.left) / box.width) * 100)}%`);
 };
 const pull = (e: React.PointerEvent<HTMLElement>) => {
   if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -43,7 +43,7 @@ const release = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.
 export default function Button({ variant = 'primary', size = 'md', loading = false, disabled = false, onClick, type = 'button', href, arrow = false, magnetic = false, autoFocus, children, className = '', fullWidth = false, ...aria }: ButtonProps) {
   const shared = {
     className: [styles.btn, styles[variant], variant === 'link' ? '' : styles[size], fullWidth ? styles.fullWidth : '', magnetic ? styles.magnetic : '', className].filter(Boolean).join(' '),
-    onClick, onPointerEnter: enter, ...(magnetic ? { onPointerMove: pull, onPointerLeave: release } : {}), ...aria,
+    onClick, onPointerMove: magnetic ? (e: React.PointerEvent<HTMLElement>) => { enter(e); pull(e); } : enter, ...(magnetic ? { onPointerLeave: release } : {}), ...aria,
   };
   const inside = <><span className={styles.words}>{children}</span>{arrow && <svg className={styles.arrow} width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 5h14M11 1l4 4-4 4" /></svg>}</>;
   if (href) return <Link href={href} {...shared}>{inside}</Link>;
