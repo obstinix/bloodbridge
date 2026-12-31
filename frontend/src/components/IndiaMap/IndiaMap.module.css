@@ -1,14 +1,45 @@
-.map { display: block; width: 100%; height: 100%; }
-.world { transition: transform 700ms var(--ease-in-out); }
-.land path { fill: var(--canvas-high); stroke: var(--hairline-strong); stroke-width: 0.8; }
-.place { cursor: pointer; outline: none; --tone: var(--status-surplus); }
-.dot { fill: var(--tone); fill-opacity: 0.65; stroke: var(--tone); stroke-width: 1.5; transition: fill-opacity var(--duration-base); }
-.place text { font-family: var(--font-ui); font-weight: 600; fill: var(--ink); stroke: var(--canvas); paint-order: stroke; pointer-events: none; }
-.on .dot { fill-opacity: 1; stroke: var(--ink); }
-@media (hover: hover) and (pointer: fine) {
-.place:hover .dot { fill-opacity: 1; stroke: var(--ink); } }
-.place:focus-visible .dot { fill-opacity: 1; stroke: var(--ink); stroke-width: 3; }
+.map { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.map:not([data-ready]) { visibility: hidden; }
+.map[data-near] { touch-action: none; }
+.map[data-held], .map[data-held] * { cursor: grabbing !important; }
+.map:focus-visible { outline-offset: -3px; }
+.sheet { position: absolute; inset: 0; width: 100%; height: 100%; }
+.land path { fill: var(--canvas-high); stroke: var(--hairline-strong); stroke-width: 0.8; transition: fill 160ms; }
+.leader { fill: none; stroke: var(--ink-subtle); stroke-width: 1; }
+.arc { fill: none; stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.km { position: absolute; top: 0; left: 0; padding: 1px 6px; border-radius: var(--radius-sm); background-color: var(--canvas); font-family: var(--font-mono); font-size: var(--text-caption); color: var(--ink); white-space: nowrap; pointer-events: none; }
 
-.place text { font-size: calc(13px * var(--shrink)); }
-/* The drawing is half the size on a phone, so its lettering has to be larger to be read. */
-@media (max-width: 900px) { .place text { font-size: calc(24px * var(--shrink)); } }
+/* A round target of 40px. Markers are kept at least that far apart. */
+.place { position: absolute; top: -20px; left: -20px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+.place:focus-visible { outline-offset: -2px; border-radius: 50%; }
+.mark { overflow: visible; --tone: var(--status-surplus); }
+.drop, .centre { transition: scale 180ms var(--ease-out); }
+.mark[data-level='critical'] { --tone: var(--status-critical); }
+.mark[data-level='urgent'] { --tone: var(--status-low); }
+.mark[data-level='routine'] { --tone: var(--status-adequate); }
+/* Each level has its own outline, so it can be told apart without its colour. */
+.core { fill: var(--tone); }
+.outer { fill: var(--canvas); stroke: var(--ink); stroke-width: 1.2; }
+.dashed { fill: var(--canvas); stroke: var(--tone); stroke-width: 1; stroke-dasharray: 2.2 1.5; }
+.mark[data-level='routine'] .core { fill: var(--canvas); stroke: var(--tone); stroke-width: 1.9; }
+.mark[data-level='calm'] .core { fill: var(--canvas); stroke: var(--ink-subtle); stroke-width: 1.3; }
+.centre circle { fill: var(--canvas); stroke: var(--ink); stroke-width: 1.3; }
+.centre .dot { fill: var(--ink); stroke: none; }
+.label { position: absolute; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--canvas), 0 0 3px var(--canvas), 0 1px 2px var(--canvas); }
+.label[data-label='left'] { right: 38px; top: 11px; }
+.label[data-label='right'] { left: 38px; top: 11px; }
+.label[data-label='below'] { top: 36px; left: 50%; transform: translateX(-50%); }
+.label[data-label='above'] { bottom: 38px; left: 50%; transform: translateX(-50%); }
+.label[data-label='none'] { visibility: hidden; }
+.place[data-over] .drop, .place[data-over] .centre, .place[aria-pressed='true'] .drop { scale: 1.22; }
+.place[aria-pressed='true'] { background: radial-gradient(circle, var(--crimson-ghost-strong) 30%, transparent 70%); }
+.place:active .drop { scale: 0.92; }
+
+.state, .tip { position: absolute; top: 0; left: 0; pointer-events: none; white-space: nowrap; }
+.state { padding: 3px 8px; border-radius: var(--radius-sm); background-color: var(--canvas-overlay); font-size: var(--text-caption); color: var(--ink-body); opacity: 0; }
+.state[data-on='true'] { opacity: 1; }
+.tip { z-index: 3; display: grid; gap: 2px; max-width: 260px; padding: 8px 12px; border: 1px solid var(--hairline-strong); border-radius: var(--radius-md); background-color: var(--canvas-overlay); font-size: var(--text-caption); color: var(--ink-body); white-space: normal; width: max-content; }
+.tip strong { font-size: var(--text-small); color: var(--ink); }
+.tools { position: absolute; left: var(--space-4); top: var(--space-4); z-index: 2; display: grid; gap: 6px; cursor: default; }
+
+@media (hover: hover) and (pointer: fine) { .land path:hover { fill: #2c2628; } }

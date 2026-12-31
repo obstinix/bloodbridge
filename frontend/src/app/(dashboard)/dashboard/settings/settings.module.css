@@ -96,57 +96,6 @@
   color: var(--ink-muted);
 }
 
-/* Custom CSS Toggle Switch */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 48px;
-  height: 24px;
-}
-
-.switch input {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background-color: var(--canvas-high);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-pill);
-  transition: background-color var(--duration-base) var(--ease-out);
-}
-
-.slider::before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 3px;
-  bottom: 3px;
-  background-color: var(--ink-muted);
-  border-radius: 50%;
-  transition: transform var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
-}
-
-.switch input:checked + .slider {
-  background-color: var(--crimson-ghost-strong);
-  border-color: var(--crimson);
-}
-
-.switch input:checked + .slider::before {
-  transform: translateX(24px);
-  background-color: var(--crimson);
-}
-
 /* Range Slider */
 
 /* Tooltip zone */
@@ -163,22 +112,8 @@
 .saveRow { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-4); }
 .saved { color: var(--status-adequate); font-size: var(--text-small); animation: var(--kf-fadeSlideUp) 300ms var(--ease-out); }
 .problem { color: var(--crimson-text); font-size: var(--text-small); }
-.switch input:focus-visible + .slider { outline: 2px solid var(--crimson-text); outline-offset: 3px; }
 @media (max-width: 640px) { .formGrid { grid-template-columns: minmax(0, 1fr); } .section { padding: var(--space-4); } }
 
-.switch { flex-shrink: 0; }
 .toggleRow { gap: var(--space-4); }
 
-/* The knob stretches a little while it is pressed, and moves when it is let go. */
-.slider, .slider::before { transition: background-color 180ms, border-color 180ms, transform 200ms var(--ease-out); }
-.switch input:checked + .slider::before { background-color: var(--crimson-soft); }
-.switch input:active:not(:disabled) + .slider::before { transform: scaleX(1.25); transform-origin: 0 50%; }
-.switch input:checked:active:not(:disabled) + .slider::before { transform: translateX(24px) scaleX(1.25); transform-origin: 100% 50%; }
-.switch input:disabled { cursor: progress; }
-.switch input:disabled + .slider { opacity: 0.6; }
-@media (hover: hover) and (pointer: fine) {
-  .switch input:hover:not(:disabled) + .slider { border-color: var(--ink-subtle); }
-  .switch input:checked:hover:not(:disabled) + .slider { border-color: var(--crimson-text); }
-  .switch input:hover:not(:disabled) + .slider::before { background-color: var(--ink); }
-}
 @media (min-width: 641px) { .pick { grid-template-columns: repeat(8, 1fr); } }

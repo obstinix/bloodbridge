@@ -6,6 +6,7 @@ import Button from '@/components/Button/Button';
 import { GroupChips } from '@/components/Chip/Chip';
 import Confirm from '@/components/Confirm/Confirm';
 import Field, { Form } from '@/components/Field/Field';
+import Switch from '@/components/Switch/Switch';
 import { api, token, useApi, type Centres, type Group, type Me } from '@/lib/api';
 import { plural } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -29,7 +30,7 @@ function Toggle({ label, desc, on, field }: { label: string; desc: string; on: b
   return (
     <div className={styles.toggleRow}>
       <div className={styles.toggleMeta}><span className={styles.toggleLabel} id={`${field}-label`}>{label}</span><span className={styles.toggleDesc} id={`${field}-desc`}>{error ? error.message : desc}</span></div>
-      <label className={styles.switch}><input type="checkbox" role="switch" aria-labelledby={`${field}-label`} aria-describedby={`${field}-desc`} checked={asked ?? on} disabled={busy} onChange={(e) => void change(e.target.checked)} /><span className={styles.slider} /></label>
+      <Switch aria-labelledby={`${field}-label`} aria-describedby={`${field}-desc`} checked={asked ?? on} disabled={busy} onChange={(value) => void change(value)} />
     </div>
   );
 }
