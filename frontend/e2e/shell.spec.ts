@@ -28,6 +28,7 @@ test('the sidebar finds a page by name', async ({ browser }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const side = page.getByRole('complementary', { name: 'Dashboard' }), field = side.getByRole('searchbox', { name: 'Find a page' });
   await page.waitForLoadState('networkidle');
+  await expect(field).toBeVisible();
   await page.keyboard.press('/');
   await expect(field).toBeFocused();
   await field.fill('compat');
