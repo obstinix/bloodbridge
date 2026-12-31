@@ -37,7 +37,7 @@
 }
 
 /* ── 1. The eight ── */
-.eight { display: grid; grid-template-columns: minmax(300px, 34vw) 1fr; grid-template-rows: auto 1fr; gap: 0 var(--space-7); padding: calc(var(--nav-height) + 2.5vh) clamp(20px, 5vw, 80px) 4vh; }
+.eight { display: grid; grid-template-columns: minmax(300px, 34vw) 1fr; grid-template-rows: auto 1fr; gap: 0 var(--space-7); padding: calc(var(--top) + 2.5vh) clamp(20px, 5vw, 80px) 4vh; }
 .eightHead { position: relative; display: grid; align-content: start; gap: var(--space-3); padding-bottom: 2.5vh; }
 .eightHead h2 { font-size: clamp(34px, min(3.7vw, 6.4vh), 64px); }
 .eightHead p { max-width: 42ch; color: var(--ink-body); font-size: clamp(14px, 1.1vw, 16px); }

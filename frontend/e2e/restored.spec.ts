@@ -73,6 +73,11 @@ test('on the landing page the banner covers nothing and moves nothing', async ({
     if (critical && (await banner.count())) {
       const b = (await banner.boundingBox())!, h = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
       expect(h.y, `at ${width}`).toBeGreaterThanOrEqual(b.y + b.height);
+      // Nor when someone scrolls on while it is still there
+      const next = page.getByRole('heading', { name: 'Blood comes in eight groups.' });
+      await page.locator('#stock').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
+      expect((await next.boundingBox())!.y, `eight groups at ${width}`).toBeGreaterThanOrEqual(b.y + b.height);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     }
     expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), `layout shift at ${width}`).toBeLessThan(0.05);
   }
