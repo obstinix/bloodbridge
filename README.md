@@ -79,7 +79,7 @@ A hospital asks for blood. The blood bank's stock is checked against the patient
 
 **The landing page** is a film you scroll through, in one shot and seven chapters. It starts inside a blood vessel, falls in beside one cell, and pulls back through the wall to eight streams. Each stream is as wide and as full as the stock of its group, so a shortage can be seen. You can touch the blood, and see why it stays sealed from arm to bag. A plane of light stands for the five tests every unit gets. What is thrown away leaves a gap, and a real open request waits on the other side of it. The figures are the live ones.
 
-Blood is red in every group. The groups differ only by the markers on a cell, which are drawn larger than life. The shape of the cells, the flow and the tests come from published sources, listed at the end of the page and in [docs/film.md](docs/film.md) with the shot list.
+Blood is red in every group. The groups differ only by the markers on a cell, which are drawn larger than life. The shape of the cells, the flow and the tests come from published sources, listed at the end of the page and under [Sources](#sources).
 
 Nothing depends on the film. The heading does not wait for it. Without WebGL, with reduced motion or with data saver, the same words stand beside seven rendered pictures. Everything can be reached with the keyboard.
 
@@ -408,6 +408,7 @@ Tables are created at first start. A database made by an earlier version has to 
 3. Dean L. [*The Hh blood group*](https://www.ncbi.nlm.nih.gov/books/NBK2268), in *Blood Groups and Red Cell Antigens*. NCBI. The Bombay type in 1 of 10,000 people in India.
 4. OMIM. [*Rh-null, regulator type*](https://omim.org/entry/268150). About 1 in 6 million people.
 5. World Health Organization. [*World Blood Donor Day 2026: key messages*](https://www.who.int/campaigns/world-blood-donor-day/2026/key-messages). One donation can help up to three people.
+6. Red cell shape: [proportions of the Evans-Fung cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC9222013).
 
 The map outline and the names of its states are from [svg-maps](https://github.com/VictorCazanave/svg-maps) (CC BY 4.0).
 
