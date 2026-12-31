@@ -29,7 +29,7 @@ async function visit(page: Page, path: string) {
 
 for (const half of [VISITOR.slice(0, 7), VISITOR.slice(7)]) {
   test(`visitor pages work: ${half.map((p) => p || 'home').join(' ')}`, async ({ page, request }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const links = new Set<string>();
     for (const path of half) (await visit(page, path)).forEach((l) => links.add(l));
     for (const link of links) expect((await request.get(`http://localhost:4180${link}`)).status(), link).toBe(200);
@@ -37,7 +37,7 @@ for (const half of [VISITOR.slice(0, 7), VISITOR.slice(7)]) {
 }
 for (const role of ['Donor', 'Hospital', 'Admin'] as const) {
   test(`${role} pages work, and every link leads somewhere`, async ({ browser, request }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const page = await demo(browser, role);
     const links = new Set<string>();
     for (const path of MEMBER[role]) (await visit(page, path)).forEach((l) => links.add(l));

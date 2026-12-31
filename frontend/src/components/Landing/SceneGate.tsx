@@ -35,16 +35,18 @@ export function useScene(): SceneState {
     if (calm.matches || asked === 'still' || innerHeight < 620 || (saver && asked !== 'live')) return;
     setFilm(true);
     let timer = 0, idle = 0;
-    // The words come first. The scene is asked for once the page has settled, or as soon as someone moves.
+    // The words come first. The scene is asked for once the page has settled, or as soon as someone moves. On a touch
+    // screen it waits for the first touch: the drop has no mouse to answer to, so until then the picture looks the same.
+    const waits = matchMedia('(pointer: coarse)').matches && asked !== 'live';
     const start = () => {
       stop();
       if (able(asked === 'live')) setState('loading'); else if (scrollY < innerHeight / 2) setFilm(false);
     };
     const soon = () => { timer = window.setTimeout(() => { idle = (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1)))(start, { timeout: 1500 }) as number; }, 700); };
-    const events = ['pointermove', 'touchstart', 'wheel', 'keydown'] as const;
+    const events = ['pointermove', 'touchstart', 'wheel', 'keydown', 'scroll'] as const;
     const stop = () => { clearTimeout(timer); window.cancelIdleCallback?.(idle); events.forEach((e) => removeEventListener(e, start)); removeEventListener('load', soon); };
     events.forEach((e) => addEventListener(e, start, { passive: true, once: true }));
-    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
+    if (waits) { /* the first touch */ } else if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
     const change = () => { if (calm.matches) { stop(); setState('still'); setFilm(false); } };
     calm.addEventListener('change', change);
     return () => { stop(); calm.removeEventListener('change', change); };

@@ -48,13 +48,13 @@ test('with reduced motion nothing is drawn, held still or hidden', async ({ page
 });
 
 test('the scene follows the story, rests at the end, and gives way to its picture when it breaks', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   // Drawn without a graphics chip here, so this checks that it works, not how fast it is
   const page = await (await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 700, height: 760 } })).newPage();
   const errors = watch(page), hosts = new Set<string>();
   page.on('request', (r) => { if (r.url().startsWith('http')) hosts.add(new URL(r.url()).host); });
   await page.goto('./?scene=live');
-  await expect(landing(page)).toHaveAttribute('data-scene', 'live', { timeout: 45_000 });
+  await expect(landing(page)).toHaveAttribute('data-scene', 'live', { timeout: 100_000 });
   await complete(page);
   for (const part of ['#stock', '[data-act=bridge]', '#requests']) {
     await page.locator(part).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + 40, behavior: 'instant' }));

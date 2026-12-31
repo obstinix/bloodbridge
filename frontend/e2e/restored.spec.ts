@@ -59,6 +59,25 @@ test('the shortage banner is true, covers nothing and stays dismissed', async ({
   await expect(banner).toHaveCount(0);
 });
 
+test('on the landing page the banner covers nothing and moves nothing', async ({ page, request }) => {
+  const critical = (await overview(request)).groups.some((g: { level: string }) => g.level === 'critical');
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('./');
+    await page.evaluate(() => sessionStorage.clear());
+    await page.addInitScript(() => { const w = window as unknown as { moved: number }; w.moved = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { w.moved += (e as unknown as { value: number }).value; })).observe({ type: 'layout-shift', buffered: true }); });
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(400);
+    const banner = page.getByRole('region', { name: 'Blood shortage' });
+    if (critical && (await banner.count())) {
+      const b = (await banner.boundingBox())!, h = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+      expect(h.y, `at ${width}`).toBeGreaterThanOrEqual(b.y + b.height);
+    }
+    expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), `layout shift at ${width}`).toBeLessThan(0.05);
+  }
+});
+
 test('sign-in checks the account', async ({ page }) => {
   await page.goto('login/');
   await page.getByLabel('Email').fill('nobody@example.com');

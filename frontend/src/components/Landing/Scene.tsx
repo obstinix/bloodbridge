@@ -155,7 +155,7 @@ function Story({ count, slow, ready }: { count: number; slow: () => void; ready:
 function useAwake() {
   const [awake, setAwake] = useState(true);
   useEffect(() => {
-    const look = () => setAwake(!document.hidden && stage.position < 3.99);
+    const look = () => setAwake(!document.hidden && stage.position < 3.6);
     addEventListener('scroll', look, { passive: true }); document.addEventListener('visibilitychange', look);
     return () => { removeEventListener('scroll', look); document.removeEventListener('visibilitychange', look); };
   }, []);

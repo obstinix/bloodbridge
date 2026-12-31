@@ -23,11 +23,11 @@
 .primary::before, .danger::before, .outline::before, .secondary::before {
   content: '';
   position: absolute;
-  inset: -14px -12% -60%;
+  inset: -24px -14% -90%;
   z-index: -1;
   border-radius: 50% 50% 0 0 / 14px 14px 0 0;
   background-color: var(--fill);
-  transform: translate(calc(var(--from) * 6%), 100%) rotate(calc(var(--from) * -9deg));
+  transform: translateY(100%);
   transition: transform 260ms var(--ease-out);
 }
 .primary, .danger { --fill: var(--crimson-deep); background-color: var(--crimson); color: var(--ink-on-crimson); }
@@ -57,7 +57,8 @@
 .fullWidth { width: 100%; }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled)::before { transform: none; }
+  /* A keyframe, because the side is only known at the moment the pointer arrives */
+  .btn:hover:not(:disabled)::before { transform: none; animation: pour 260ms var(--ease-out); }
   .outline:hover:not(:disabled) { color: var(--ink-on-crimson); }
   .ghost:hover:not(:disabled) .words::after, .link:hover:not(:disabled) .words::after { transform: none; transform-origin: 0 50%; }
   .btn:hover .arrow { transform: translateX(4px); }
@@ -68,6 +69,7 @@
 .ghost:active .words::after, .link:active .words::after, .ghost:focus-visible .words::after, .link:focus-visible .words::after { transform: none; }
 
 .loader { width: 16px; height: 16px; border: 2px solid currentColor; border-bottom-color: transparent; border-radius: 50%; animation: rotation 700ms linear infinite; }
+@keyframes pour { from { transform: translateY(74%) rotate(calc(var(--from) * -16deg)); } }
 @keyframes rotation { to { transform: rotate(360deg); } }
 
 @media (max-width: 400px) { .lg { padding-inline: 24px; } }

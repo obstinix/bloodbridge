@@ -1,4 +1,5 @@
-.landing { position: relative; background-color: var(--canvas); overflow-x: clip; }
+/* The shortage banner hangs over room that is always kept for it, so nothing here moves when it comes or goes. */
+.landing { position: relative; margin-top: calc(-1 * var(--banner-height)); background-color: var(--canvas); overflow-x: clip; }
 .main { position: relative; z-index: 1; outline: none; }
 .landing > footer { position: relative; z-index: 1; }
 .landing h2 { font-family: var(--font-display); font-weight: 400; font-style: italic; letter-spacing: -0.02em; line-height: 1; color: var(--ink); text-wrap: balance; }
@@ -17,7 +18,7 @@
 .landing[data-scene='live'] .still { opacity: 0; }
 
 /* ── 0. The drop ── */
-.hero { position: relative; display: grid; grid-template-rows: 1fr auto auto; min-height: calc(100vh - var(--banner-height)); min-height: calc(100svh - var(--banner-height)); padding: calc(var(--nav-height) + var(--space-5)) clamp(20px, 5vw, 80px) var(--space-5); }
+.hero { position: relative; display: grid; grid-template-rows: 1fr auto auto; min-height: 100vh; min-height: 100svh; padding: calc(var(--nav-height) + 56px) clamp(20px, 5vw, 80px) var(--space-5); }
 .headline { align-self: end; font-family: var(--font-display); font-weight: 400; font-size: clamp(76px, min(15.2vw, 33vh), 310px); line-height: 0.82; letter-spacing: -0.045em; color: var(--ink); margin-left: -0.03em; }
 .headline span { display: block; font-style: italic; }
 .lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-7); margin-top: clamp(28px, 5vh, 56px); }
@@ -104,7 +105,7 @@
 .stillMark path:last-child { fill: var(--crimson); }
 
 /* ── 4. At rest ── */
-.hold { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 7vw, 120px); padding: 16vh clamp(20px, 5vw, 80px); background-color: var(--canvas); }
+.hold { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 7vw, 120px); padding: 16vh clamp(20px, 5vw, 80px); background: linear-gradient(transparent, var(--canvas) 24vh); }
 .holdCard { display: grid; justify-items: end; }
 .holdCard > * { transform: rotate(-4deg); }
 .holdWords { display: grid; gap: var(--space-5); max-width: 420px; }
@@ -126,8 +127,8 @@
 .join p { font-size: var(--text-subtitle); color: var(--ink-body); }
 
 @media (max-width: 900px) {
-  .hero { padding-inline: 20px; }
-  .headline { font-size: clamp(64px, min(23.5vw, 17vh), 200px); align-self: start; margin-top: 2vh; }
+  .hero { padding: calc(var(--nav-height) + 68px) 20px var(--space-5); }
+  .headline { font-size: clamp(64px, min(23.5vw, 16vh), 200px); align-self: start; }
   .lead { gap: var(--space-4); }
   .lead p { max-width: 30ch; }
   .lead .ctas { width: 100%; }

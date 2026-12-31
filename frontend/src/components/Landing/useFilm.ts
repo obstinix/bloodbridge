@@ -30,9 +30,10 @@ export function useFilm(root: RefObject<HTMLElement | null>, on: boolean) {
     measure();
     stage.position = at(scrollY);
     // The page grows when figures arrive
-    const size = new ResizeObserver(() => ScrollTrigger.refresh());
+    let tall = root.current!.offsetHeight, timer = 0;
+    const size = new ResizeObserver(([e]) => { const now = Math.round(e.contentRect.height); if (Math.abs(now - tall) < 2) return; tall = now; clearTimeout(timer); timer = window.setTimeout(() => ScrollTrigger.refresh(), 160); });
     size.observe(root.current!);
-    return () => { size.disconnect(); film.kill(); };
+    return () => { clearTimeout(timer); size.disconnect(); film.kill(); };
   }, { scope: root, dependencies: [on] });
 }
 
