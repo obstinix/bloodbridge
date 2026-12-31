@@ -140,7 +140,6 @@ test('history gives a certificate, and the card turns over', async ({ browser })
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('donor-card/');
-  await page.getByRole('button', { name: /Tap to Flip/ }).click();
   await page.getByRole('button', { name: /Turn it over to see the code/ }).click();
   await expect(page.getByRole('button', { name: /code side/ })).toBeVisible();
 });

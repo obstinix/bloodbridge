@@ -1,0 +1,57 @@
+/* Everything on the card is measured in cqw, hundredths of its own width, so it is one drawing at every size. */
+.holder { display: grid; justify-items: center; gap: var(--space-5); width: 100%; max-width: 420px; container-type: inline-size; }
+.scene { position: relative; width: 100%; aspect-ratio: 1.586; perspective: 1100px; }
+.body { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+
+/* The edge: thin layers, one behind the other, which only show when the card turns. */
+.slice { position: absolute; inset: 0; border-radius: 4cqw; background-color: #5d1423; }
+.slice:first-child { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); }
+.slice:nth-child(3) { background-color: #7c1a2e; }
+
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: 4cqw; border: 1px solid #34282a; backface-visibility: hidden; font-size: 3.1cqw; color: #BFBAB4; text-align: left; }
+.front { background-color: #151112; transform: translateZ(2.6px); }
+.back { display: grid; grid-template-columns: 54cqw 1fr; align-items: center; gap: 4cqw; padding: 4.5cqw; background-color: #1c1618; transform: rotateY(180deg) translateZ(2.6px); }
+
+.brand { position: absolute; top: 5cqw; left: 5.5cqw; --mark: 6cqw !important; }
+.example { position: absolute; bottom: 5cqw; right: 5.5cqw; font-size: max(11px, 3cqw); color: #BFBAB4; }
+.emblem { position: absolute; top: 4cqw; right: 3cqw; width: 46cqw; height: 46cqw; }
+.emblem svg { width: 100%; height: 100%; display: block; }
+.group { position: absolute; top: 15.5cqw; left: 0; right: 0; font-family: var(--font-display); font-style: italic; font-size: 14.5cqw; line-height: 1; letter-spacing: -0.03em; text-align: center; }
+.who { position: absolute; left: 5.5cqw; top: 21cqw; width: 48cqw; }
+.name { display: block; font-family: var(--font-display); font-weight: 400; font-size: 8.4cqw; line-height: 1.02; color: #F4F0EC; overflow-wrap: anywhere; }
+.name[data-long] { font-size: 6cqw; }
+.status { display: block; margin-top: 2cqw; font-size: max(11px, 3.3cqw); }
+.status[data-met] { color: #3FBF76; }
+.facts { position: absolute; left: 5.5cqw; bottom: 5cqw; display: flex; gap: 6cqw; font-family: var(--font-mono); }
+.facts dt { font-family: var(--font-ui); font-size: max(10px, 2.7cqw); color: #98928C; }
+.facts dd { font-size: max(10.5px, 3.1cqw); color: #F4F0EC; white-space: nowrap; }
+
+.shine { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0.02) 56%, transparent 62%); opacity: 0; transition: opacity 220ms; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .scene:hover .shine { opacity: 1; } }
+
+.field { display: grid; place-items: center; width: 54cqw; height: 54cqw; padding: 3cqw; border-radius: 2cqw; background-color: #F8F6F4; }
+.field svg { width: 100%; height: 100%; display: block; }
+.noCode { padding: 4cqw; font-size: max(12px, 3.6cqw); color: #6B6560; text-align: center; }
+.about { display: grid; align-content: center; gap: 2cqw; min-width: 0; font-size: max(10.5px, 2.8cqw); line-height: 1.35; }
+.about strong { font-size: max(12px, 3.8cqw); line-height: 1.2; font-weight: 600; color: #F4F0EC; }
+.serial { margin-top: 1cqw; font-family: var(--font-mono); font-size: max(10.5px, 2.9cqw); color: #F4F0EC; }
+
+.turn { position: absolute; inset: 0; z-index: 1; border-radius: 4cqw; cursor: grab; touch-action: pan-y; user-select: none; }
+.turn:active { cursor: grabbing; }
+.turn:focus-visible { border-radius: 4cqw; outline-offset: 5px; }
+.problem { font-size: var(--text-small); color: var(--crimson-text); }
+
+/* Both sides, one above the other, out of sight, for the picture. */
+.copy { position: fixed; left: -2000px; top: 0; display: grid; gap: 20px; width: 460px; padding: 20px; background-color: #080808; }
+.copy .face { position: relative; inset: auto; width: 420px; height: 265px; container-type: inline-size; transform: none; backface-visibility: visible; }
+
+/* Less motion: the sides change places with a short fade, and nothing leans or turns. */
+@media (prefers-reduced-motion: reduce) {
+  .body { transform: none; transform-style: flat; }
+  .slice:not(:first-child) { display: none; }
+  .scene .face { transform: none; backface-visibility: visible; transition: opacity 180ms !important; }
+  .scene[data-side='front'] .back, .scene[data-side='back'] .front { opacity: 0; }
+}
+/* The drawing tool sets this typeface lower than browsers do. */
+.copy .group { top: 7.8cqw; }
+.copy .brand > span { position: relative; top: -2.4cqw; }

@@ -36,6 +36,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.188.0",
+    "jsqr": "^1.4.0",
     "typescript": "^5"
   }
 }

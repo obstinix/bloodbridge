@@ -4,21 +4,15 @@ import React, { useState } from 'react';
 import Button from '@/components/Button/Button';
 import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
-import DonorQRCard from '@/components/DonorQRCard/DonorQRCard';
+import DonorCard from '@/components/DonorCard/DonorCard';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import StatsCard from '@/components/StatsCard/StatsCard';
 import Offer from '@/components/Offer/Offer';
-import { useCardTilt } from '@/hooks/useCardTilt';
 import { useApi, type Card, type Donation, type Opportunity } from '@/lib/api';
 import { ago, by, day, daysFrom, nice, place, plural } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import styles from './donor.module.css';
-
-function TiltCard({ children }: { children: React.ReactNode }) {
-  const { ref, onMouseMove, onMouseLeave } = useCardTilt(6);
-  return <div ref={ref} onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} className="tilt-card">{children}</div>;
-}
 
 const columns = [
   { key: 'date' as const, header: 'Date', sortable: true, render: (v: string) => <span className={styles.nowrap}>{day(v)}</span> },
@@ -50,10 +44,10 @@ export default function DonorDashboard() {
       <ServerNotice error={failed} waiting={!donations.data || !needs.data} stale={!!donations.data} retry={retry} />
 
       <div className={`${styles.statsGrid} stagger`}>
-        <TiltCard><StatsCard value={<Count value={me.donations} duration={900} />} label="Total Donations" status="adequate" /></TiltCard>
-        <TiltCard><StatsCard value={since === undefined ? 'None yet' : <><Count value={since} duration={900} /> days</>} label="Since Last Donation" status="adequate" /></TiltCard>
-        <TiltCard><StatsCard value={wait > 0 ? <><Count value={wait} duration={900} /> {wait === 1 ? 'day' : 'days'}</> : 'You can now'} label={wait > 0 ? 'Until You Can Give Again' : 'Ready to Give?'} status={wait > 0 ? 'low' : 'adequate'} /></TiltCard>
-        <TiltCard><StatsCard value={<>up to <Count value={me.donations * 3} duration={900} /></>} label="People You Could Have Helped" status="critical" /></TiltCard>
+        <StatsCard value={<Count value={me.donations} duration={900} />} label="Total Donations" status="adequate" />
+        <StatsCard value={since === undefined ? 'None yet' : <><Count value={since} duration={900} /> days</>} label="Since Last Donation" status="adequate" />
+        <StatsCard value={wait > 0 ? <><Count value={wait} duration={900} /> {wait === 1 ? 'day' : 'days'}</> : 'You can now'} label={wait > 0 ? 'Until You Can Give Again' : 'Ready to Give?'} status={wait > 0 ? 'low' : 'adequate'} />
+        <StatsCard value={<>up to <Count value={me.donations * 3} duration={900} /></>} label="People You Could Have Helped" status="critical" />
       </div>
 
       <div className={styles.rowSplit}>
@@ -62,15 +56,15 @@ export default function DonorDashboard() {
           <DataTable data={past?.slice(0, 5) ?? []} columns={columns} loading={!past && !donations.error} emptyTitle="No donations yet" emptyMessage="Offer to help with a request below, or book a visit." />
         </section>
         <div className={styles.qrContainer}>
-          {card.data ? <DonorQRCard name={card.data.name} bloodType={card.data.blood_group} code={card.data.code} since={card.data.since} donations={card.data.donations} confirmed={card.data.confirmed_by_staff} /> : <div className={styles.cardSkeleton} />}
-          <Button variant="outline" size="sm" href="/donor-card">Expand Donor Card</Button>
+          {card.data ? <DonorCard card={card.data} download /> : <div className={styles.cardSkeleton} />}
+          <Button variant="link" arrow href="/donor-card">Open your card</Button>
         </div>
       </div>
 
       <section id="requests" className={styles.section} aria-labelledby="needs">
         <div className={styles.sectionHeader}>
           <div className={styles.sectionHeaderLeft}><h2 id="needs" className={styles.sectionTitle}>Emergency Requests Matching {nice(me.blood_group)}</h2></div>
-          {needs.data && needs.data.length > 3 && <button className={styles.more} onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Show the 3 most urgent' : `Show all ${needs.data.length} requests`}</button>}
+          {needs.data && needs.data.length > 3 && <Button variant="link" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Show the 3 most urgent' : `Show all ${needs.data.length} requests`}</Button>}
         </div>
         <div className={styles.requestsGrid}>
           {!needs.data && !needs.error && [0, 1, 2].map((i) => <div key={i} className={styles.requestSkeleton} />)}
