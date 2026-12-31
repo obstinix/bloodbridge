@@ -163,13 +163,6 @@
   cursor: pointer;
 }
 
-.compatibleGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-2);
-}
-
 /* Section C Styles */
 .notesGrid {
   display: grid;

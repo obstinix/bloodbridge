@@ -83,15 +83,6 @@
   color: var(--ink);
 }
 
-.sparklineWrapper {
-  width: 120px;
-  height: 40px;
-  background-color: var(--canvas);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
-  padding: 2px;
-}
-
 .cardActions {
   display: flex;
   gap: var(--space-3);
@@ -214,5 +205,3 @@
 .clear, .problem { padding: var(--space-6) 0; color: var(--ink-muted); }
 .problem { padding: 0; color: var(--crimson-text); }
 @media (max-width: 600px) { .alertsGrid { grid-template-columns: minmax(0, 1fr); } }
-
-.sparklineWrapper { width: 160px; height: 56px; box-sizing: content-box; }

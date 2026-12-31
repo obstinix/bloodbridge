@@ -1,0 +1,3 @@
+.ribbon { fill-opacity: 0.32; transition: fill-opacity 180ms; }
+.ribbon[data-lit='true'] { fill-opacity: 0.72; }
+.ribbon[data-lit='false'] { fill-opacity: 0.05; }

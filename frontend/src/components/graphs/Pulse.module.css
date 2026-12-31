@@ -1,0 +1,20 @@
+.box { display: grid; gap: var(--space-4); min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-5); }
+.head h3 { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--ink); }
+.head p, .explain { font-size: var(--text-small); color: var(--ink-muted); }
+.explain { max-width: 80ch; }
+.explain strong { font-weight: var(--weight-semibold); color: var(--ink); }
+.waiting { display: grid; place-items: center; height: 380px; font-size: var(--text-small); color: var(--ink-muted); }
+.pulse { fill: none; stroke: var(--crimson-soft); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; }
+.said { fill: none; stroke: var(--ink-body); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.range { fill: var(--ink-body); fill-opacity: 0.16; }
+.dot { fill: var(--crimson-soft); stroke: var(--canvas-raised); stroke-width: 2; }
+.guess { fill: var(--canvas-raised); stroke: var(--ink-body); stroke-width: 2; }
+.hair { stroke: var(--ink-subtle); opacity: 0; }
+.week:focus-visible .hair { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .week:hover .hair { opacity: 1; } }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.key > span { display: inline-flex; align-items: center; gap: 8px; }
+.key i { width: 18px; height: 0; border-top: 2px solid var(--crimson-soft); }
+.key .dash { border-top: 2px dashed var(--ink-body); }
+.key .band { height: 10px; border: 0; background-color: rgba(191, 186, 180, 0.2); }

@@ -5,6 +5,7 @@ import Button from '@/components/Button/Button';
 import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
 import DonorCard from '@/components/DonorCard/DonorCard';
+import RestClock from '@/components/graphs/RestClock';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import StatsCard from '@/components/StatsCard/StatsCard';
@@ -79,15 +80,18 @@ export default function DonorDashboard() {
 
       <section className={styles.remindersCard} aria-labelledby="timeline">
         <div className={styles.remindersLeft}>
-          <h2 id="timeline" className={styles.sectionTitle}>Your Donation Eligibility Timeline</h2>
+          <h2 id="timeline" className={styles.sectionTitle}>When You Can Give</h2>
+          {donations.data && <RestClock me={me} donations={donations.data} />}
+        </div>
+        <div className={styles.next}>
           <ul className={styles.reminderList}>
             <li className={styles.reminderItem}><span className={styles.checkIcon}>{me.last_donation ? '✓' : '○'}</span> {me.last_donation ? `Last donation: ${day(me.last_donation)}` : 'No donation recorded yet'}</li>
             <li className={styles.reminderItem}><span className={me.eligible_from ? styles.nextIcon : styles.checkIcon}>{me.eligible_from ? '➔' : '✓'}</span> {me.eligible_from ? `You can give again from ${day(me.eligible_from)}` : 'Rested long enough to give'}</li>
             <li className={styles.reminderItem}><span className={booked ? styles.checkIcon : styles.nextIcon}>{booked ? '✓' : '➔'}</span> {booked ? `Booked for ${day(booked.date)}` : 'Next: book a visit'}</li>
           </ul>
           <p className={styles.rule}>Men wait 90 days between donations and women 120, under India&apos;s national guidelines. Staff make the final check on the day.</p>
+          <Button href="/dashboard/donor/schedule">{booked ? 'View Appointment' : 'Schedule Appointment'}</Button>
         </div>
-        <Button href="/dashboard/donor/schedule">{booked ? 'View Appointment' : 'Schedule Appointment'}</Button>
       </section>
     </div>
   );

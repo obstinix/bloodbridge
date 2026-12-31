@@ -140,3 +140,7 @@
 
 .content { min-height: 100vh; }
 .shortSkeleton { height: 66px; border-radius: var(--radius-sm); background-color: var(--canvas-high); }
+.mainGrid { gap: var(--space-8); min-width: 0; }
+.layout { grid-template-columns: minmax(0, 1fr) 280px; }
+@media (max-width: 1024px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.graphTitle { margin-bottom: var(--space-4); font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--ink); }

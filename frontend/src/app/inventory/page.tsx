@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import Footer from '@/components/Footer/Footer';
-import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
+import AskedHeld from '@/components/graphs/AskedHeld';
+import BloodBags from '@/components/graphs/BloodBags';
+import Ribbons from '@/components/graphs/Ribbons';
 import Button from '@/components/Button/Button';
 import { Choices } from '@/components/Chip/Chip';
 import ServerNotice from '@/components/Notice/Notice';
 import { useApi, type Centres } from '@/lib/api';
-import { ago, nice, plural, time } from '@/lib/format';
+import { nice, plural, time } from '@/lib/format';
 import { useOverview } from '@/lib/session';
 import styles from './inventory.module.css';
 
@@ -34,8 +36,9 @@ export default function InventoryPage() {
         </div>
         <div className={styles.layout}>
           <div className={styles.mainGrid}>
-            <BloodInventoryGrid inventory={shown?.map((g) => ({ bloodType: g.blood_group, units: g.units, maxCapacity: g.target, lastUpdated: g.changed_at ? ago(g.changed_at) : 'no movement yet' }))} />
-            <p className={styles.explain}>Each bar compares the units in stock with the level the blood bank aims for. At 20% or less a group is critical, and at 40% or less it is low. The time shows when units last came in or went out.</p>
+            <BloodBags groups={shown} />
+            <section aria-labelledby="asked"><h2 id="asked" className={styles.graphTitle}>Asked for, and held</h2>{groups && <AskedHeld groups={shown ?? groups} />}</section>
+            <section aria-labelledby="whom"><h2 id="whom" className={styles.graphTitle}>Who it could help</h2>{groups && <Ribbons groups={groups} />}</section>
           </div>
           <aside className={styles.sidebar} aria-label="Summary">
             <section className={styles.panel}>

@@ -163,57 +163,6 @@
   padding: var(--space-6) var(--space-5);
 }
 
-.ringWrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 220px;
-  height: 220px;
-}
-
-.ringSvg {
-  display: block;
-}
-
-.ringTrack {
-  stroke: var(--hairline-mid);
-}
-
-.ringProgress {
-  stroke: var(--crimson);
-  transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-  filter: drop-shadow(0 0 6px var(--crimson));
-}
-
-.ringCenter {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.ringValue {
-  font-family: var(--font-display);
-  font-size: 3rem;
-  font-weight: var(--weight-bold);
-  color: var(--ink);
-  line-height: 1;
-  font-style: italic;
-}
-
-.ringLabel {
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: var(--space-1);
-}
-
 /* ─── Breakdown Row ─── */
 .breakdownRow {
   display: grid;
@@ -263,3 +212,8 @@
 .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .breakdownRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); } }
+
+.ringSection { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; gap: var(--space-5) var(--space-8); }
+.ringSection .breakdownRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-5); width: 100%; }
+.ringSection .fine { grid-column: 2; }
+@media (max-width: 900px) { .ringSection { grid-template-columns: minmax(0, 1fr); } .ringSection .fine { grid-column: 1; } }

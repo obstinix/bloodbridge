@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import Button from '@/components/Button/Button';
 import Confirm from '@/components/Confirm/Confirm';
 import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
+import BloodBags from '@/components/graphs/BloodBags';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestForm, { blank, type Draft } from '@/components/RequestForm/RequestForm';
 import StatsCard from '@/components/StatsCard/StatsCard';
@@ -66,7 +66,7 @@ export default function HospitalDashboard() {
         <StatsCard value={<Count value={open?.reduce((n, r) => n + r.offers.length, 0)} duration={800} />} label="Donors Who Offered" status="adequate" />
       </div>
       <section className={styles.inventorySection} aria-labelledby="stock"><h2 id="stock" className={styles.sectionTitle}>Blood Bank Stock</h2>
-        <BloodInventoryGrid inventory={stock.data?.groups.map((g) => ({ bloodType: g.blood_group, units: g.units, maxCapacity: g.target, lastUpdated: g.changed_at ? ago(g.changed_at) : 'no movement yet' }))} /></section>
+        <BloodBags groups={stock.data?.groups} /></section>
       <div className={styles.rowSplit}>
         <section className={styles.formContainer} aria-labelledby="ask">
           <h2 id="ask" className={styles.sectionTitle}>Request Blood</h2>

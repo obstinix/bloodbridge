@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Button from '@/components/Button/Button';
-import BloodInventoryGrid from '@/components/BloodInventoryGrid/BloodInventoryGrid';
+import BloodBags from '@/components/graphs/BloodBags';
 import MatchTrace from '@/components/MatchTrace/MatchTrace';
 import RequestCard from '@/components/RequestCard/RequestCard';
 import ServerNotice from '@/components/Notice/Notice';
@@ -157,7 +157,7 @@ export default function LandingPage() {
             </div>
             <div className={styles.inventoryRight}>
               <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
-              <BloodInventoryGrid inventory={groups?.map((g) => ({ bloodType: g.blood_group, units: g.units, maxCapacity: g.target, lastUpdated: g.changed_at ? ago(g.changed_at) : 'no movement yet' }))} />
+              <BloodBags groups={groups} />
             </div>
           </div>
         </section>

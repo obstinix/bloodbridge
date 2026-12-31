@@ -3,31 +3,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import Button from '@/components/Button/Button';
+import Runway, { type Alert } from '@/components/graphs/Runway';
 import ServerNotice from '@/components/Notice/Notice';
-import { api, useApi, type Centres, type Group, type StockGroup } from '@/lib/api';
+import { api, useApi, type Centres, type Group } from '@/lib/api';
 import { givers } from '@/lib/blood';
 import { ago, nice, plural } from '@/lib/format';
 import { useAction } from '@/lib/useAction';
 import styles from './alerts.module.css';
 
-interface Alert extends StockGroup { critical_at: number; per_week: number; history: number[]; ahead: number[]; days_to_critical: number | null; donors_ready: number; same_group_ready: number }
 interface Reminder { id: number; blood_group: Group; note: string; created_at: string }
-
-/** Four weeks behind and two ahead. The dashed line is the critical level. */
-function Trend({ alert }: { alert: Alert }) {
-  const w = 160, h = 56, top = Math.max(...alert.history, alert.critical_at * 1.6, 1);
-  const x = (i: number) => 4 + (i * (w - 8)) / (alert.history.length + alert.ahead.length - 1), y = (v: number) => h - 4 - (v / top) * (h - 8);
-  const now = alert.history.length - 1, color = alert.level === 'critical' ? 'var(--crimson-text)' : 'var(--status-low)';
-  const line = (values: number[], from: number) => values.map((v, i) => `${x(from + i)},${y(v)}`).join(' ');
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className={styles.sparklineWrapper} role="img" aria-label={`Stock went from ${alert.history[0]} to ${alert.units} units in four weeks, and may reach ${alert.ahead.at(-1)} in two more`}>
-      <line x1={0} x2={w} y1={y(alert.critical_at)} y2={y(alert.critical_at)} stroke="var(--ink-subtle)" strokeDasharray="3 3" />
-      <polyline fill="none" stroke={color} strokeWidth="2" points={line(alert.history, 0)} />
-      <polyline fill="none" stroke={color} strokeWidth="2" strokeDasharray="2 4" strokeLinecap="round" points={line([alert.units, ...alert.ahead], now)} />
-      <circle cx={x(now)} cy={y(alert.units)} r="3.5" fill={color} />
-    </svg>
-  );
-}
 
 function Campaign({ alert, close }: { alert: Alert; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -72,8 +56,8 @@ export default function AlertsPage() {
               <div className={styles.cardHeader}><BloodTypeBadge type={a.blood_group} /><h2 className={`${styles.severity} ${bad ? styles.critical : styles.warning}`}>{title(a)}</h2></div>
               <div className={styles.cardBody}>
                 <dl className={styles.metrics}><dt className={styles.metricLabel}>In stock</dt><dd className={styles.metricValue}>{a.units} of {a.target}</dd><dt className={styles.metricLabel}>Leaving each week</dt><dd className={styles.metricValue}>{a.per_week}</dd><dt className={styles.metricLabel}>Donors ready to help</dt><dd className={styles.metricValue}>{a.donors_ready}{a.same_group_ready ? `, ${a.same_group_ready} of this group` : ''}</dd></dl>
-                <Trend alert={a} />
               </div>
+              <Runway alert={a} />
               <div className={styles.cardActions}><Button size="sm" onClick={() => setAppeal(a)}>Write an Appeal</Button><Button variant="outline" size="sm" disabled={busy} onClick={() => remind(a)}>Add Reminder</Button></div>
             </article>
           );

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import BadgeGrid from '@/components/profile/BadgeGrid';
-import DonationHeatmap from '@/components/profile/DonationHeatmap';
+import RestClock from '@/components/graphs/RestClock';
 import Button from '@/components/Button/Button';
 import Count from '@/components/Count/Count';
 import ServerNotice from '@/components/Notice/Notice';
@@ -12,18 +12,13 @@ import { day, daysFrom, isoDay, plural } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import styles from './impact.module.css';
 
-const RADIUS = 90, AROUND = 2 * Math.PI * RADIUS;
-
 export default function DonorImpactPage() {
   const me = useSession().me!;
   const { data, error, reload } = useApi<Donation[]>('/donations');
   const given = data?.filter((d) => d.status === 'completed') ?? [];
   const all = badges(me, data ?? []);
-  const goal = [1, 5, 10, 25, 50, 100].find((n) => n > given.length) ?? given.length;
   const next = all.find((b) => b.have < b.need && b.need > 1) ?? all.find((b) => b.have < b.need);
   const thisYear = given.filter((d) => d.date.slice(0, 4) === isoDay().slice(0, 4)).length;
-  const [drawn, setDrawn] = useState(false);
-  useEffect(() => { if (data) { const f = requestAnimationFrame(() => setDrawn(true)); return () => cancelAnimationFrame(f); } }, [data]);
   const since = me.last_donation ? daysFrom(me.last_donation) : undefined;
 
   return (
@@ -31,13 +26,7 @@ export default function DonorImpactPage() {
       <div className={styles.header}><h1 className={styles.title}>Your Impact Journey</h1><p className={styles.subtitle}>Counted from donations the blood bank recorded. Nothing here is estimated.</p></div>
       <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
       <div className={styles.ringSection}>
-        <div className={styles.ringWrapper}>
-          <svg className={styles.ringSvg} width="220" height="220" viewBox="0 0 220 220" role="img" aria-label={`${given.length} of ${goal} donations`}>
-            <circle className={styles.ringTrack} cx="110" cy="110" r={RADIUS} fill="none" strokeWidth="12" />
-            {given.length > 0 && <circle className={styles.ringProgress} cx="110" cy="110" r={RADIUS} fill="none" strokeWidth="12" strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={drawn ? AROUND * (1 - given.length / goal) : AROUND} transform="rotate(-90 110 110)" />}
-          </svg>
-          <div className={styles.ringCenter}><span className={styles.ringValue}><Count value={data && given.length} duration={1200} /></span><span className={styles.ringLabel}>of {goal} donations</span></div>
-        </div>
+        {data && <RestClock me={me} donations={data} />}
         <dl className={styles.breakdownRow}>
           {([['Donations', data && given.length], ['This Year', data && thisYear], ['People Helped, at Most', data && given.length * 3], ['Days Since the Last', data && since]] as const).map(([label, value]) => (
             <div key={label} className={styles.breakdownItem}><dd className={styles.breakdownValue}>{label.startsWith('Days') && data && since === undefined ? 'None yet' : <Count value={value} duration={1200} />}</dd><dt className={styles.breakdownLabel}>{label}</dt></div>
@@ -70,7 +59,6 @@ export default function DonorImpactPage() {
           <p className={styles.fine}>{plural(next.need - next.have, 'more donation')} to go. {next.rule}.</p>
         </div>
       )}
-      {data && <DonationHeatmap donations={data} rest={me.sex === 'male' ? 90 : 120} />}
     </div>
   );
 }

@@ -76,7 +76,6 @@
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-
 .dayToday {
   border: 2px solid var(--hairline-strong);
   font-weight: var(--weight-bold);
@@ -228,7 +227,6 @@
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
-
 .timelineCellToday {
   outline: 2px solid var(--crimson);
   outline-offset: -1px;
@@ -242,7 +240,6 @@
 .timelineCellEligible {
   border-color: rgba(39, 174, 96, 0.4);
 }
-
 
 .timelineCellSelected {
   background-color: var(--crimson) !important;

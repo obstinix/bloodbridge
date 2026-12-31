@@ -1,0 +1,11 @@
+.clock { max-width: 380px; }
+.dial { width: 100%; height: auto; }
+.track { fill: none; stroke: var(--canvas-overlay); stroke-width: 12; }
+.rest { fill: none; stroke: var(--crimson); stroke-opacity: 0.55; stroke-width: 12; stroke-dasharray: 1; }
+.left { fill: none; stroke: var(--crimson); stroke-opacity: 0.7; stroke-width: 12; stroke-dasharray: 2 4; }
+.hand { transform-origin: 50% 50%; }
+.hand path { stroke: var(--ink); stroke-width: 1.6; }
+.hand circle { fill: var(--ink); }
+.drop { fill: var(--ink); stroke: var(--canvas-raised); stroke-width: 2; paint-order: stroke; }
+.next { fill: var(--canvas-raised); stroke: var(--status-adequate); stroke-width: 3; }
+.big { font-family: var(--font-display); font-style: italic; font-size: 46px; fill: var(--ink); }

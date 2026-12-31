@@ -8,7 +8,7 @@ import Confirm from '@/components/Confirm/Confirm';
 import Count from '@/components/Count/Count';
 import DataTable from '@/components/DataTable/DataTable';
 import Field, { Form } from '@/components/Field/Field';
-import ForecastChart, { type Forecast } from '@/components/ForecastChart/ForecastChart';
+import Pulse, { type Forecast } from '@/components/graphs/Pulse';
 import ServerNotice from '@/components/Notice/Notice';
 import RequestWork from '@/components/RequestWork/RequestWork';
 import StatsCard from '@/components/StatsCard/StatsCard';
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
           </div>
           <Button variant="link" arrow href="/dashboard/admin/alerts">See what is ahead</Button></section>
       </div>
-      <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand Forecast</h2><ForecastChart data={analytics.data?.forecast} /></section>
+      <section className={styles.forecastSection} aria-labelledby="forecast"><h2 id="forecast" className={styles.sectionTitle}>Demand Forecast</h2><Pulse data={analytics.data?.forecast} /></section>
     </div>
   );
 }

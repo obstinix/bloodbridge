@@ -4,11 +4,12 @@ import React, { useEffect, useState } from 'react';
 import Footer from '@/components/Footer/Footer';
 import BloodTypeBadge from '@/components/BloodTypeBadge/BloodTypeBadge';
 import { Choices, GroupChips } from '@/components/Chip/Chip';
-import InventoryBar from '@/components/InventoryBar/InventoryBar';
+import BloodBags from '@/components/graphs/BloodBags';
+import Ribbons from '@/components/graphs/Ribbons';
 import ServerNotice from '@/components/Notice/Notice';
 import type { Group } from '@/lib/api';
 import { canGive, givers, receivers } from '@/lib/blood';
-import { ago, GROUPS, nice, spoken } from '@/lib/format';
+import { GROUPS, nice, spoken } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './compatibility.module.css';
 
@@ -73,6 +74,11 @@ export default function CompatibilityPage() {
             </div>
           </section>
 
+          <section className={styles.section} aria-labelledby="ribbons">
+            <h2 id="ribbons" className={styles.sectionTitle}>Where Today&apos;s Stock Could Go</h2>
+            {data && <Ribbons groups={data.groups} chosen={type && { side: mode === 'give' ? 'give' : 'take', group: type }} />}
+          </section>
+
           <section className={cx(styles.section, 'reveal')} aria-labelledby="finder">
             <h2 id="finder" className={styles.sectionTitle}>What the Blood Bank Holds for a Patient</h2>
             <div className={styles.finderCard}>
@@ -82,7 +88,7 @@ export default function CompatibilityPage() {
                 {data && <span className={styles.total}>{data.groups.filter((g) => canGive(g.blood_group, patient)).reduce((n, g) => n + g.units, 0)} suitable units in stock</span>}
               </div>
               <ServerNotice error={error} waiting={!data} stale={!!data} retry={() => void reload()} />
-              <div className={styles.compatibleGrid}>{data?.groups.filter((g) => canGive(g.blood_group, patient)).map((g) => <InventoryBar key={g.blood_group} bloodType={g.blood_group} units={g.units} maxCapacity={g.target} lastUpdated={g.changed_at ? ago(g.changed_at) : undefined} />)}</div>
+              {data && <BloodBags sortable={false} groups={data.groups.filter((g) => canGive(g.blood_group, patient))} />}
             </div>
           </section>
 

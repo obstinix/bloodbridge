@@ -167,3 +167,9 @@
   .statsGrid { gap: var(--space-3); }
   .statsGrid > * > * { padding: var(--space-4); }
 }
+
+.remindersCard { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: var(--space-7); }
+.next { display: grid; justify-items: start; gap: var(--space-5); }
+.next .reminderList { display: grid; gap: var(--space-3); }
+.next .reminderItem { font-family: var(--font-ui); font-size: var(--text-body); }
+@media (max-width: 900px) { .remindersCard { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { flushSync } from 'react-dom';
 import * as m from 'motion/react-m';
 import { useSession } from '@/lib/session';
 import Button from '../Button/Button';
@@ -53,9 +54,8 @@ function More({ path, line, over, open, setOpen }: { path: string; line: boolean
     const to = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? (at < 0 ? all.length : at) - 1 : at >= 0 && e.key === 'Home' ? 0 : at >= 0 && e.key === 'End' ? all.length - 1 : undefined;
     if (to === undefined) return;
     e.preventDefault();
-    setOpen(true);
-    // The list can not take the focus until it is shown
-    requestAnimationFrame(() => all[(to + all.length) % all.length].focus());
+    flushSync(() => setOpen(true)); // the list can not take the focus until it is shown
+    all[(to + all.length) % all.length].focus();
   };
   return (
     <div ref={box} className={styles.more} onKeyDown={key}
