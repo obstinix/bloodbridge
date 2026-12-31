@@ -120,7 +120,7 @@ test('the sidebar folds, remembers it, names its icons, and steps back beside th
   await page.setViewportSize({ width: 1440, height: 900 });
   const side = page.getByRole('complementary', { name: 'Dashboard' });
   const wide = () => side.evaluate((e) => (e as HTMLElement).offsetWidth);
-  expect(await wide()).toBe(240);
+  await expect.poll(wide).toBe(240);
   await side.getByRole('link', { name: 'Map', exact: true }).click();
   await expect.poll(wide).toBe(64);
   await side.getByRole('link', { name: 'Inventory', exact: true }).click();
@@ -142,7 +142,7 @@ test('the capsule draws itself together while reading on, and opens when someone
   await page.goto('rare-blood/');
   const capsule = page.getByRole('banner').locator('> div'), height = async () => Math.round((await capsule.boundingBox())!.height);
   await page.waitForLoadState('networkidle');
-  expect(await height()).toBe(58);
+  await expect.poll(height).toBe(58);
   await page.mouse.move(600, 500);
   await page.mouse.wheel(0, 500);
   await expect.poll(height).toBe(48);

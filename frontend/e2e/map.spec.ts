@@ -150,5 +150,5 @@ test('one finger scrolls the page past the map until it is zoomed', async ({ bro
     for (let i = 1; i <= 5; i++) { send('pointermove', 1, -40 - i * 10); send('pointermove', 2, 40 + i * 10); }
     send('pointerup', 1, -90); send('pointerup', 2, 90);
   });
-  expect(await zoom(page)).toBeGreaterThan(before * 1.8);
+  await expect.poll(() => zoom(page)).toBeGreaterThan(before * 1.8);
 });

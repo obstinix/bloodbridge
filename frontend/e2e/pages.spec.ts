@@ -53,7 +53,7 @@ test('requests are visible, and filters narrow them', async ({ browser }) => {
   await expect.poll(() => cards.first().evaluate((e) => Number(getComputedStyle(e.parentElement!).opacity))).toBe(1);
   const all = await cards.count();
   await page.getByRole('button', { name: 'critical' }).click();
-  expect(await cards.count()).toBeLessThan(all);
+  await expect.poll(() => cards.count()).toBeLessThan(all);
   await page.getByLabel('Blood group').selectOption('AB+');
   await page.getByRole('button', { name: 'Show all requests' }).click();
   await expect(cards).toHaveCount(all);
