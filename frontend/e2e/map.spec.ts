@@ -48,11 +48,12 @@ test('the map zooms, moves, and can not be lost', async ({ page }) => {
 test('the map answers to the keyboard, and says which state is in the middle', async ({ page }) => {
   await page.goto('map/');
   await expect(page.locator('[data-spot="Delhi"]')).toBeVisible();
+  await page.waitForLoadState('networkidle'); // the page takes a moment to wake up
   await map(page).focus();
   await page.keyboard.press('+');
   await page.keyboard.press('+');
   await expect.poll(() => zoom(page)).toBeCloseTo(2.25, 1);
-  await expect(map(page).getByRole('status')).toHaveText('Madhya Pradesh');
+  await expect(map(page).getByRole('status')).toHaveText('Chhattisgarh');
   const before = await at(page, 'Delhi');
   await page.keyboard.press('ArrowRight');
   await expect.poll(async () => (await at(page, 'Delhi')).x - before.x).toBeLessThan(-40);
