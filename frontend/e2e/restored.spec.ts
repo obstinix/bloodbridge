@@ -63,7 +63,7 @@ test('the shortage notice is true, covers no title, moves nothing and folds into
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(banner).toHaveCount(0);
   // It is folded, not lost
-  await page.getByRole('button', { name: /^Blood shortage/ }).click();
+  await page.getByRole('button', { name: /Show the shortage/ }).click();
   await expect(banner).toContainText('critically low');
 });
 

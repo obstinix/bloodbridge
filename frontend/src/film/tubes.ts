@@ -20,7 +20,7 @@ export function tubes(shared: Uniforms, along = 420, around = 44) {
       vec4 q = uView * vec4(vWorld, 1.0); vDeep = -q.z; gl_Position = vLit < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : uProj * q; }`;
   const common = `${HEAD}${NOISE}${LIGHT} in vec3 vWorld, vN, vD; in vec2 vAt; in float vDeep; flat in float vLit; in vec4 vMood; uniform vec3 uEye; uniform float uTime, uMilk; out vec4 o;
     uniform vec4 uSeal; uniform vec3 uAway; uniform float uGone, uFront; uniform int uHero; flat in int vWho;
-    float look(out vec3 n, out vec3 v) { if (vWho == uHero) { if (uGone > 0.5 && vAt.x > max(uSeal.x, uFront - 1.2) && vAt.x < uSeal.y) discard; if (dot(uAway, uAway) > 0.01 && min(abs(vAt.x - uSeal.x), abs(vAt.x - uSeal.y)) < 0.35) discard; } v = normalize(uEye - vWorld); n = normalize(vN); vec3 q = vec3(vAt.x * 0.9, cos(vAt.y) * 2.4, sin(vAt.y) * 2.4); n = normalize(n + 0.10 * vec3(noise(q), noise(q + 7.0), noise(q + 13.0)) ); return sqrt(max(0.0, 1.0 - pow(abs(dot(normalize(vN), v)), 2.0))); }`;
+    float look(out vec3 n, out vec3 v) { if (vWho == uHero) { if (uGone > 0.5 && vAt.x > max(uSeal.x, uFront - 1.2) && vAt.x < uSeal.y) discard; if (dot(uAway, uAway) > 0.01 && min(abs(vAt.x - uSeal.x), abs(vAt.x - uSeal.y)) < 0.35) discard; } v = normalize(uEye - vWorld); n = normalize(vN); float w1 = sin(vAt.x * 1.3 + 2.0 * sin(vAt.y * 2.0)), w2 = sin(vAt.x * 0.7 - vAt.y * 3.0 + 1.7); n = normalize(n + 0.035 * vec3(w1, w1 * w2, w2)); return sqrt(max(0.0, 1.0 - pow(abs(dot(normalize(vN), v)), 2.0))); }`;
   const paint = (near: boolean) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, vertexShader, side: near ? THREE.FrontSide : THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     fragmentShader: `${common}
     void main() { vec3 n, v; float x = look(n, v); vec3 L1 = uLamp - vWorld, L2 = uLamp2 - vWorld, L3 = uKey - vWorld; float d1 = length(L1), d2 = length(L2), d3 = length(L3); L1 /= d1; L2 /= d2; L3 /= d3; if (dot(n, v) < 0.0) n = -n;
@@ -35,9 +35,16 @@ export function tubes(shared: Uniforms, along = 420, around = 44) {
       col = (col + shine / max(alpha, 0.2)) * vLit + vec3(0.62, 0.86, 1.0) * vMood.z * (0.55 + 1.3 * rim); alpha = max(alpha, vMood.z * 0.55) * vMood.x * smoothstep(0.0, 0.25, vLit);
       o = vec4(sound(air(col, -v, uEye, vDeep), 0.0).rgb, alpha); }` });
   const depth = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, vertexShader, side: THREE.FrontSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor,
-    fragmentShader: `${common} void main() { vec3 n, v; if (look(n, v) < 0.84 || vMood.x < 0.3 || vLit < 0.1) discard; o = vec4(0.0, 0.0, 0.0, vDeep); }` });
+    fragmentShader: `${common} void main() { if (vWho == uHero && ((uGone > 0.5 && vAt.x > max(uSeal.x, uFront - 1.2) && vAt.x < uSeal.y) || (dot(uAway, uAway) > 0.01 && min(abs(vAt.x - uSeal.x), abs(vAt.x - uSeal.y)) < 0.35))) discard; float c = dot(normalize(vN), normalize(uEye - vWorld)); if (1.0 - c * c < 0.7056 || vMood.x < 0.3 || vLit < 0.1) discard; o = vec4(0.0, 0.0, 0.0, vDeep); }` });
   const make = (m: THREE.Material, order: number) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = order; return x; };
   const group = new THREE.Group(); group.add(make(paint(false), 1), make(paint(true), 3), make(depth, 4)); return group;
+}
+
+/** The tissue in the full picture is the small one, enlarged. It is out of focus, so nobody can tell. */
+export function enlarged(shared: Uniforms) {
+  const m = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, depthTest: false, depthWrite: false,
+    vertexShader: `${HEAD} in vec3 position; out vec2 uv; void main() { uv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`, fragmentShader: `${HEAD} in vec2 uv; uniform sampler2D uBehind; out vec4 o; void main() { o = vec4(textureLod(uBehind, uv, 1.0).rgb, 160.0); }` }));
+  m.frustumCulled = false; m.renderOrder = -1; return m;
 }
 
 /** The tissue far behind: dim, warm on the side of the light, with the shadows of other vessels that only just can be made out. */

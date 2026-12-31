@@ -7,13 +7,10 @@ import { One } from './one';
 import { target, type Uniforms } from './pass';
 import { INSIDE, isPhone, outside, view, WORLD, type Shot, type View } from './shots';
 import { Stir } from './stir';
-import { plane, tissue, tubes } from './tubes';
+import { story } from './story';
+import { enlarged, plane, tissue, tubes } from './tubes';
 import { vessel, vesselUniforms } from './vessel';
-import { wall } from './wall';
-
-/** What the page tells the film. Shares are units held over the target, 0 to 1, for O−, O+, A−, A+, B−, B+, AB−, AB+. */
-export interface Story { group: number; shares: number[]; over: number; lit: boolean[]; touched: boolean; crossing: boolean }
-export const story: Story = { group: 1, shares: [0.3, 0.7, 0.3, 0.7, 0.3, 0.7, 0.3, 0.6], over: -1, lit: new Array<boolean>(8).fill(true), touched: false, crossing: true };
+import { relief, wall } from './wall';
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const step = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -41,17 +38,17 @@ export class Film {
   /** The number this frame was drawn with. The words on the page read the same one. */
   p = -1; time = 0; private w = 1; private h = 1; private ratio = 1;
   private picture = target(1, 1, { depthBuffer: true, samples: 4 }); private behind = target(1, 1, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  private readonly a; private readonly b; private readonly shapes = { r: [] as number[], x: [] as number[] }; private shots: Shot[] = []; private key = '';
+  private readonly relief: THREE.WebGLRenderTarget; private readonly a; private readonly b; private readonly shapes = { r: [] as number[], x: [] as number[] }; private shots: Shot[] = []; private key = '';
   private readonly forward = new Array<number>(8).fill(0); private readonly light = new Array<number>(8).fill(1); private touch = -1; private readonly spot = { s: HALF - 14, x: 0, y: 1 }; private dent = 0; private drag = 0; private worldNow = -1;
   after?: (p: number, dt: number) => void; tier = 1; /** Shots of their own for a part of the film that runs somewhere else. */ own?: Shot[];
 
-  constructor(canvas: HTMLCanvasElement, private readonly scale: { row: number; open: number; inside: number; msaa: number }) {
+  constructor(canvas: HTMLCanvasElement, private readonly scale: { row: number; open: number; inside: number; msaa: number; care?: number }) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); this.gl.autoClear = false; this.gl.toneMapping = THREE.NoToneMapping; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace;
-    this.picture.samples = scale.msaa; this.a = this.first(); this.b = this.second();
+    this.picture.samples = scale.msaa; this.relief = relief(this.gl); this.a = this.first(); this.b = this.second(); const care = scale.care ?? 1; this.a.cells.care = this.b.cells.care = care; if (care < 1) { this.lens.u.uTaps.value.set(20, 14); this.stir.rounds = 7; }
     for (let i = 0; i < 160; i++) { this.see(view(INSIDE, 0, 16, 9), 16 / 9); this.tell(this.a.u, this.a.crowd.u); this.a.crowd.u.uDrift.value = 1.05; this.a.crowd.u.uClear.value = 1; this.a.crowd.step(this.gl, 1 / 30); }
   }
 
-  private light_(): Uniforms { return { uView: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uEye: { value: v3() }, uLamp: { value: v3() }, uLamp2: { value: v3() }, uKey: { value: v3() }, uPower: { value: v3(1, 1, 1) }, uAir: { value: 1 }, uHaze: { value: v3(0.36, 0.022, 0.012) }, uMist: { value: new THREE.Vector4(8, 44, 0.78, 0) }, uGoneBy: { value: 0 }, uTime: { value: 0 }, uBehind: { value: this.behind.texture }, uScreen: { value: new THREE.Vector2() } }; }
+  private light_(): Uniforms { return { uView: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uEye: { value: v3() }, uLamp: { value: v3() }, uLamp2: { value: v3() }, uKey: { value: v3() }, uPower: { value: v3(1, 1, 1) }, uAir: { value: 1 }, uHaze: { value: v3(0.36, 0.022, 0.012) }, uMist: { value: new THREE.Vector4(8, 44, 0.78, 0) }, uGoneBy: { value: 0 }, uTime: { value: 0 }, uBehind: { value: this.behind.texture }, uScreen: { value: new THREE.Vector2() }, uRelief: { value: this.relief.texture } }; }
 
   /** The first world: inside one vessel. The same places and lamps as `inside()` in tools/blender/film.py. */
   private first() {
@@ -72,12 +69,12 @@ export class Film {
     const u: Uniforms = { ...this.light_(), ...ves, ...mood, uMilk: { value: 1 }, uLow: { value: v3() }, uHigh: { value: v3() }, uVeins: { value: 1 } };
     const crowd = new Crowd(Array.from({ length: 8 }, () => ({ from: 6, to: 74, count: Math.round((8600 * this.scale.row) / 8) })), ves, OPEN + 0.4, { from: HALF - 34, to: END, count: Math.round(5400 * this.scale.open) }, 620);
     u.uSpans = crowd.u.uSpans; u.uExtra = crowd.u.uExtra; crowd.u.uGap.value = 0.5; crowd.u.uTouch = u.uTouch; u.uEnds = crowd.u.uEnds;
-    const cells = new Cells(crowd, u, path); cells.lights = u.uLight.value as number[]; const back = tissue(u), scene = new THREE.Scene(), rear = new THREE.Scene(); scene.add(back, tubes(u), cells.group, plane(u)); rear.add(back.clone());
+    const cells = new Cells(crowd, u, path); cells.lights = u.uLight.value as number[]; const back = tissue(u), scene = new THREE.Scene(), rear = new THREE.Scene(); scene.add(enlarged(u), tubes(u), cells.group, plane(u)); rear.add(back);
     crowd.u.uBody.value = 0; return { u, crowd, cells, scene, rear, bloom };
   }
 
   size(w: number, h: number, ratio: number) {
-    this.w = w; this.h = h; this.ratio = ratio; this.gl.setPixelRatio(ratio); this.gl.setSize(w, h, false); const W = Math.round(w * ratio), H = Math.round(h * ratio); this.picture.setSize(W, H); this.behind.setSize(W >> 1, H >> 1); this.lens.size(W, H);
+    this.w = w; this.h = h; this.ratio = ratio; this.gl.setPixelRatio(ratio); this.gl.setSize(w, h, false); const W = Math.round(w * ratio), H = Math.round(h * ratio); this.picture.setSize(W, H); this.behind.setSize(W >> 2, H >> 2); this.lens.size(W, H);
     for (const x of [this.a, this.b]) x.u.uScreen.value.set(W, H);
   }
 
@@ -164,5 +161,5 @@ export class Film {
   /** Makes the second world ready while nobody needs it yet, so nothing stops when it comes. */
   async prepare() { this.arrange(); await this.gl.compileAsync(this.b.scene, this.camera).catch(() => {}); }
   phone() { return isPhone(this.w, this.h); }
-  dispose() { this.stir.dispose(); this.lens.dispose(); for (const x of [this.a, this.b]) { x.crowd.dispose(); x.cells.dispose(); x.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); } this.a.one.dispose(); this.b.bloom.dispose(); this.picture.dispose(); this.behind.dispose(); this.gl.dispose(); }
+  dispose() { this.stir.dispose(); this.lens.dispose(); for (const x of [this.a, this.b]) { x.crowd.dispose(); x.cells.dispose(); x.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); } this.a.one.dispose(); this.b.bloom.dispose(); this.picture.dispose(); this.behind.dispose(); this.relief.dispose(); this.gl.dispose(); }
 }

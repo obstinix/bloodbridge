@@ -16,7 +16,7 @@
 
 [Open the site](https://obstinix.github.io/bloodbridge/) · [Run it yourself](#local-setup) · [API reference](#api-reference)
 
-![One unit of blood, followed down the landing page: a drop divides into eight streams, the streams become a bridge, and a request finds its match](assets/story.webp)
+![The landing page as one shot: inside a vessel, one cell with its markers, eight streams, a touch that spoils the blood, the test, a living arch to someone who needs it, and a full bag in daylight](assets/story.webp)
 
 </div>
 
@@ -77,28 +77,37 @@ A hospital asks for blood. The blood bank's stock is checked against the patient
 
 ## The site
 
-**The landing page** follows one unit of blood across a bridge, which is also the idea of the logo. A drop divides into eight streams, one for each blood group. Each stream is as thick as the stock is full, so a shortage can be seen. The streams join into a bridge, and a real open request looks for its match on it. The figures are the live ones.
+**The landing page** is a film you scroll through, in one shot and seven chapters. It starts inside a blood vessel, falls in beside one cell, and pulls back through the wall to eight streams. Each stream is as wide and as full as the stock of its group, so a shortage can be seen. You can touch the blood, and see why it stays sealed from arm to bag. A plane of light stands for the five tests every unit gets. What is thrown away leaves a gap, and a real open request waits on the other side of it. The figures are the live ones.
 
-The scene is an extra. The headline does not wait for it, and it is not loaded on devices without WebGL, with reduced motion, with data saver, or where the processor alone would have to draw it. A still picture and plain lines take its place, and nothing that can be read is lost.
+Blood is red in every group. The groups differ only by the markers on a cell, which are drawn larger than life. The shape of the cells, the flow and the tests come from published sources, listed at the end of the page and in [docs/film.md](docs/film.md) with the shot list.
+
+Nothing depends on the film. The heading does not wait for it. Without WebGL, with reduced motion or with data saver, the same words stand beside seven rendered pictures. Everything can be reached with the keyboard.
+
+| Part | How it works |
+|---|---|
+| Cells | Simulated on the graphics chip: each follows the flow, keeps its distance, stays in its vessel, and is carried by what the pointer stirs up |
+| Light | Each cell is darkened by how much of it the light has to cross, from the Evans-Fung profile |
+| Scrolling | One number, from 0 to 7, drives the camera, the cells and the words in the same frame |
+| Quality | The number of points and cells follows the measured time of a frame |
+| Pictures | Rendered in Blender Cycles, by the scripts in `tools/blender` |
 
 **The graphs** are drawn for this subject: blood bags, ribbons between groups, a clock of rest days, runways that end at the critical line. Each can be read with the arrow keys and shown as a table.
 
 | Tool | Its job |
 |---|---|
-| three.js, React Three Fiber, GLSL | The scene on the landing page |
-| Theatre.js | The timeline of the camera and the scene |
-| GSAP with ScrollTrigger | How far the story has got, and the entrance of headlines |
+| three.js, GLSL | The film, the vessels on the inventory, the cells in the donor card |
+| Lenis | Gives the mouse wheel weight. Fingers, keys and the scrollbar stay with the browser |
 | Motion | Movement in the interface: menus, the sidebar, the donor card |
-| Blender | The three models, built by a script |
+| Blender | The pictures: `film.py` for the chapters, `room.py` for the blood bag and its room |
 
 ```bash
-blender --background --python tools/blender/build.py   # makes frontend/public/models again
-cd frontend
-node scripts/make-timeline.mjs                         # writes the timeline from its table
-node scripts/make-icons.mjs                            # draws every icon from the logo
+python tools/blender/fonts.py                                                                   # once, unpacks the fonts for Blender
+blender --background --factory-startup --python tools/blender/film.py -- 1 chapter-1.png        # chapters 1 to 7
+blender --background --factory-startup --python tools/blender/room.py -- full bag.png 1100 1800 # room, full or empty
+cd frontend && node scripts/make-icons.mjs                                                      # draws every icon from the logo
 ```
 
-With `npm run dev`, `http://localhost:3000/?studio` opens the timeline in the Theatre.js studio. The studio is never part of the built site. `?scene=still` and `?scene=live` choose between the picture and the scene.
+`?scene=still` shows the pictures, `?scene=live` the film.
 
 ## Architecture
 
@@ -144,9 +153,10 @@ sequenceDiagram
 | `backend/bloodbridge/demo.py` | Invented people and six months of invented records |
 | `frontend/src/app` | One folder for each page |
 | `frontend/src/components` | Shared parts, each with its own styles |
-| `frontend/src/components/Landing` | The landing page: words, shaders, scene and timeline |
+| `frontend/src/film` | The film: clock, camera shots, simulation, shaders |
+| `frontend/src/components/Film` | The landing page around it: words, stage, room |
 | `frontend/src/components/graphs` | The graphs and the frame they share |
-| `tools/blender` | The script that builds the 3D models |
+| `tools/blender` | The scripts that render the pictures |
 | `api/index.py` | Entry point for Vercel |
 
 ## How it decides
@@ -184,7 +194,7 @@ Only cities are stored. The distance between two city centres is the great-circl
 
 ### Stock levels
 
-Each group has a target that staff can change. At 20% or less it is critical, at 40% or less it is low. The red banner appears only when a group really is critical.
+Each group has a target that staff can change. At 20% or less it is critical, at 40% or less it is low. The shortage notice appears only when a group really is critical.
 
 ### Forecast
 
@@ -365,7 +375,7 @@ cd backend && python -m pytest
 cd frontend && npx playwright install chromium && npm test
 ```
 
-The backend tests cover the rules, every endpoint, and what each role may not do. CI runs them on SQLite and on PostgreSQL. The browser tests build the real site and run it against the real API. They open every page in every role at three widths, and check for accessibility faults (axe), broken links, console errors and sideways scrolling. They compare the table behind each graph with the API, move the map and turn the donor card by mouse and keyboard, and open the landing page without WebGL and with reduced motion. One test follows a request from a new hospital's registration to issued units.
+The backend tests cover the rules, every endpoint, and what each role may not do. CI runs them on SQLite and on PostgreSQL. The browser tests build the real site and run it against the real API. They open every page in every role at three widths, and check for accessibility faults (axe), broken links, console errors and sideways scrolling. They compare the table behind each graph with the API, move the map and turn the donor card by mouse and keyboard, and open the landing page without WebGL and with reduced motion. For the film they check at 40 places and five window sizes that no words overlap, that the camera never stands still or jumps, and that camera and words follow the same number. One test follows a request from a new hospital's registration to issued units.
 
 ## Deployment
 
@@ -405,9 +415,7 @@ The map outline and the names of its states are from [svg-maps](https://github.c
 
 The code of BloodBridge is under the [MIT License](LICENSE). These parts have their own:
 
-- GSAP is free to use under [its own licence](https://gsap.com/standard-license), which is not MIT.
-- `@theatre/core` is under Apache 2.0. `@theatre/studio` is under AGPL 3.0 and is used only while developing.
-- three.js, React Three Fiber and Motion are under MIT.
+- three.js, Lenis and Motion are under MIT.
 - The fonts Instrument Serif, Bricolage Grotesque and JetBrains Mono are under the SIL Open Font License.
 
 ---

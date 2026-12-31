@@ -144,10 +144,10 @@ test('with less motion nothing is pinned, hidden or moved, and the touch still a
 });
 
 test('the film is drawn, moves with its words, answers to a touch, and gives way to its pictures when it breaks', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   // Drawn without a graphics chip here, so this checks that it works, not how fast it is
   const page = await moving(browser, { width: 640, height: 560 }, 'live'), errors = watch(page), hosts = new Set<string>(); page.on('request', (r) => { if (r.url().startsWith('http')) hosts.add(new URL(r.url()).host); });
-  await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', 'live', { timeout: 150_000 });
+  await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', 'live', { timeout: 300_000 });
   // The words and the camera say the same number in the same frame
   const pairs = await page.evaluate(async () => { const c = document.querySelector('canvas')!, w = document.querySelector<HTMLElement>('[data-p]')!, out: [string?, string?][] = []; for (let i = 0; i < 6; i++) { scrollBy({ top: 90, behavior: 'instant' }); await new Promise((r) => { const seen = new MutationObserver(() => { seen.disconnect(); r(0); }); seen.observe(w, { attributeFilter: ['data-p'] }); }); out.push([c.dataset.p, w.dataset.p]); } return out; });
   for (const [camera, words] of pairs) expect(camera).toBe(words);
@@ -155,7 +155,7 @@ test('the film is drawn, moves with its words, answers to a touch, and gives way
   await expect(page.getByRole('heading', { name: 'Go on. Touch it.' })).toBeVisible();
   await page.waitForTimeout(1500);
   const blood = { x: 470, y: 260 }; await page.mouse.move(blood.x - 20, blood.y); await page.mouse.move(blood.x, blood.y, { steps: 3 }); await page.mouse.click(blood.x, blood.y);
-  await expect(page.getByRole('heading', { name: 'One touch is enough.' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'One touch is enough.' })).toBeVisible({ timeout: 60_000 });
   await page.locator('canvas').first().evaluate((c) => c.dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
   await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', 'still');
   await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ApiError, Group, Me, Overview } from '@/lib/api';
 import { canGive, givers, hue, receivers } from '@/lib/blood';
 import { by, GROUPS, nice, plural, spoken } from '@/lib/format';
@@ -139,9 +139,10 @@ export function Give({ data, error, me, group }: { data?: Overview; error?: ApiE
 }
 
 /** The room of the last chapter: daylight, a bag, and blood that rises in it. `level` goes from 0 to 1. */
-export function Room({ room }: { room: React.RefObject<HTMLDivElement | null> }) {
-  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '', [near, setNear] = useState(false), here = useRef<HTMLDivElement>(null);
-  useEffect(() => { const w = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); w.disconnect(); } }, { rootMargin: '150% 0px' }); w.observe(here.current!); const t = setTimeout(() => setNear(true), 6000); return () => { w.disconnect(); clearTimeout(t); }; }, []);
+export function Room({ room, near }: { room: React.RefObject<HTMLDivElement | null>; near: boolean }) {
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '', [wanted, setWanted] = useState(false);
+  // Its pictures are fetched when the story is on its way there, or when all has been quiet for a while
+  useEffect(() => { if (near) { setWanted(true); return; } const t = setTimeout(() => setWanted(true), 9000); return () => clearTimeout(t); }, [near]);
   const pic = (name: string, className?: string) => <picture className={className}><source srcSet={`${base}/film/${name}.avif`} type="image/avif" /><img src={`${base}/film/${name}.webp`} alt="" decoding="async" /></picture>;
-  return <div ref={(el) => { room.current = el; here.current = el; }} className={styles.room} aria-hidden="true">{near && <>{pic('room', styles.walls)}<div className={styles.bag}>{pic('bag-empty', styles.empty)}{pic('bag-full', styles.full)}</div></>}<div className={styles.flood} /></div>;
+  return <div ref={room} className={styles.room} aria-hidden="true">{wanted && <>{pic('room', styles.walls)}<div className={styles.bag}>{pic('bag-empty', styles.empty)}{pic('bag-full', styles.full)}</div></>}<div className={styles.flood} /></div>;
 }

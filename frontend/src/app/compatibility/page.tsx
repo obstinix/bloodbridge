@@ -9,6 +9,7 @@ import Reel from '@/components/Film/Reel';
 import Ribbons from '@/components/graphs/Ribbons';
 import ServerNotice from '@/components/Notice/Notice';
 import type { Shot } from '@/film/shots';
+import { story } from '@/film/story';
 import type { Group } from '@/lib/api';
 import { canGive, givers, receivers } from '@/lib/blood';
 import { GROUPS, nice, spoken } from '@/lib/format';
@@ -29,7 +30,7 @@ export default function CompatibilityPage() {
   const [type, setType] = useState<Group>();
   const [over, setOver] = useState<{ patient?: Group; donor?: Group }>({});
   const [patient, setPatient] = useState<Group>('O-');
-  useEffect(() => { let on = true; void import('@/film/film').then(({ story }) => { if (on) story.group = Math.max(0, GROUPS.indexOf(type ?? 'O-')); }); return () => { on = false; }; }, [type]);
+  useEffect(() => { story.group = Math.max(0, GROUPS.indexOf(type ?? 'O-')); }, [type]);
   const own = me?.blood_group;
   useEffect(() => { if (own) setType(own); }, [own]);
 

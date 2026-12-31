@@ -31,12 +31,14 @@ export class Stir {
   point(x: number, y: number) { this.to.set(x, y); if (!this.seen) { this.from.copy(this.to); this.seen = true; } this.force = 1; }
   leave() { this.force = 0; this.seen = false; }
 
+  /** How often the pressure is evened out. Fewer rounds make a coarser swirl. */
+  rounds = 14;
   step(gl: THREE.WebGLRenderer, dt: number, aspect: number) {
     const u = this.u; u.uDt.value = dt; u.uAspect.value = aspect; u.uFrom.value.copy(this.from); u.uTo.value.copy(this.to); this.from.copy(this.to);
     u.uForce.value += (this.force - u.uForce.value) * Math.min(1, dt * 6);
     u.uFlow.value = this.flow.now.texture; this.move.draw(gl, this.flow.next); this.flow.swap(); u.uFlow.value = this.flow.now.texture;
     this.spread.draw(gl, this.gap);
-    for (let i = 0; i < 14; i++) { u.uPress.value = this.press.now.texture; this.solve.draw(gl, this.press.next); this.press.swap(); }
+    for (let i = 0; i < this.rounds; i++) { u.uPress.value = this.press.now.texture; this.solve.draw(gl, this.press.next); this.press.swap(); }
     u.uPress.value = this.press.now.texture; this.settle.draw(gl, this.flow.next); this.flow.swap();
   }
   dispose() { [this.flow, this.press, this.gap, this.move, this.spread, this.solve, this.settle].forEach((x) => x.dispose()); }

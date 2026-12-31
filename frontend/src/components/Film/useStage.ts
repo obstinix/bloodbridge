@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clock, goTo, onBeat, SCREENS, stageAt, start } from '@/film/clock';
+import { adjust, settings } from '@/film/chip';
 import type { Film } from '@/film/film';
 
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -22,7 +23,7 @@ export function useMode() {
   useLayout(() => {
     const asked = new URLSearchParams(location.search).get('scene'), calm = matchMedia('(prefers-reduced-motion: reduce)'), saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     // In a very low window, such as a phone on its side or a page zoomed to 200%, a stage that holds still would not fit
-    const choose = () => setMode(!calm.matches && asked !== 'still' && innerHeight >= 540 && !(saver && asked !== 'live') && (asked === 'stage' || able(asked === 'live')) ? 'film' : 'still');
+    const choose = () => setMode(!calm.matches && asked !== 'still' && innerHeight >= 540 && !(saver && asked !== 'live') && 'WebGL2RenderingContext' in window ? 'film' : 'still');
     choose(); calm.addEventListener('change', choose); return () => calm.removeEventListener('change', choose);
   }, []);
   return [mode, setMode] as const;
@@ -36,7 +37,7 @@ function words(root: HTMLElement) {
     for (const w of all) {
       const a = Math.min(1, Math.max(0, (p - w.from) / 0.07)), b = Math.min(1, Math.max(0, (w.to - p) / 0.06)), k = w.from <= 0 ? ease(b) : ease(Math.min(a, b));
       if (k === w.last) continue; w.last = k;
-      w.el.style.opacity = k.toFixed(3); w.el.style.transform = k === 1 ? '' : `translate3d(0,${((1 - k) * (p < (w.from + w.to) / 2 ? 22 : -14)).toFixed(1)}px,0)`; w.el.style.pointerEvents = k > 0.6 ? '' : 'none'; w.el.dataset.shown = k > 0.02 ? 'yes' : 'no';
+      w.el.style.opacity = k.toFixed(3); w.el.style.transform = k === 1 ? '' : `translate3d(0,${((1 - k) * (p < (w.from + w.to) / 2 ? 22 : 0)).toFixed(1)}px,0)`; w.el.style.pointerEvents = k > 0.6 ? '' : 'none'; w.el.dataset.shown = k > 0.02 ? 'yes' : 'no';
     }
     root.dataset.p = p.toFixed(4);
   };
@@ -63,10 +64,12 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
     let gone = false, made: Film | null = null, stop = () => {}, wait = 0, idle = 0;
     const go = async () => {
       quiet(); if (gone) return;
+      // Asking costs time on a slow machine, so it is asked only now that the film is wanted
+      if (!able(location.search.includes('scene=live'))) { fail(); return; }
       try {
         const { Film: Make } = await import('@/film/film'); if (gone || !canvas.current) return;
-        const phone = innerWidth < 768 || matchMedia('(pointer: coarse)').matches; made = new Make(canvas.current, phone ? { row: 0.4, open: 0.3, inside: 0.62, msaa: 2 } : { row: 1, open: 1, inside: 1, msaa: 4 }); film.current = made;
-        let ratio = Math.min(devicePixelRatio, phone ? 1.6 : 1.5), sum = 0, n = 0, calm = 0, w = 0, h = 0; const most = ratio;
+        const { scale, ratio: first, most } = settings(); made = new Make(canvas.current, scale); film.current = made;
+        let ratio = first, sum = 0, n = 0, calm = 0, w = 0, h = 0;
         const fit = () => { const b = stage.current!; w = b.clientWidth; h = b.clientHeight; made!.size(w, h, ratio); }; fit();
         const change = new ResizeObserver(() => { if (stage.current && (stage.current.clientWidth !== w || stage.current.clientHeight !== h)) fit(); }); change.observe(stage.current!);
         await made.prepare(); if (gone) { change.disconnect(); return; }
@@ -76,8 +79,8 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
           const b = track.current!.getBoundingClientRect(); if (b.bottom < 0) return;
           made!.frame(p, dt); canvas.current!.dataset.p = made!.p.toFixed(4); if (!shown) { shown = true; setLive(true); }
           // Slow for a while: fewer points first, then fewer cells. Fast for long: a little more again
-          sum += dt; if (++n < 50) return; const ms = (sum / n) * 1000; sum = n = 0; calm++;
-          if (ms > 19.5 && calm > 1) { if (ratio > 0.72) { ratio = Math.max(0.7, ratio * 0.84); fit(); } else if (made!.tier > 0.4) made!.tier -= 0.2; calm = 0; } else if (ms < 11.5 && calm > 8 && ratio < most) { ratio = Math.min(most, ratio * 1.12); fit(); calm = 0; }
+          sum += dt; if (++n < (calm ? 45 : 24)) return; const ms = (sum / n) * 1000; sum = n = 0; calm++;
+          const next = adjust(ms, ratio, most, calm); if (Math.abs(next - ratio) > 0.02) { ratio = next; fit(); calm = 0; } else if (ms > 21 && made!.tier > 0.45) { made!.tier -= 0.15; calm = 0; }
         }, 0);
         const lost = (e: Event) => { e.preventDefault(); fail(); }; canvas.current.addEventListener('webglcontextlost', lost); const c = canvas.current;
         stop = () => { off(); change.disconnect(); c.removeEventListener('webglcontextlost', lost); };

@@ -1,6 +1,24 @@
 import * as THREE from 'three';
 import { HEAD, LIGHT, NOISE, VESSEL } from './glsl';
-import type { Uniforms } from './pass';
+import { Pass, target, type Uniforms } from './pass';
+
+const LONG = 50.4; // after this far along, the relief begins again
+/**
+ * The relief of the wall, drawn once: flat cells about 42 by 11 micrometres with a soft swelling where the nucleus is.
+ * It meets itself at both ends and on the way round. Working it out for every pixel of every frame was most of the film's cost.
+ */
+export function relief(gl: THREE.WebGLRenderer) {
+  const map = target(2048, 1024, { format: THREE.RedFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); map.texture.wrapS = map.texture.wrapT = THREE.RepeatWrapping; map.texture.anisotropy = 8;
+  const draw = new Pass(`${NOISE} out vec4 o; const vec2 N = vec2(12.0, 30.0);
+    float ring(vec2 p, float a, float b, float c) { vec2 t = p * 6.2831853; return noise(vec3(cos(t.y) * b + cos(t.x) * a + c, sin(t.y) * b, sin(t.x) * a)); }
+    // Nearest seam between the flat cells, and how far this place is from the middle of its cell
+    vec2 tiles(vec2 p) { p *= N; vec2 i = floor(p), f = fract(p), best, off; float d = 9.0;
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), r = g + 0.15 + 0.7 * hash2(mod(i + g, N)) - f; float e = dot(r, r); if (e < d) { d = e; best = g; off = r; } }
+      float seam = 9.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 g = best + vec2(x, y), r = g + 0.15 + 0.7 * hash2(mod(i + g, N)) - f; if (dot(off - r, off - r) > 1e-4) seam = min(seam, dot(0.5 * (off + r), normalize(r - off))); }
+      return vec2(seam, sqrt(d)); }
+    void main() { vec2 t = tiles(uv + vec2(0.007, 0.004) * ring(uv, 6.4, 4.6, 0.0)); o = vec4(0.028 * smoothstep(0.0, 0.18, t.x) + 0.27 * exp(-t.y * t.y * 9.0) + 0.14 * ring(uv, 2.4, 2.2, 3.0) + 0.030 * ring(uv, 8.8, 8.0, 9.0), 0.0, 0.0, 1.0); }`, {});
+  draw.draw(gl, map); draw.dispose(); gl.setRenderTarget(null); return map;
+}
 
 /** The living inner wall: long flat cells lying along the flow, moist, and lit through from behind. */
 export function wall(shared: Uniforms, along = 260, around = 128) {
@@ -12,15 +30,9 @@ export function wall(shared: Uniforms, along = 260, around = 128) {
     vertexShader: `${HEAD}${NOISE}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform float uGoneBy; out vec3 vWorld, vN, vD, vS; out vec2 vAt; out float vDeep;
       void main() { float s = uStart + position.x * uLength, f = position.y * 6.2831853; vec3 c, d, a, b; frame(0, s, c, d, a, b); vec3 n = a * cos(f) + b * sin(f);
         float R = radius(0, s) * (1.0 + 0.03 * noise(vec3(cos(f) * 1.3, sin(f) * 1.3, (s + uGoneBy) * 0.16))); vWorld = c + n * R; vN = -n; vD = d; vS = cross(d, n); vAt = vec2(s + uGoneBy, f / 6.2831853); vec4 e = uView * vec4(vWorld, 1.0); vDeep = -e.z; gl_Position = uProj * e; }`,
-    fragmentShader: `${HEAD}${NOISE}${LIGHT} in vec3 vWorld, vN, vD, vS; in vec2 vAt; in float vDeep; uniform vec3 uEye; uniform float uTime; out vec4 o;
-      // Noise that meets itself on the way round
+    fragmentShader: `${HEAD}${NOISE}${LIGHT} const float LONG = ${LONG.toFixed(1)}; in vec3 vWorld, vN, vD, vS; in vec2 vAt; in float vDeep; uniform vec3 uEye; uniform float uTime; out vec4 o;
       float round_(vec2 p, float a, float b, float c) { float f = p.y * 6.2831853; return noise(vec3(p.x * a + c, vec2(cos(f), sin(f)) * b)); }
-      // Nearest seam between the flat cells, each about 42 by 11 micrometres, and how far this place is from the middle of its cell
-      vec3 tiles(vec2 p) { p = vec2(p.x / 4.2, p.y * 30.0); p.x += floor(p.y) * 0.37; vec2 i = floor(p), f = fract(p), best, off; float d = 9.0; float id = 0.0;
-        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), q = i + g; q.y = mod(q.y, 30.0); vec2 r = g + 0.15 + 0.7 * hash2(q) - f; float e = dot(r, r); if (e < d) { d = e; best = g; off = r; id = hash(q.x * 7.0 + q.y * 131.0); } }
-        float seam = 9.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 g = best + vec2(x, y), q = i + g; q.y = mod(q.y, 30.0); vec2 r = g + 0.15 + 0.7 * hash2(q) - f; if (dot(off - r, off - r) > 1e-4) seam = min(seam, dot(0.5 * (off + r), normalize(r - off))); }
-        return vec3(seam, sqrt(d), id); }
-      float high(vec2 p) { vec3 t = tiles(p + vec2(0.35, 0.004) * round_(p, 0.8, 4.6, 0.0)); return 0.028 * smoothstep(0.0, 0.18, t.x) + 0.27 * exp(-t.y * t.y * 9.0) + 0.14 * round_(p, 0.30, 2.2, 3.0) + 0.030 * round_(p, 1.1, 8.0, 9.0); }
+      uniform sampler2D uRelief; float high(vec2 p) { return texture(uRelief, vec2(p.x / LONG, p.y)).r; }
       void main() {
         vec3 v = uEye - vWorld; float dist = length(v); v /= dist; float fine = exp(-dist * 0.055), e = 0.05 + dist * 0.014; float h = high(vAt), hx = high(vAt + vec2(e, 0.0)), hy = high(vAt + vec2(0.0, e / 32.0));
         vec3 n = normalize(normalize(vN) - (normalize(vD) * (hx - h) + normalize(vS) * (hy - h)) / e * 0.62 * fine);

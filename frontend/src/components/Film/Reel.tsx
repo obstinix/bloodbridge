@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { onBeat, start } from '@/film/clock';
+import { adjust, settings } from '@/film/chip';
 import type { Film } from '@/film/film';
 import type { Shot } from '@/film/shots';
 import styles from './Reel.module.css';
@@ -18,14 +19,16 @@ export default function Reel({ p, speed = 1, still, className = '', each, light 
     const begin = async () => {
       try {
         const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }), ok = !!gl?.getExtension('EXT_color_buffer_float'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); if (!ok) return;
-        const { Film: Make } = await import('@/film/film'); if (gone || !canvas.current) return; const phone = innerWidth < 768, x = film = new Make(canvas.current, light || phone ? { row: 0.5, open: 0.02, inside: 0.7, msaa: phone ? 2 : 4 } : { row: 1, open: 0.02, inside: 1, msaa: 4 }); x.own = shots;
-        let ratio = Math.min(devicePixelRatio, phone ? 1.5 : 1.35); const fit = () => { const b = box.current; if (b && b.clientWidth) x.size(b.clientWidth, b.clientHeight, ratio); }; fit(); const size = new ResizeObserver(fit); size.observe(box.current!); const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); watch.observe(box.current!); if (p >= 2) await x.prepare(); if (gone) return;
-        let shown = false, sum = 0, n = 0; const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden) return; x.frame(p, dt * speed); told.current?.(x); if (!shown) { shown = true; setOn(true); said.current?.(); } sum += dt; if (++n >= 60) { if (sum / n > 0.0205 && ratio > 0.6) { ratio *= 0.82; fit(); } sum = n = 0; } }, 0);
+        const { Film: Make } = await import('@/film/film'); if (gone || !canvas.current) return; const { scale, ratio: first, most } = settings(), x = film = new Make(canvas.current, { ...scale, open: 0.02, row: light ? scale.row * 0.5 : scale.row, inside: scale.inside * (light ? 0.8 : 1) }); x.own = shots;
+        let ratio = first, calm = 0; const fit = () => { const b = box.current; if (b && b.clientWidth) x.size(b.clientWidth, b.clientHeight, ratio); }; fit(); const size = new ResizeObserver(fit); size.observe(box.current!); const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); watch.observe(box.current!); if (p >= 2) await x.prepare(); if (gone) return;
+        let shown = false, sum = 0, n = 0; const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden) return; x.frame(p, dt * speed); told.current?.(x); if (!shown) { shown = true; setOn(true); said.current?.(); } sum += dt; if (++n >= 45) { const next = adjust((sum / n) * 1000, ratio, most, ++calm); if (Math.abs(next - ratio) > 0.02) { ratio = next; calm = 0; fit(); } sum = n = 0; } }, 0);
         off = () => { quit(); stop(); size.disconnect(); watch.disconnect(); };
       } catch { /* the picture stays */ }
     };
-    wait = window.setTimeout(() => void begin(), 350); const c = canvas.current, lost = (e: Event) => { e.preventDefault(); setOn(false); off(); }; c?.addEventListener('webglcontextlost', lost);
-    return () => { gone = true; clearTimeout(wait); off(); film?.dispose(); c?.removeEventListener('webglcontextlost', lost); };
+    // A phone keeps the picture until someone touches the page, as on the landing page
+    const touch = () => { removeEventListener('pointerdown', touch); removeEventListener('scroll', touch); void begin(); };
+    if (matchMedia('(pointer: coarse)').matches) { addEventListener('pointerdown', touch, { passive: true }); addEventListener('scroll', touch, { passive: true }); } else wait = window.setTimeout(() => void begin(), 350); const c = canvas.current, lost = (e: Event) => { e.preventDefault(); setOn(false); off(); }; c?.addEventListener('webglcontextlost', lost);
+    return () => { gone = true; clearTimeout(wait); removeEventListener('pointerdown', touch); removeEventListener('scroll', touch); off(); film?.dispose(); c?.removeEventListener('webglcontextlost', lost); };
   }, [can, p, speed, light, shots]);
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   return <div ref={box} className={`${styles.reel} ${className}`} data-live={on || undefined} aria-hidden="true"><picture><source srcSet={`${base}/film/${still}.avif`} type="image/avif" /><img src={`${base}/film/${still}.webp`} alt="" decoding="async" /></picture>{can && <canvas ref={canvas} />}</div>;

@@ -13,18 +13,20 @@ export default function Window({ group, live, lean }: { group: Group; live: bool
   const [on, setOn] = useState(false), [none, setGone] = useState(false), now = useRef(group); now.current = group;
   useEffect(() => {
     if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) { setGone(true); return; } gl.getExtension('WEBGL_lose_context')?.loseContext();
     let gone = false, off = () => {}, seen = false; const c = canvas.current!;
-    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting && e.intersectionRect.width > 0; if (seen && !it.current) void begin(); }); watch.observe(c); let busy = false;
+    // In the film the card waits, unseen, behind the first chapter. It comes to life when it is shown
+    let busy = false; const hidden = () => !!c.closest('[data-shown=no]'), ready = () => { if (seen && !hidden() && !it.current) void begin(); }, look = setInterval(ready, 400);
+    const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting && e.intersectionRect.width > 0; ready(); }); watch.observe(c);
     const begin = async () => {
       if (busy) return; busy = true;
+      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!gl) { setGone(true); return; } gl.getExtension('WEBGL_lose_context')?.loseContext();
       try {
         const { Chamber: Make } = await import('@/film/chamber'); if (gone) return; const x = new Make(c); it.current = x; x.size(c.clientWidth, c.clientHeight, Math.min(2, devicePixelRatio)); x.group(now.current, true);
-        const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden || Number(getComputedStyle(c.closest('[data-in]') ?? c).opacity) < 0.02) return; const l = tilt.current?.(); if (l) x.lean(l[0], l[1]); x.frame(Math.min(dt, 0.05)); setOn(true); }, 2); off = () => { quit(); stop(); };
+        const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden || hidden()) return; const l = tilt.current?.(); if (l) x.lean(l[0], l[1]); x.frame(Math.min(dt, 0.05)); setOn(true); }, 2); off = () => { quit(); stop(); };
       } catch { setGone(true); /* the picture stays */ }
     };
     c.addEventListener('webglcontextlost', () => setOn(false));
-    return () => { gone = true; watch.disconnect(); off(); it.current?.dispose(); it.current = null; };
+    return () => { gone = true; clearInterval(look); watch.disconnect(); off(); it.current?.dispose(); it.current = null; };
   }, [live]);
   useEffect(() => { it.current?.group(group); }, [group]);
   return <div className={styles.window} data-live={on || undefined}><img src={file(group)} alt="" width={248} height={400} decoding="async" />{live && !none && <canvas ref={canvas} aria-hidden="true" />}</div>;

@@ -6,6 +6,7 @@ import { LEVEL, share } from '../graphs/BloodBags';
 import Graph, { Point, Tip } from '../graphs/Graph';
 import type { Film } from '@/film/film';
 import type { Shot } from '@/film/shots';
+import { story } from '@/film/story';
 import type { StockGroup } from '@/lib/api';
 import { canGive, hue } from '@/lib/blood';
 import { ago, GROUPS, nice, plural, spoken } from '@/lib/format';
@@ -20,7 +21,7 @@ const SHOT: Shot[] = [{ p: 2.4, at: [0, 0, 0], side: 0.04, rise: 0, size: [33.5,
  */
 export default function Vessels({ groups }: { groups?: readonly StockGroup[] }) {
   const [over, setOver] = useState<number>(), items = useRef<HTMLDivElement>(null), [live, setLive] = useState(false), at = over === undefined ? undefined : GROUPS[over];
-  useEffect(() => { let on = true; void import('@/film/film').then(({ story }) => { if (!on) return; story.over = over ?? -1; story.lit = GROUPS.map((g) => !at || canGive(at, g)); if (groups) story.shares = GROUPS.map((g) => { const x = groups.find((k) => k.blood_group === g)!; return Math.min(1, x.units / x.target); }); }); return () => { on = false; }; }, [groups, over, at]);
+  useEffect(() => { story.over = over ?? -1; story.lit = GROUPS.map((g) => !at || canGive(at, g)); if (groups) story.shares = GROUPS.map((g) => { const x = groups.find((k) => k.blood_group === g)!; return Math.min(1, x.units / x.target); }); }, [groups, over, at]);
   const list = GROUPS.map((g) => groups?.find((x) => x.blood_group === g));
   const each = (f: Film) => f.lanes(0).forEach((l, i) => { const el = items.current?.children[i] as HTMLElement | undefined; if (el) { el.style.left = `${(l.x * 100).toFixed(2)}%`; } });
   if (!groups) return <div className={styles.waiting} aria-hidden="true" />;

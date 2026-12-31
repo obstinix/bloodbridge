@@ -70,7 +70,7 @@ void main() {
   float I1 = uPower.x * 660.0 / (d1 * d1 + 60.0), I2 = uPower.y * 34.0 / (d2 * d2 + 8.0), I3 = uPower.z * 13.0 / (d3 * d3 + 6.0);
   float F = 0.028 + 0.972 * pow(1.0 - nv, 5.0); vec3 R = reflect(-v, n); vec2 at = gl_FragCoord.xy / uScreen;
   float rough = kind > 1.5 ? 0.55 : ${fine ? '0.30' : '0.36'}; vec3 shine = WARM * I1 * 0.05 * ggx(max(dot(n, normalize(v + L1)), 0.0), rough) * max(dot(n, L1), 0.0) + SOFT * I2 * 0.08 * ggx(max(dot(n, normalize(v + L2)), 0.0), rough) * max(dot(n, L2), 0.0) + WHITE * I3 * 0.065 * ggx(max(dot(n, normalize(v + L3)), 0.0), rough) * max(dot(n, L3), 0.0);
-  vec2 lean = (uView * vec4(n, 0.0)).xy; vec3 room = textureLod(uBehind, clamp(at + (uView * vec4(R, 0.0)).xy * 0.22, 0.02, 0.98), 4.5).rgb; vec3 col;
+  vec2 lean = (uView * vec4(n, 0.0)).xy; vec3 room = textureLod(uBehind, clamp(at + (uView * vec4(R, 0.0)).xy * 0.22, 0.02, 0.98), 3.5).rgb; vec3 col;
   if (kind > 0.5) {
     vec3 skin = kind > 2.5 ? vec3(0.86, 0.84, 0.62) : kind > 1.5 ? vec3(0.86, 0.66, 0.52) : vec3(0.96, 0.62, 0.50); float wrap1 = 0.5 + 0.5 * dot(n, L1), wrap2 = 0.5 + 0.5 * dot(n, L2), wrap3 = max(0.0, 0.35 + 0.65 * dot(n, L3));
     col = skin * (WARM * I1 * (0.10 * wrap1 + 0.20 * pow(1.0 - nv, 2.0)) + SOFT * I2 * 0.22 * wrap2 + WHITE * I3 * 0.42 * wrap3 + vec3(0.10, 0.045, 0.035)) + room * 0.25;
@@ -80,7 +80,7 @@ void main() {
     vec3 into = refract(normalize(vSee), back(n), 1.0 / 1.10); if (dot(into, into) < 0.1) into = normalize(vSee); vec3 p = vAt - back(n) * 0.004; float see = cross_(p, into);
     float t1 = cross_(p, back(L1)), t2 = cross_(p, back(L2));
     vec3 soak = ${fine ? 'vec3(2.9, 13.0, 18.0)' : 'vec3(2.0, 11.0, 15.0)'}, T = exp(-soak * see * vKind.w);
-    vec3 behind = textureLod(uBehind, clamp(at - lean * 0.09, 0.01, 0.99), 2.2).rgb * 1.05 + WARM * I1 * 0.11 * pow(max(dot(-v, L1), 0.0), 4.0);
+    vec3 behind = textureLod(uBehind, clamp(at - lean * 0.09, 0.01, 0.99), 1.2).rgb * 1.05 + WARM * I1 * 0.11 * pow(max(dot(-v, L1), 0.0), 4.0);
     // Light that wandered about inside: strongest where the lamp is behind and the cell is thin
     vec3 flesh = vec3(0.74, 0.012, 0.010), inside = WARM * I1 * (0.42 * exp(-t1 * vec3(2.2, 9.0, 13.0)) * (0.15 + 0.85 * pow(max(dot(-v, L1), 0.0), 2.0)) + 0.05 * max(dot(n, L1), 0.0)) + SOFT * I2 * (0.26 * exp(-t2 * vec3(2.2, 9.0, 13.0)) + 0.16 * max(dot(n, L2), 0.0)) + WHITE * I3 * 0.11 * max(0.0, 0.2 + 0.8 * dot(n, L3)) + 0.040;
     // The rim is where light has furthest to go
@@ -101,7 +101,7 @@ export const moods = () => ({ uFront: { value: 0 }, uAwayFade: { value: 0 }, uSp
  * which are in the picture and how carefully each has to be drawn. So every cell goes to the graphics card once at most.
  */
 export class Cells {
-  readonly group = new THREE.Group(); private readonly meshes: THREE.Mesh<THREE.InstancedBufferGeometry>[] = []; private readonly read: Float32Array; private busy = false; private gone = false; shown = 0; limit = 1;
+  readonly group = new THREE.Group(); private readonly meshes: THREE.Mesh<THREE.InstancedBufferGeometry>[] = []; private readonly read: Float32Array; private busy = false; private gone = false; shown = 0; limit = 1; /** Below 1, cells are drawn with fewer points sooner. */ care = 1;
   constructor(private readonly crowd: Crowd, shared: Uniforms, private readonly path: { data: Float32Array; samples: number }) {
     this.read = new Float32Array(crowd.count * 4); const u: Uniforms = { ...crowd.u, ...shared };
     for (const l of LEVELS) {
@@ -131,7 +131,7 @@ export class Cells {
       const ex = m[0] * X + m[4] * Y + m[8] * Zz + m[12], ey = m[1] * X + m[5] * Y + m[9] * Zz + m[13], deep = -(m[2] * X + m[6] * Y + m[10] * Zz + m[14]);
       if (deep < -0.9) continue; const room = 1.2 + 2.2 / Math.max(0.6, deep) ;
       if (deep > 1.5 && (Math.abs((q[0] * ex - q[8] * deep) / deep) > room || Math.abs((q[5] * ey - q[9] * deep) / deep) > room)) continue;
-      const far = deep * tan, l = far < LEVELS[0].upTo ? 0 : far < LEVELS[1].upTo ? 1 : 2; (lists[l].array as Float32Array)[counts[l]++] = id;
+      const far = deep * tan, l = far < LEVELS[0].upTo * this.care * this.care ? 0 : far < LEVELS[1].upTo * this.care ? 1 : 2; (lists[l].array as Float32Array)[counts[l]++] = id;
     }
     this.shown = counts[0] + counts[1] + counts[2];
     lists.forEach((a, i) => { a.clearUpdateRanges(); a.addUpdateRange(0, counts[i]); a.needsUpdate = true; meshes[i].geometry.instanceCount = counts[i]; meshes[i].visible = counts[i] > 0; });

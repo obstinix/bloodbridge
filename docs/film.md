@@ -18,17 +18,7 @@ The camera stood still for more than half of the scroll. Words moved with the pa
 
 ## The seven chapters
 
-Word and subject areas are parts of the window: left, top, right, bottom. They never touch. Phones put the subject above and the words below.
-
-| | Words, wide | Subject, wide | Words, phone | Subject, phone |
-|---|---|---|---|---|
-| 1 Inside | .06 .30 .46 .86 | .54 .06 1 .94 | .06 .52 .94 .94 | 0 .08 1 .48 |
-| 2 One cell | .60 .28 .94 .80 | .06 .12 .52 .88 | .06 .60 .94 .94 | .08 .10 .92 .54 |
-| 3 Eight streams | .06 .10 .34 .40 | .38 .06 .97 .94 | .06 .08 .94 .24 | 0 .28 1 .90 |
-| 4 The touch | .06 .62 .40 .90 | .44 .06 1 .94 | .06 .66 .94 .94 | 0 .08 1 .60 |
-| 5 The test | .06 .12 .38 .44 | .42 .06 1 .94 | .06 .64 .94 .94 | 0 .08 1 .58 |
-| 6 The bridge | .32 .60 .68 .94 | .04 .06 .96 .54 | .06 .60 .94 .94 | 0 .08 1 .54 |
-| 7 Give | .06 .14 .44 .90 | .52 .06 .96 .94 | .06 .56 .94 .94 | .08 .08 .92 .50 |
+Word and subject areas are parts of the window: left, top, right, bottom. They never touch. Phones put the subject above and the words below. The numbers are in `AREAS` in `frontend/src/film/shots.ts`, where the page, the camera and the tests all read them.
 
 ### 1. Inside (p 0 to 1)
 - **Lens:** 26 mm, f/2, focus at 5 units.
@@ -54,7 +44,7 @@ Word and subject areas are parts of the window: left, top, right, bottom. They n
 - **Light:** a large soft light from behind and above, a warm edge from the left.
 - **Moves:** cells flow inside every vessel. Width and crowding are units held against the target.
 - **Touch:** point at a vessel. It comes forward, those it can give to are lit, and its units and state are shown.
-- **Words:** the groups, their units and their state, each tied to its own vessel.
+- **Words:** "Eight streams." The groups and their units, each tied to its own vessel.
 - **Becomes 4:** the vessel of the chosen group comes to the camera until its wall fills the frame.
 
 ### 4. The touch (p 3.2 to 4.2)
@@ -62,7 +52,7 @@ Word and subject areas are parts of the window: left, top, right, bottom. They n
 - **Camera:** comes to rest beside the open vessel, still drifting with the flow.
 - **Light:** cools slightly from the moment of the touch.
 - **Moves:** the lining dents. A pale bloom of round and rod-shaped bacteria spreads from the point and is carried away. Cells near it dull and clump.
-- **Touch:** mouse, finger or the button "Touch the blood". It happens by itself after a pause. "Start again" undoes it.
+- **Touch:** mouse, finger or the button "Touch the blood". It happens by itself when the story goes on without it. "Start again" undoes it.
 - **Words:** "Go on. Touch it." Then: "One touch is enough. That is why blood stays sealed from arm to bag."
 - **Becomes 5:** the flow slows and the camera follows the bloom downstream.
 
@@ -90,7 +80,7 @@ Word and subject areas are parts of the window: left, top, right, bottom. They n
 - **Light:** daylight from a window on the left. Warm white walls.
 - **Moves:** the bag fills slowly. The donor card lies in front.
 - **Touch:** turn the card over.
-- **Words:** real totals, open requests, the privacy promise, the call to action.
+- **Words:** "Someone gave this." Real totals and the call to action. Open requests, the privacy promise and the sources follow in the same daylight.
 
 ## Sources, opened and read
 
@@ -109,5 +99,13 @@ Written down as they are made.
 - **How a cell is drawn.** The shader walks through the Evans-Fung shape to find how much cell the light crosses, and darkens it by that amount. Close cells have more points and more steps than far ones.
 - **The wall's cells are 42 by 11 micrometres,** as in life, about five red cells long. The first Cycles frame had them five times too small.
 - **Tone curve:** Khronos neutral. The usual film curves turned strong reds brown or pink.
-- **Speed so far** (RTX 5070 Laptop, 1920 by 1080): 1,850 cells at 114 frames a second, slowest 1% at 60. 15,000 cells at 31, which is too slow. Every cell is still sent to the card at all three levels of detail. Sorting them first is the first job of phase 3.
-- **Target frames:** `tools/blender/film.py`, chapters 1, 3 and 7. Run `python tools/blender/fonts.py` once before chapter 7.
+- **One route.** The chosen vessel hangs in the row, comes close, is touched, bends to the right, is tested and sealed, and its missing part becomes the gap of the bridge. The camera only cuts once, while the wall of the first vessel fills the picture.
+- **Everything after the touch follows the scroll,** so the seal, the gap and the arch run backwards as well. Only the touch and the group are kept, because a person chose them.
+- **The arch** is held together by plasma. The vessels narrow into it, so no cut ends hang in space.
+- **The wall's relief is drawn once** into a texture. Working it out for every pixel took most of the time on a weak chip: 13 frames a second before, 61 after.
+- **Cells are sorted by distance** from their places, read back a frame or two late. Each goes to the graphics card once, with as many points as it needs.
+- **Chapter 7 is made of renders.** The bag is cloth under pressure, simulated in Blender. Two pictures of it, full and nearly empty, meet at the level of the blood.
+- **How many cells.** The brief asked for 15,000 in view. The approved look has about 1,900 cells in the first vessel, 2,000 in the row and up to 4,700 at the bridge. More would hide the light and the wall.
+- **Speed** at 1920 by 1080: RTX 5070 Laptop 240 frames a second in most chapters, slowest 1% at 120 or more. Intel integrated graphics 48 to 67, slowest 1% about 18 to 20, drawn at half the width.
+- **Not done:** sound, and an environment map baked in Blender. Wet reflections use a blurred picture of the scene instead.
+- **Target frames:** `tools/blender/film.py`, one for each chapter, and `room.py` for the bag. Run `python tools/blender/fonts.py` once before chapter 7 or the bag.
