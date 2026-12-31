@@ -16,6 +16,7 @@ test('the map zooms, moves, and can not be lost', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('map/');
   await expect(page.locator('[data-spot="Delhi"]')).toBeVisible();
+  await page.waitForLoadState('networkidle');
   const box = (await map(page).boundingBox())!, [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
   // The point under the wheel stays under the wheel
   const before = await at(page, 'Delhi');
