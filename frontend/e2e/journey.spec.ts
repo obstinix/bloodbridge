@@ -17,7 +17,7 @@ async function register(browser: Browser, kind: 'donor' | 'hospital', name: stri
     await page.getByLabel(/may keep these details/).check();
   }
   await page.getByRole('button', { name: 'Register' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
+  await expect(page.getByRole('complementary', { name: 'Dashboard' })).toContainText(name);
   return page;
 }
 
@@ -98,7 +98,7 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   await expect(hospital.getByRole('row').filter({ hasText: 'Issued' }).first()).toContainText('Issued just now');
   expect(await units('A-')).toBe(before['A-'] - 2);
   await donor.goto('inventory/');
-  await expect(donor.getByRole('complementary', { name: 'Summary' })).toContainText(`${before['A-'] - 2} units in stock`);
+  await expect(donor.getByRole('region', { name: 'Shortages' })).toContainText(`${before['A-'] - 2} units in stock`);
   await check(hospital), await check(admin);
 
   // The donor leaves, and the stock stays
@@ -158,5 +158,5 @@ test('a server that is down is explained, and trying again works', async ({ page
   await expect(page.getByRole('alert').first()).toContainText('cannot reach its server');
   await page.unroute('**/api/public/overview');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('complementary', { name: 'Summary' })).toContainText('units');
+  await expect(page.getByRole('region', { name: 'Summary' })).toContainText('units');
 });

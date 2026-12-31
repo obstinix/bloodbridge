@@ -10,9 +10,10 @@ const file = (g: Group) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/film/cell
 /** The chamber in the card. A picture first, and living cells where the browser can draw them and motion is welcome. `lean` is read in every frame. */
 export default function Window({ group, live, lean }: { group: Group; live: boolean; lean?: () => [number, number] }) {
   const canvas = useRef<HTMLCanvasElement>(null), it = useRef<Chamber | null>(null), tilt = useRef(lean); tilt.current = lean;
-  const [on, setOn] = useState(false), now = useRef(group); now.current = group;
+  const [on, setOn] = useState(false), [none, setGone] = useState(false), now = useRef(group); now.current = group;
   useEffect(() => {
     if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) { setGone(true); return; } gl.getExtension('WEBGL_lose_context')?.loseContext();
     let gone = false, off = () => {}, seen = false; const c = canvas.current!;
     const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting && e.intersectionRect.width > 0; if (seen && !it.current) void begin(); }); watch.observe(c); let busy = false;
     const begin = async () => {
@@ -20,11 +21,11 @@ export default function Window({ group, live, lean }: { group: Group; live: bool
       try {
         const { Chamber: Make } = await import('@/film/chamber'); if (gone) return; const x = new Make(c); it.current = x; x.size(c.clientWidth, c.clientHeight, Math.min(2, devicePixelRatio)); x.group(now.current, true);
         const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden || Number(getComputedStyle(c.closest('[data-in]') ?? c).opacity) < 0.02) return; const l = tilt.current?.(); if (l) x.lean(l[0], l[1]); x.frame(Math.min(dt, 0.05)); setOn(true); }, 2); off = () => { quit(); stop(); };
-      } catch { /* the picture stays */ }
+      } catch { setGone(true); /* the picture stays */ }
     };
     c.addEventListener('webglcontextlost', () => setOn(false));
     return () => { gone = true; watch.disconnect(); off(); it.current?.dispose(); it.current = null; };
   }, [live]);
   useEffect(() => { it.current?.group(group); }, [group]);
-  return <div className={styles.window} data-live={on || undefined}><img src={file(group)} alt="" width={248} height={400} decoding="async" />{live && <canvas ref={canvas} aria-hidden="true" />}</div>;
+  return <div className={styles.window} data-live={on || undefined}><img src={file(group)} alt="" width={248} height={400} decoding="async" />{live && !none && <canvas ref={canvas} aria-hidden="true" />}</div>;
 }

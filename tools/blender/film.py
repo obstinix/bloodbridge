@@ -503,6 +503,154 @@ def eight():
     finish((0.16, 0.007, 0.006), 50, 82, 0.62, glow=0.25)
 
 
+# ── chapters 2, 4, 5 and 6, for the page without the film ──
+def marker(kind):
+    """The three markers, as in the film: A a three-sided cone, B a ball, RhD a ring."""
+    b = bmesh.new()
+    if kind == "A":
+        bmesh.ops.create_cone(b, segments=3, radius1=0.62, radius2=0.0, depth=1.25, cap_ends=True, matrix=Matrix.Translation((0, 0, 0.95)))
+    elif kind == "B":
+        bmesh.ops.create_uvsphere(b, u_segments=18, v_segments=12, radius=0.52, matrix=Matrix.Translation((0, 0, 0.95)))
+    d = bpy.data.meshes.new(kind)
+    if kind == "D":
+        n, m = 24, 10
+        d.from_pydata([((0.46 + 0.2 * math.cos(2 * math.pi * j / m)) * math.cos(2 * math.pi * i / n), (0.46 + 0.2 * math.cos(2 * math.pi * j / m)) * math.sin(2 * math.pi * i / n), 0.55 + 0.2 * math.sin(2 * math.pi * j / m)) for i in range(n) for j in range(m)], [], [(i * m + j, ((i + 1) % n) * m + j, ((i + 1) % n) * m + (j + 1) % m, i * m + (j + 1) % m) for i in range(n) for j in range(m)])
+    else:
+        b.to_mesh(d)
+    b.free()
+    d.polygons.foreach_set("use_smooth", [kind != "A"] * len(d.polygons))
+    return d
+
+
+def one():
+    start()
+    world((0.42, 0.05, 0.03), 0.6)
+    red = red_cell(5.0)
+    hero = bpy.data.objects.new("hero", cell_mesh(red, 0.10, 0.03, 0.02, seed=3, around=160, steps=44))
+    hero.matrix_world = Matrix.Rotation(math.radians(62), 4, "X") @ Matrix.Rotation(math.radians(14), 4, "Y")
+    bpy.context.collection.objects.link(hero)
+    # An example group, A positive: A and RhD stand on the membrane
+    for kind, colour in (("A", (0.87, 0.38, 0.03)), ("D", (0.78, 0.92, 0.76))):
+        d = marker(kind)
+        d.materials.append(plain(kind, colour, 0.35, 0.3))
+        for i in range(120):
+            z = 1 - 2 * (i + 0.5) / 120
+            r, a = 0.375 * math.sqrt(1 - z * z), i * 2.39996 + (1.3 if kind == "D" else 0)
+            down = Vector((0, 0, 1 if z > 0 else -1))
+            hit, at, normal, _ = hero.ray_cast(Vector((r * math.cos(a), r * math.sin(a), 0)) + down * 2, -down)
+            if not hit:
+                continue
+            o = bpy.data.objects.new(kind, d)
+            o.matrix_world = hero.matrix_world @ Matrix.Translation(at) @ normal.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Scale(0.0205, 4)
+            bpy.context.collection.objects.link(o)
+    kinds = cells(red)
+    for _ in range(420):
+        p = Vector((rnd.uniform(-9, 9), rnd.uniform(1.2, 16), rnd.uniform(-5, 5)))
+        if abs(p.x + 0.0) < 0.9 and p.y < 2 or (p.x > 0.3 and p.x < 1.9 and p.y < 5 and rnd.random() < 0.7):
+            continue
+        o = bpy.data.objects.new("cell", rnd.choice(kinds))
+        o.location, o.rotation_euler = p, [rnd.random() * 6.28 for _ in range(3)]
+        bpy.context.collection.objects.link(o)
+    backdrop((0, 24, 0), (40, 24, 1), (0.09, 0.004, 0.004), (0.72, 0.055, 0.034))
+    area((4, 10, 5), (0, 0, 0), 5, 2600, (1.0, 0.52, 0.34))
+    area((-3.4, 2.2, 2.6), (0, 0, 0), 2, 190, (1.0, 0.60, 0.46))
+    area((-1.6, -4, 2.4), (0, 0, 0), 2.2, 90, (1.0, 0.86, 0.80))
+    camera((0.50, -4.9, 0.25), (0.50, 0, 0), 85, 4.75, 0.07)
+    finish((0.42, 0.022, 0.014), 8, 30, 0.62, glow=0.2)
+
+
+def big_vessel(path, wide, count, skins, start_at=0.0, end=1.0, gap=0.62, keep=None, mat=None):
+    wall, skin = skins
+    tube(path, (lambda t: (wide(t) if callable(wide) else wide) + 0.17), wall, around=110, rough=0.03, name="wall")
+    tube(path, wide, skin, around=110, inward=True, rough=0.03, name="lining")
+    fill(path, wide, count, mat, start_at, end, core=0.99, gap=gap, calm=0.9, keep=keep)
+
+
+def skins():
+    return glassy("vessel", (0.78, 0.22, 0.17), 0.32, 0.17, 0.02), glassy("lining", (0.78, 0.12, 0.10), 0.40, 0.10, 0.015)
+
+
+def touch():
+    start()
+    world((0.30, 0.03, 0.022), 0.25)
+    good, dull = cells(red_cell(8.0)), None
+    def brown(t, out):
+        b = node(t, "ShaderNodeBsdfPrincipled", Base_Color=(0.19, 0.075, 0.058), Roughness=0.5, Subsurface_Weight=0.6, Subsurface_Scale=0.1)
+        t.links.new(b.outputs[0], out.inputs["Surface"])
+    dull = cells(material("spoiled", brown))
+    path = Path([(4.2 + 0.5 * math.sin(z * 0.16), 0, -z) for z in range(-14, 15, 2)], 420)
+    big_vessel(path, 2.5, 1300, skins(), mat=good)
+    spot = Vector((3.7, -1.2, 0.7))
+    for o in [o for o in bpy.data.objects if o.name.startswith("cell")]:
+        p = o.matrix_world.translation
+        if math.hypot((p.x - spot.x) * 1.2, max(0, p.z - spot.z) * 1.6 + max(0, spot.z - p.z) * 0.42) < 1.35 + 0.4 * noise.noise(p):
+            o.data = rnd.choice(dull)
+    pale_ = pale("bacteria", (0.86, 0.83, 0.62), 0.5, 0.03)
+    for _ in range(210):
+        fall = abs(rnd.gauss(0, 1.5))
+        p = spot + Vector((rnd.gauss(0, 0.32 + fall * 0.16), rnd.uniform(-1.1, 0.5), 0.35 * rnd.random() - fall))
+        rod = rnd.random() < 0.55
+        o = add("germ", *blob(0.06), pale_)
+        o.location, o.rotation_euler, o.scale = p, [rnd.random() * 6.28 for _ in range(3)], (1, 1, 2.6 if rod else 1.2)
+    backdrop((4, 40, 3), (60, 40, 1), (0.022, 0.0016, 0.0022), (0.34, 0.022, 0.016))
+    area((22, 26, 16), (4, 0, 0), 16, 26000, (1.0, 0.50, 0.36), spread=120)
+    area((-16, -6, 7), (4, 0, 0), 9, 4200, (1.0, 0.66, 0.54), spread=130)
+    area((6, -22, 12), (4, 0, 0), 9, 2400, (1.0, 0.88, 0.84), spread=120)
+    camera((0, -26, 0.4), (0, 0, 0), 60, 24.5, 0.32, math.radians(0.4))
+    finish((0.12, 0.006, 0.006), 30, 60, 0.5, glow=0.22)
+
+
+def test():
+    start()
+    world((0.10, 0.06, 0.075), 0.30)
+    a, b = 0.36, 0.72
+    pinch = lambda t: 2.35 * (1 - 0.93 * max(math.exp(-(((t - a) * 52) / 1.3) ** 2), math.exp(-(((t - b) * 52) / 1.3) ** 2)))
+    path = Path([(x, 0.4 * math.sin(x * 0.12), -3.7 + 0.25 * math.sin(x * 0.2)) for x in range(-26, 27, 4)], 520)
+    good = cells(red_cell(8.0))
+    def brown(t, out):
+        s = node(t, "ShaderNodeBsdfPrincipled", Base_Color=(0.15, 0.066, 0.056), Roughness=0.5, Subsurface_Weight=0.6, Subsurface_Scale=0.1)
+        t.links.new(s.outputs[0], out.inputs["Surface"])
+    dull = cells(material("spoiled", brown))
+    big_vessel(path, pinch, 2000, skins(), mat=good, keep=lambda p, t: abs(t - a) > 0.03 and abs(t - b) > 0.03)
+    x0, x1 = -26 + 52 * a, -26 + 52 * b
+    for o in [o for o in bpy.data.objects if o.name.startswith("cell")]:
+        if x0 < o.matrix_world.translation.x < x1:
+            o.data = rnd.choice(dull)
+    # The plane of light, on its way through the sealed stretch
+    x = x1 - 5.2
+    n = 64
+    def glow(t, out):
+        e, c, m, w = node(t, "ShaderNodeEmission", Color=(0.62, 0.84, 1.0), Strength=1.5), node(t, "ShaderNodeBsdfTransparent"), node(t, "ShaderNodeMixShader", Fac=0.35), None
+        t.links.new(c.outputs[0], m.inputs[1])
+        t.links.new(e.outputs[0], m.inputs[2])
+        t.links.new(m.outputs[0], out.inputs["Surface"])
+    add("light", [(x, 0, -3.7)] + [(x, 3.1 * math.cos(2 * math.pi * k / n), -3.7 + 3.1 * math.sin(2 * math.pi * k / n)) for k in range(n)], [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], material("light", glow))
+    area((x, -7, -1), (x, 0, -3.7), 0.8, 900, (0.62, 0.84, 1.0), spread=40)
+    backdrop((4, 40, 4), (60, 40, 1), (0.012, 0.0060, 0.0085), (0.10, 0.050, 0.060))
+    area((22, 24, 16), (0, 0, -3), 16, 20000, (1.0, 0.58, 0.48), spread=120)
+    area((-20, -8, 9), (0, 0, -3), 10, 5200, (0.92, 0.80, 0.86), spread=130)
+    area((4, -24, 14), (0, 0, -3), 10, 5200, (0.90, 0.94, 1.0), spread=120)
+    camera((0, -31, 0.6), (0, 0, 0), 38, 31, 0.32)
+    finish((0.05, 0.022, 0.028), 34, 70, 0.5, glow=0.25)
+
+
+def bridge():
+    start()
+    world((0.16, 0.014, 0.012), 0.22)
+    good, s = cells(red_cell(8.0)), skins()
+    left, right = Path([(x, 0, 2.2) for x in range(-30, -7, 2)], 240), Path([(x, 0, 2.2) for x in range(8, 31, 2)], 240)
+    big_vessel(left, 2.4, 1250, s, mat=good)
+    big_vessel(right, 2.4, 1100, s, mat=good)
+    arch = Path([(-9 + 18 * k / 24, 0, 2.2 + 5.2 * math.sin(math.pi * k / 24)) for k in range(25)], 300)
+    fill(arch, 1.75, 1000, good, core=1.1, gap=0.60, calm=1.0)
+    backdrop((6, 44, 8), (64, 44, 1), (0.012, 0.0014, 0.0022), (0.13, 0.008, 0.008))
+    area((20, 24, 20), (0, 0, 3), 16, 21000, (1.0, 0.50, 0.36), spread=120)
+    area((-20, -8, 12), (0, 0, 3), 10, 4600, (1.0, 0.66, 0.54), spread=130)
+    area((2, -24, 14), (0, 0, 3), 10, 2000, (1.0, 0.86, 0.82), spread=120)
+    camera((0, -34, 0.6), (0, 0, 0.2), 36, 34, 0.34)
+    finish((0.06, 0.004, 0.005), 38, 76, 0.5, glow=0.22)
+
+
 # ── chapter 7: give ──
 def plain(name, color, rough, coat=0.0):
     def build(t, out):
@@ -685,5 +833,5 @@ def give():
 
 
 FONT = __file__.replace("\\", "/").rsplit("/", 1)[0] + "/fonts/"
-{"1": inside, "3": eight, "7": give}[CHAPTER]()
+{"1": inside, "2": one, "3": eight, "4": touch, "5": test, "6": bridge, "7": give}[CHAPTER]()
 render()

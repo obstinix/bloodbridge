@@ -29,7 +29,7 @@ export default function Sheet({ id, label, open, onClose, children }: { id: stri
       <div ref={box} id={id} role="dialog" aria-modal="true" aria-label={label} className={`glass ${styles.sheet}`} data-open={open || undefined} inert={!open} data-lenis-prevent>
         <div className={styles.grip} onPointerDown={(e) => { grip.current = { id: e.pointerId, y: e.clientY, at: e.clientY, time: e.timeStamp, speed: 0 }; e.currentTarget.setPointerCapture(e.pointerId); }}
           onPointerMove={(e) => { const g = grip.current; if (g?.id !== e.pointerId) return; g.speed = (e.clientY - g.at) / Math.max(1, e.timeStamp - g.time); g.at = e.clientY; g.time = e.timeStamp; pull(e.clientY - g.y, true); }}
-          onPointerUp={(e) => { const g = grip.current; grip.current = null; pull(0, false); if (g && (e.clientY - g.y > 120 || g.speed > 0.5)) onClose(); }} onPointerCancel={() => { grip.current = null; pull(0, false); }}><i aria-hidden="true" /></div>
+          onPointerUp={(e) => { const g = grip.current; grip.current = null; pull(0, false); if (g && (e.clientY - g.y > 120 || (g.speed > 0.5 && e.timeStamp - g.time < 60))) onClose(); /* held still first, it is not a flick */ }} onPointerCancel={() => { grip.current = null; pull(0, false); }}><i aria-hidden="true" /></div>
         <div className={styles.body}>{children}</div>
       </div>
     </>

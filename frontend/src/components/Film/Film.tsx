@@ -82,7 +82,7 @@ export default function Film() {
           </div>
         </div>
 
-        <div className={styles.after}>
+        <div className={styles.after} data-light>
           <section id="requests" className={styles.waiting} aria-labelledby="waiting">
             <h2 id="waiting">Someone is waiting.</h2>
             <div>

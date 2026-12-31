@@ -183,7 +183,7 @@ test('turning the banner off keeps it off', async ({ browser, request }) => {
   await page.getByRole('switch', { name: 'Shortage banner' }).uncheck();
   await expect(page.getByRole('switch', { name: 'Shortage banner' })).toBeEnabled();
   await page.goto('dashboard/donor/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome back');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('You can give now');
   await page.waitForLoadState('networkidle');
   await expect(page.getByRole('region', { name: 'Blood shortage' })).toHaveCount(0);
 });

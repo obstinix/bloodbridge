@@ -44,7 +44,7 @@ export default function DonorDashboard() {
         <div className={styles.answer}>
           <p className={styles.hello}>Hello, {first}.</p>
           <h1 className={styles.now}>{wait > 0 ? <><Count value={wait} duration={900} /> more {wait === 1 ? 'day' : 'days'}</> : 'You can give now'}</h1>
-          <p className={styles.why}>{wait > 0 ? `You can give again from ${day(me.eligible_from!)}. Your body is making new cells until then.` : booked ? `Your visit is booked for ${day(booked.date)}.` : me.donations ? `You have given blood ${me.donations === 1 ? 'once' : `${me.donations} times`}, and you are rested. Thank you.` : 'Your first donation will appear here once the blood bank records it.'}</p>
+          <p className={styles.why}>{wait > 0 ? `You have given blood ${me.donations === 1 ? 'once' : `${me.donations} times`}. Thank you. Your body is making new cells until ${day(me.eligible_from!)}.` : booked ? `Your visit is booked for ${day(booked.date)}.` : me.donations ? `You have given blood ${me.donations === 1 ? 'once' : `${me.donations} times`}, and you are rested. Thank you.` : 'Your first donation will appear here once the blood bank records it.'}</p>
           <div className={styles.act}><Button size="lg" href="/dashboard/donor/schedule">{booked ? 'View appointment' : wait > 0 ? 'Plan a visit' : 'Book a visit'}</Button><Button size="lg" variant="outline" href="/dashboard/donor/donate">Donate now</Button></div>
         </div>
         <div className={styles.cardSide}>

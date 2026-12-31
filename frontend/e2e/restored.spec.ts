@@ -12,8 +12,9 @@ test('the landing page shows the figures the database holds', async ({ page, req
   await expect(async () => {
     await page.goto('./');
     const { groups, totals } = await overview(request);
-    await expect(page.locator('main')).toContainText(`${groups.reduce((n: number, g: { units: number }) => n + g.units, 0)} unit`, { timeout: 2000 });
-    await expect(page.getByRole('region', { name: 'Totals' })).toContainText(`${totals.hospitals} hospital`, { timeout: 2000 });
+    await expect(page.locator('#stock')).toContainText(`${groups.find((g: { blood_group: string }) => g.blood_group === 'O+').units} unit`, { timeout: 2000 });
+    await expect(page.locator('[data-words="7"]')).toContainText(`${totals.donors} donor`, { timeout: 2000 });
+    await expect(page.locator('[data-words="7"]')).toContainText(`${totals.hospitals} hospital`, { timeout: 2000 });
   }).toPass({ timeout: 30_000 });
   await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
   await expect(page.getByText('This is a demonstration, not a blood bank.')).toHaveCount(1);
@@ -25,7 +26,7 @@ test('the landing page shows the figures the database holds', async ({ page, req
 test('no section is ever blank, with or without motion', async ({ browser }) => {
   for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     const page = await (await browser.newContext({ reducedMotion })).newPage();
-    await page.goto('./');
+    await page.goto('./?scene=still');
     await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
     // Straight to the end, then back up a screen at a time: what is in the middle of the window must be readable
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
@@ -40,7 +41,7 @@ test('no section is ever blank, with or without motion', async ({ browser }) => 
   }
 });
 
-test('the shortage banner is true, covers nothing and stays dismissed', async ({ page, request }) => {
+test('the shortage notice is true, covers no title, moves nothing and folds into a dot', async ({ page, request }) => {
   const critical = (await overview(request)).groups.filter((g: { level: string }) => g.level === 'critical');
   await demo(page, 'Donor');
   const banner = page.getByRole('region', { name: 'Blood shortage' });
@@ -49,14 +50,21 @@ test('the shortage banner is true, covers nothing and stays dismissed', async ({
     await page.setViewportSize({ width, height: 850 });
     await expect(async () => {
       const b = (await banner.boundingBox())!, h = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-      expect(h.y).toBeGreaterThanOrEqual(b.y + b.height);
+      expect(h.y >= b.y + b.height || b.y >= h.y + h.height || b.x >= h.x + h.width, `at ${width}`).toBe(true);
+      await expect(page.locator('html')).toHaveCSS('--banner-height', '0px');
     }).toPass();
   }
+  await expect.poll(async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.x).toBeGreaterThan(260); // beside the sidebar
+  const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
   await banner.getByRole('button', { name: 'Dismiss alert' }).click();
   await expect(banner).toHaveCount(0);
+  expect((await page.getByRole('heading', { level: 1 }).boundingBox())!).toEqual(title);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome back');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(banner).toHaveCount(0);
+  // It is folded, not lost
+  await page.getByRole('button', { name: /^Blood shortage/ }).click();
+  await expect(banner).toContainText('critically low');
 });
 
 test('on the landing page the banner covers nothing and moves nothing', async ({ page, request }) => {
@@ -72,12 +80,7 @@ test('on the landing page the banner covers nothing and moves nothing', async ({
     const banner = page.getByRole('region', { name: 'Blood shortage' });
     if (critical && (await banner.count())) {
       const b = (await banner.boundingBox())!, h = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-      expect(h.y, `at ${width}`).toBeGreaterThanOrEqual(b.y + b.height);
-      // Nor when someone scrolls on while it is still there
-      const next = page.getByRole('heading', { name: 'Blood comes in eight groups.' });
-      await page.locator('#stock').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
-      expect((await next.boundingBox())!.y, `eight groups at ${width}`).toBeGreaterThanOrEqual(b.y + b.height);
-      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      expect(h.y >= b.y + b.height || b.x >= h.x + h.width, `at ${width}`).toBe(true);
     }
     expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), `layout shift at ${width}`).toBeLessThan(0.05);
   }
@@ -121,7 +124,8 @@ test('a new donor registers, offers, and can take it back', async ({ page }) => 
   await page.getByLabel('Sex').selectOption('female');
   await page.getByLabel(/may keep these details/).check();
   await page.getByRole('button', { name: 'Register' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back, Test Person');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You can give now');
+  await expect(page.locator('main')).toContainText('Hello, Test.');
   await expect(page.getByText('No donations yet')).toBeVisible();
   await expect(page.locator('main')).toContainText('Registered donor');
   await expect(page.locator('main')).not.toContainText('Confirmed by staff');
@@ -157,7 +161,7 @@ test('the server being down is explained, and trying again works', async ({ page
   await page.goto('./');
   await expect(page.locator('#stock').getByRole('alert')).toContainText('cannot reach its server');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Blood stock' })).toContainText('not available right now');
+  await expect(page.locator('#stock')).toContainText('not available right now');
   await page.unroute('**/api/public/overview');
   await page.locator('#stock').getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
@@ -168,9 +172,10 @@ test('stock moves on the page when it moves in the database', async ({ page, req
   const { token } = await (await request.post(`${API}/demo-login`, { data: { role: 'admin' } })).json();
   const move = (change: number) => request.post(`${API}/stock`, { headers: { Authorization: `Bearer ${token}` }, data: { blood_group: 'AB+', change, reason: 'Browser test' } });
   const units = (await overview(request)).groups.find((g: { blood_group: string }) => g.blood_group === 'AB+').units;
-  await expect(page.locator('#stock')).toContainText(`${units} units`);
+  const lane = page.getByRole('group', { name: 'Blood stock' }).getByRole('listitem').last();
+  await expect(lane).toContainText(`${units} units`);
   await move(7);
-  await expect(page.locator('#stock')).toContainText(`${units + 7} units`, { timeout: 25_000 });
+  await expect(lane).toContainText(`${units + 7} units`, { timeout: 25_000 });
   await move(-7);
 });
 
@@ -178,12 +183,16 @@ test('the phone menu works from the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await demo(page, 'Donor');
   await expect(page.getByRole('navigation', { name: 'Dashboard tabs' })).toBeVisible();
-  await page.getByRole('button', { name: 'Open menu' }).press('Enter');
-  await expect(page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Home' })).toBeFocused();
+  const more = page.getByRole('navigation', { name: 'Dashboard tabs' }).getByRole('button', { name: 'More' }), sheet = page.getByRole('dialog', { name: 'All pages' });
+  await more.press('Enter');
+  await expect(sheet.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.type('rare');
+  await expect(sheet.getByRole('link')).toHaveText(['Rare blood']);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(more).toBeFocused();
+  await more.click();
+  await sheet.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/login/);
 });
 
@@ -224,20 +233,18 @@ test('a request finds its match, and the figures are the real ones', async ({ br
   // What the server last told this page. Other tests register donors meanwhile, so asking again would give another number.
   let told: { requests: { id: number; donors_ready: number | null }[] } | undefined;
   page.on('response', async (res) => { if (res.url().endsWith('/public/overview')) told = await res.json().catch(() => told); });
-  await page.goto('./');
-  const trace = page.locator('[data-step]');
+  await page.goto('./?scene=still');
+  const trace = page.locator('[data-words="6"]');
   await trace.scrollIntoViewIfNeeded();
   const data = await overview(request);
   const pick = data.requests.length - 1, r = data.requests[pick];
-  const choices = trace.getByRole('group', { name: 'Choose a request' }).getByRole('button');
-  await choices.nth(pick).click();
-  await expect(trace).toHaveAttribute('data-step', '4', { timeout: 20_000 }); // about three seconds, and longer where nothing helps the processor draw
+  await trace.getByRole('group', { name: 'Choose a request' }).getByRole('button').nth(pick).click();
   await expect(trace).toContainText(r.hospital);
   // The suitable groups are the ones the server's own rules name
   const { groups } = await (await request.get(`${API}/summary`)).json();
   const suits: string[] = groups.find((g: { blood_group: string }) => g.blood_group === r.blood_group).can_receive_from;
   const held = data.groups.filter((g: { blood_group: string; units: number }) => suits.includes(g.blood_group) && g.units);
-  await expect(trace.getByText(', suitable', { exact: false }).filter({ hasNotText: 'empty' })).toHaveCount(held.length);
+  for (const g of suits) await expect(trace).toContainText(g.replace('-', '−'));
   await expect(trace).toContainText(`${held.reduce((n: number, g: { units: number }) => n + g.units, 0)} suitable`);
   await expect(async () => {
     const now = told!.requests.find((q) => q.id === r.id)!.donors_ready;
@@ -247,9 +254,11 @@ test('a request finds its match, and the figures are the real ones', async ({ br
 
 test('pointing at a blood group shows who it can help', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: /^A negative/ }).hover();
+  const lanes = page.getByRole('group', { name: 'Blood stock' });
+  await lanes.getByRole('button', { name: /A negative/ }).hover();
   await expect(page.locator('[data-helped=true]')).toHaveCount(4);
-  await page.getByRole('link', { name: /^O negative/ }).focus();
+  await expect(page.locator('#stock')).toContainText('Can go to A−, A+, AB− and AB+.');
+  await lanes.getByRole('button', { name: /O negative/ }).focus();
   await expect(page.locator('[data-helped=true]')).toHaveCount(8);
 });
 

@@ -11,11 +11,11 @@ export const isPhone = (w: number, h: number) => w / h < 0.9;
 
 /** Each chapter's word area and subject area. The tests read this too. */
 export const AREAS: { words: { wide: Box; phone: Box }; subject: { wide: Box; phone: Box } }[] = [
-  { words: { wide: [0.06, 0.2, 0.46, 0.92], phone: [0.06, 0.5, 0.94, 0.96] }, subject: { wide: [0.5, 0.04, 1, 0.96], phone: [0, 0.08, 1, 0.47] } },
+  { words: { wide: [0.06, 0.2, 0.46, 0.92], phone: [0.06, 0.47, 0.94, 0.96] }, subject: { wide: [0.5, 0.04, 1, 0.96], phone: [0, 0.08, 1, 0.45] } },
   { words: { wide: [0.6, 0.24, 0.94, 0.84], phone: [0.06, 0.58, 0.94, 0.94] }, subject: { wide: [0.08, 0.1, 0.54, 0.9], phone: [0.08, 0.1, 0.92, 0.54] } },
   { words: { wide: [0.06, 0.14, 0.32, 0.9], phone: [0.06, 0.09, 0.94, 0.31] }, subject: { wide: [0.36, 0.0, 0.97, 1], phone: [0.02, 0.34, 0.98, 0.98] } },
   { words: { wide: [0.06, 0.3, 0.42, 0.9], phone: [0.06, 0.62, 0.94, 0.94] }, subject: { wide: [0.5, 0, 0.98, 1], phone: [0.1, 0.08, 0.9, 0.58] } },
-  { words: { wide: [0.06, 0.1, 0.62, 0.42], phone: [0.06, 0.62, 0.94, 0.94] }, subject: { wide: [0, 0.47, 1, 0.95], phone: [0, 0.1, 1, 0.56] } },
+  { words: { wide: [0.06, 0.1, 0.62, 0.45], phone: [0.06, 0.62, 0.94, 0.94] }, subject: { wide: [0, 0.47, 1, 0.95], phone: [0, 0.1, 1, 0.56] } },
   { words: { wide: [0.06, 0.6, 0.94, 0.94], phone: [0.06, 0.52, 0.94, 0.95] }, subject: { wide: [0.02, 0.05, 0.98, 0.55], phone: [0, 0.09, 1, 0.48] } },
   { words: { wide: [0.06, 0.14, 0.44, 0.9], phone: [0.06, 0.55, 0.94, 0.95] }, subject: { wide: [0.5, 0.04, 0.96, 0.94], phone: [0.06, 0.08, 0.94, 0.51] } },
 ];
@@ -49,10 +49,10 @@ export const outside = (x: number, r: number): Shot[] => [
   { p: 4.5, at: [x + seal - 3, FLOOR, Z], side: -0.04, rise: 0.03, size: [28, 10], lens: 50, open: 0.3, roll: 0, ...S[4] },
   { p: 4.86, at: [x + seal, FLOOR, Z], side: 0.03, rise: 0.05, size: [27, 10.5], lens: 48, open: 0.3, roll: 0, ...S[4] },
   { p: 5.2, at: [x + seal, FLOOR + 2.4, Z], side: 0.1, rise: 0.05, size: [28, 12.5], lens: 35, open: 0.4, roll: 0.008, ...S[5] },
-  { p: 5.5, at: [x + seal + 0.8, FLOOR + 2.4, Z], side: 0.0, rise: 0.03, size: [27, 12.5], lens: 35, open: 0.4, roll: 0, ...S[5] },
-  { p: 5.8, at: [x + seal + 2, FLOOR + 2.2, Z], side: -0.14, rise: 0.02, size: [26, 12], lens: 35, open: 0.4, roll: -0.01, ...S[5] },
-  { p: 5.98, at: [x + seal + 10, FLOOR + 0.4, Z], side: -0.9, rise: 0.05, size: [10, 6], lens: 30, open: 0.25, roll: -0.02, wide: FULL, phone: FULL },
-  { p: 6.08, at: [x + seal + 24, FLOOR, Z], side: -1.5, rise: 0.0, size: [6, 3.6], lens: 26, open: 0.2, roll: 0, wide: FULL, phone: FULL },
+  { p: 5.46, at: [x + seal + 0.8, FLOOR + 2.4, Z], side: 0.0, rise: 0.03, size: [27, 12.5], lens: 35, open: 0.4, roll: 0, ...S[5] },
+  { p: 5.68, at: [x + seal + 2, FLOOR + 2.2, Z], side: -0.14, rise: 0.02, size: [26, 12], lens: 35, open: 0.4, roll: -0.01, ...S[5] },
+  { p: 5.88, at: [x + seal + 7, FLOOR + 0.4, Z], side: -0.62, rise: 0.05, size: [14, 8], lens: 30, open: 0.25, roll: -0.02, wide: FULL, phone: FULL },
+  { p: 6.1, at: [x + seal + 16, FLOOR, Z], side: -1.3, rise: 0.0, size: [8, 4.6], lens: 26, open: 0.2, roll: 0, wide: FULL, phone: FULL },
 ];
 
 /** Numbers that pass through every shot with one speed on both sides of it, so the camera never stops or turns a corner. */

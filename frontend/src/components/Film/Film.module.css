@@ -1,4 +1,4 @@
-.landing { --warm: #EBDDCB; --deep: #2A120E; --quiet: #6B4A41; background-color: #1c0303; color: #FFE9E0; }
+.landing { --crimson-text: #FFB7B0; --warm: #EBDDCB; --deep: #2A120E; --quiet: #6B4A41; background-color: #1c0303; color: #FFE9E0; }
 
 /* ── The film: one stage that holds still while the story runs ── */
 .track { position: relative; }
@@ -18,8 +18,8 @@
 .words { --l: 6%; --t: 20%; --r: 54%; --b: 8%; position: absolute; left: var(--l); top: var(--t); right: var(--r); bottom: var(--b); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(16px, 2.4vh, 26px); }
 .landing[data-mode='film'] :is(.words, .lanes, .card, .tests li, .skip)[data-in]:not([data-in='-1']) { opacity: 0; }
 .words h1, .words h2 { font-family: var(--font-display); font-weight: 400; color: #FFF3EC; letter-spacing: -0.02em; line-height: 0.96; text-shadow: 0 0 60px rgb(40 0 0 / 0.5); }
-.words h1 { font-size: clamp(52px, 7.2vw, 148px); max-width: 5.2em; }
-.words h2 { font-size: clamp(42px, 4.9vw, 104px); max-width: 8em; }
+.words h1 { font-size: clamp(52px, min(7.2vw, 13vh), 148px); max-width: 5.2em; }
+.words h2 { font-size: clamp(42px, min(4.9vw, 8.4vh), 104px); max-width: 8em; }
 .lead { max-width: 30em; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.5; color: #FFDFD3; text-shadow: 0 0 22px rgb(40 0 0 / 0.7); }
 .row { display: flex; flex-wrap: wrap; gap: 14px; }
 .notice { max-width: 34em; font-size: 15px; line-height: 1.5; color: #FFDCCF; text-shadow: 0 0 18px rgb(40 0 0 / 0.8); }
@@ -28,7 +28,7 @@
 .big { font-family: var(--font-display); font-size: clamp(40px, 3.6vw, 68px); line-height: 1; letter-spacing: -0.01em; }
 
 .chapter[data-chapter='2'] .words { --l: 60%; --r: 6%; --t: 24%; --b: 16%; }
-.groups { max-width: 330px; }
+.groups { width: min(330px, 100%); }
 .markers { display: flex; gap: 22px; list-style: none; font-size: 16px; font-weight: 600; }
 .markers li { display: flex; align-items: center; gap: 9px; color: #FFDCCF; opacity: 0.62; transition: opacity 400ms ease; }
 .markers li[data-on] { color: #FFF3EC; opacity: 1; }
@@ -53,7 +53,7 @@
 
 .chapter[data-chapter='4'] .words { --t: 30%; --b: 10%; --r: 58%; }
 .touch > div { min-height: 190px; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
-.chapter[data-chapter='5'] .words { --t: 10%; --b: 58%; --r: 38%; justify-content: flex-start; }
+.chapter[data-chapter='5'] .words { --t: 11%; --b: 56%; --r: 38%; justify-content: flex-start; }
 .tests { list-style: none; }
 .landing[data-mode='film'] .tests li { position: absolute; left: var(--x, 50%); top: var(--y, 60%); translate: -50% -50%; padding: 7px 14px; border-radius: 99px; background-color: rgb(24 10 14 / 0.72); color: #F3F7FF; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .chapter[data-chapter='6'] .words { --t: 60%; --b: 6%; --r: 6%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px; align-items: start; align-content: center; }
@@ -78,11 +78,13 @@
 .chapter[data-chapter='7'] .lead { color: #5A3329; }
 .landing[data-mode='film'] .card { position: absolute; left: 50%; bottom: 7svh; width: min(27vw, 430px, 58svh); }
 
+.haze { display: none; }
+
 /* ── Where we are, and the way past ── */
 .marker { position: absolute; right: 22px; top: 50%; z-index: 3; translate: 0 -50%; }
 .marker ol { list-style: none; display: grid; }
 .marker button { display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; height: 30px; font-size: 14px; font-weight: 600; color: #FFF3EC; }
-.marker span { padding: 3px 10px; border-radius: 99px; background-color: rgb(30 5 5 / 0.72); opacity: 0; transform: translateX(6px); transition: opacity 200ms ease, transform 200ms ease; pointer-events: none; }
+.marker button { position: relative; } .marker span { position: absolute; right: 18px; white-space: nowrap; padding: 3px 10px; border-radius: 99px; background-color: rgb(30 5 5 / 0.72); opacity: 0; transform: translateX(6px); transition: opacity 200ms ease, transform 200ms ease; pointer-events: none; }
 .marker button:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
 .marker i { width: 3px; height: 14px; border-radius: 3px; background-color: currentColor; opacity: 0.45; transition: height 300ms ease, opacity 300ms ease; }
 .marker [aria-current] i { height: 26px; opacity: 1; }
@@ -92,6 +94,8 @@
 /* ── Without the film: seven pictures, each with its own words ── */
 .landing[data-mode='still'] .chapter { position: relative; min-height: min(100svh, 1000px); display: grid; overflow: clip; }
 .landing[data-mode='still'] .chapter:first-child { min-height: 100svh; }
+.landing[data-mode='still'] .chapter[data-chapter='7'] { background-color: #D9C6B1; }
+.landing[data-mode='still'] .haze { z-index: 0; }
 .landing[data-mode='still'] .still { position: absolute; inset: 0; }
 .landing[data-mode='still'] .chapter[data-chapter='3'] .lanes { inset: auto 0 0 34%; pointer-events: auto; background: linear-gradient(transparent, rgb(30 2 2 / 0.86) 45%); }
 .landing[data-mode='still'] .lanes ul { display: grid; grid-template-columns: repeat(8, 1fr); padding-top: 60px; }
@@ -129,7 +133,7 @@
 /* ── Phone: the subject above, the words below ── */
 @media (max-aspect-ratio: 9/10) {
   .words, .chapter[data-chapter] .words { --l: 6%; --r: 6%; justify-content: flex-start; gap: 14px; }
-  .chapter[data-chapter='1'] .words { --t: 50%; --b: 7%; }
+  .chapter[data-chapter='1'] .words { --t: 48%; --b: 8%; }
   .chapter[data-chapter='2'] .words { --t: 58%; --b: 6%; }
   .chapter[data-chapter='3'] .words { --t: 10%; --b: 69%; }
   .chapter[data-chapter='4'] .words { --t: 62%; --b: 6%; }
@@ -145,7 +149,11 @@
   .laneName { font-size: 16px; } .laneUnits { font-size: 14px; } .lanes button { padding-bottom: 64px; }
   .touch > div { min-height: 0; }
   .landing[data-mode='film'] .tests li { font-size: 13px; padding: 5px 10px; }
-  .bag { left: 50%; top: -7svh; height: 62svh; } .landing[data-mode='film'] .card { left: 6%; bottom: auto; top: 33svh; width: min(46vw, 260px); }
+  .bag { left: 66%; top: -7svh; height: 58svh; } .landing[data-mode='film'] .card { left: 6%; bottom: auto; top: 31svh; width: min(66vw, 300px, 38svh); }
+  .haze { display: block; position: absolute; inset: 0; background: linear-gradient(transparent 38%, rgb(66 4 5 / 0.72) 54%, #3d0404 78%); }
+  .chapter[data-chapter='3'] .haze { background: linear-gradient(#5e0505 25%, transparent 37%); }
+  .chapter[data-chapter='4'] .haze { background: linear-gradient(transparent 46%, #5d0505 61%, #4a0404); } .chapter[data-chapter='2'] .haze { background: linear-gradient(transparent 46%, rgb(110 8 8 / 0.86) 60%, #6a0707 80%); }
+  .row :is(a, button) { height: 50px; padding-inline: 19px; font-size: 16px; } .row { gap: 10px; }
   .marker { right: 8px; } .marker span { display: none; } .marker button { width: 24px; height: 26px; }
   .skip { bottom: 1.6svh; }
   .landing[data-mode='still'] .chapter { min-height: 0; } .landing[data-mode='still'] .chapter:not(:first-child) { display: flex; flex-direction: column; }

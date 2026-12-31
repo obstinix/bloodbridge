@@ -16,13 +16,13 @@ function able(any: boolean) {
   } catch { return false; }
 }
 
-/** Decides between the film and its pictures. `?scene=still` and `?scene=live` choose by hand. */
+/** Decides between the film and its pictures. `?scene=still` and `?scene=live` choose by hand, and `?scene=stage` runs the clock and the words over the picture alone. */
 export function useMode() {
   const [mode, setMode] = useState<Mode>('still');
   useLayout(() => {
     const asked = new URLSearchParams(location.search).get('scene'), calm = matchMedia('(prefers-reduced-motion: reduce)'), saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     // In a very low window, such as a phone on its side or a page zoomed to 200%, a stage that holds still would not fit
-    const choose = () => setMode(!calm.matches && asked !== 'still' && innerHeight >= 540 && !(saver && asked !== 'live') && able(asked === 'live') ? 'film' : 'still');
+    const choose = () => setMode(!calm.matches && asked !== 'still' && innerHeight >= 540 && !(saver && asked !== 'live') && (asked === 'stage' || able(asked === 'live')) ? 'film' : 'still');
     choose(); calm.addEventListener('change', choose); return () => calm.removeEventListener('change', choose);
   }, []);
   return [mode, setMode] as const;
@@ -59,7 +59,7 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
   }, [mode, measure]);
 
   useEffect(() => {
-    if (mode !== 'film') return;
+    if (mode !== 'film' || location.search.includes('scene=stage')) return;
     let gone = false, made: Film | null = null, stop = () => {}, wait = 0, idle = 0;
     const go = async () => {
       quiet(); if (gone) return;
@@ -74,7 +74,7 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
         const off = onBeat((p, dt) => {
           if (p >= 6.32 || !stage.current || document.hidden) return; // the room is open, and it is a picture
           const b = track.current!.getBoundingClientRect(); if (b.bottom < 0) return;
-          made!.frame(p, dt); if (!shown) { shown = true; setLive(true); }
+          made!.frame(p, dt); canvas.current!.dataset.p = made!.p.toFixed(4); if (!shown) { shown = true; setLive(true); }
           // Slow for a while: fewer points first, then fewer cells. Fast for long: a little more again
           sum += dt; if (++n < 50) return; const ms = (sum / n) * 1000; sum = n = 0; calm++;
           if (ms > 19.5 && calm > 1) { if (ratio > 0.72) { ratio = Math.max(0.7, ratio * 0.84); fit(); } else if (made!.tier > 0.4) made!.tier -= 0.2; calm = 0; } else if (ms < 11.5 && calm > 8 && ratio < most) { ratio = Math.min(most, ratio * 1.12); fit(); calm = 0; }

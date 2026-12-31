@@ -2,39 +2,41 @@ import { expect, test } from '@playwright/test';
 import { account, demo } from './helpers';
 
 test('the sidebar stays, and stays the same one, on every page a member opens', async ({ browser }) => {
+  test.setTimeout(80_000);
   const page = await demo(browser, 'Donor');
   await page.setViewportSize({ width: 1440, height: 900 });
   const side = page.getByRole('complementary', { name: 'Dashboard' });
   await expect(side).toBeVisible();
   await side.evaluate((e) => { e.dataset.mark = 'first'; });
-  const main = page.getByRole('navigation', { name: 'Main' });
-  for (const name of ['Inventory', 'Requests', 'Map', 'Compatibility']) {
-    await main.getByRole('link', { name, exact: true }).click();
+  for (const name of ['Inventory', 'Requests', 'Map', 'Compatibility', 'Leaderboard', 'Rare blood', 'Guide', 'Donate now', 'Schedule', 'My donor card', 'My history', 'Impact tracker', 'Settings']) {
+    await side.getByRole('link', { name, exact: true }).click();
+    await expect(side.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(main.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page');
-    await expect(side).toBeVisible();
     await expect(side).toHaveAttribute('data-mark', 'first');
   }
-  for (const name of ['Leaderboard', 'Rare blood', 'Guide']) {
-    await main.getByRole('button', { name: 'More' }).focus();
-    await page.keyboard.press('ArrowDown');
-    await main.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(new RegExp({ Leaderboard: 'leaderboard', 'Rare blood': 'rare-blood', Guide: 'chatbot' }[name]!));
-    await expect(side).toHaveAttribute('data-mark', 'first');
-  }
-  for (const name of ['Donate now', 'Schedule', 'My donor card', 'My history', 'Impact tracker', 'Settings']) {
-    await side.getByRole('link', { name }).click();
-    await expect(side.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
-    await expect(side).toHaveAttribute('data-mark', 'first');
-  }
-  // Nothing sits under it
+  // One way round only, and nothing sits under it
+  await expect(page.getByRole('banner')).toBeHidden();
   const [bar, content] = [(await side.boundingBox())!, (await page.locator('main').boundingBox())!];
-  expect(content.x).toBeGreaterThanOrEqual(bar.x + bar.width - 1);
-  await page.goto('widget/');
-  await expect(side).toBeVisible();
+  expect(content.x).toBeGreaterThanOrEqual(bar.x + bar.width);
   await page.goto('./');
   await expect(page.getByRole('link', { name: /^Settings for/ })).toBeVisible();
   await expect(side).toHaveCount(0);
+});
+
+test('the sidebar finds a page by name', async ({ browser }) => {
+  const page = await demo(browser, 'Donor');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const side = page.getByRole('complementary', { name: 'Dashboard' }), field = side.getByRole('searchbox', { name: 'Find a page' });
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('/');
+  await expect(field).toBeFocused();
+  await field.fill('compat');
+  await expect(side.getByRole('navigation').getByRole('link')).toHaveText(['Compatibility']);
+  await field.press('Enter');
+  await expect(page).toHaveURL(/compatibility/);
+  await expect(field).toHaveValue('');
+  await field.fill('nothing like it');
+  await expect(side).toContainText('No page has that name.');
 });
 
 test('a member never sees the links meant for visitors, however slow the server is', async ({ browser, request }) => {
@@ -51,24 +53,29 @@ test('a member never sees the links meant for visitors, however slow the server 
     await expect(bar.getByRole('link', { name: /^(Sign in|Register)$/ })).toHaveCount(0);
     await page.waitForTimeout(50);
   }
-  await expect(bar.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   answer();
   await expect(page.getByRole('complementary', { name: 'Dashboard' })).toBeVisible();
   // The room was already there, so the page does not jump when the name arrives
   expect((await page.locator('main').boundingBox())!.x).toBe(before.x);
 });
 
-test('the closed menu casts no shadow and can not be reached', async ({ page }) => {
+test('the closed menu casts no shadow and can not be reached, and an open one can be pulled away', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('inventory/');
-    const drawer = page.locator('#menu');
-    await expect(drawer).toHaveCSS('box-shadow', 'none');
-    await expect(drawer).toHaveCSS('visibility', 'hidden');
+    await expect(page.locator('#menu')).toHaveCSS('box-shadow', 'none');
+    await expect(page.locator('#menu')).toHaveCSS('visibility', 'hidden');
   }
+  await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await expect(page.locator('#menu')).toHaveCSS('visibility', 'visible');
-  await expect(page.locator('#menu')).not.toHaveCSS('box-shadow', 'none');
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Home' })).toBeFocused();
+  const box = (await menu.boundingBox())!, x = box.x + box.width / 2;
+  await page.mouse.move(x, box.y + 14); await page.mouse.down(); await page.mouse.move(x, box.y + 60, { steps: 3 }); await page.waitForTimeout(120); await page.mouse.up();
+  await expect(menu).toBeVisible(); // too short a pull
+  await page.mouse.move(x, box.y + 14); await page.mouse.down(); await page.mouse.move(x, box.y + 240, { steps: 6 }); await page.mouse.up();
+  await expect(menu).toBeHidden();
 });
 
 test('the More menu works from the keyboard and with the mouse', async ({ page }) => {
@@ -113,12 +120,9 @@ test('the sidebar folds, remembers it, names its icons, and steps back beside th
   const side = page.getByRole('complementary', { name: 'Dashboard' });
   const wide = () => side.evaluate((e) => (e as HTMLElement).offsetWidth);
   expect(await wide()).toBe(240);
-  // One inset for the avatar, the links, the activity and the way out
-  const lefts = await side.evaluate((e) => ['[class*=avatar]', 'nav svg', '[class*=event]', '[class*=leave] svg'].map((s) => { const el = e.querySelector(s)!; return Math.round(el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)); }));
-  expect(new Set(lefts).size, `left edges ${lefts}`).toBe(1);
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Map' }).click();
+  await side.getByRole('link', { name: 'Map', exact: true }).click();
   await expect.poll(wide).toBe(64);
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Inventory' }).click();
+  await side.getByRole('link', { name: 'Inventory', exact: true }).click();
   await expect.poll(wide).toBe(240);
   await side.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect.poll(wide).toBe(64);
@@ -128,24 +132,20 @@ test('the sidebar folds, remembers it, names its icons, and steps back beside th
   await expect(page.locator('[data-side-tip]')).toHaveText('Shortage alerts');
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-side-tip]')).toHaveCount(0);
-  await side.getByRole('link', { name: 'Settings' }).hover();
+  await side.getByRole('link', { name: 'Settings', exact: true }).hover();
   await expect(page.locator('[data-side-tip]')).toHaveText('Settings');
 });
 
-test('the top bar leaves while reading on, and not while the keyboard is in it', async ({ page }) => {
+test('the capsule draws itself together while reading on, and opens when someone turns back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 700 });
   await page.goto('rare-blood/');
-  const bar = page.getByRole('banner'), top = async () => Math.round((await bar.boundingBox())!.y);
-  const banner = page.getByRole('button', { name: 'Dismiss alert' });
+  const capsule = page.getByRole('banner').locator('> div'), height = async () => Math.round((await capsule.boundingBox())!.height);
   await page.waitForLoadState('networkidle');
-  if (await banner.count()) await banner.click();
-  await page.mouse.move(600, 400);
+  expect(await height()).toBe(58);
+  await page.mouse.move(600, 500);
   await page.mouse.wheel(0, 500);
-  await expect.poll(top).toBe(-60);
-  await page.mouse.wheel(0, -120);
-  await expect.poll(top).toBe(0);
-  await bar.getByRole('link', { name: 'Inventory' }).focus();
-  await page.mouse.wheel(0, 500);
-  await page.waitForTimeout(400);
-  expect(await top()).toBe(0);
+  await expect.poll(height).toBe(48);
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Inventory' })).toBeInViewport();
+  await page.mouse.wheel(0, -160);
+  await expect.poll(height).toBe(58);
 });

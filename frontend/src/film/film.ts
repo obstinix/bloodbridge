@@ -83,7 +83,7 @@ export class Film {
 
   /** Points the camera. The middle of the lens moves sideways, so the subject lands in its own part of the window. */
   private see(v: View, aspect = this.w / this.h) {
-    const c = this.camera, t = this.time; c.position.set(...v.eye); const far = c.position.distanceTo(v3(...v.at)), k = far * 0.012;
+    const c = this.camera, t = this.time; c.position.set(...v.eye); const far = c.position.distanceTo(v3(...v.at)), k = far * v.tan * 0.03 * Math.min(1, aspect);
     // Carried by the blood: a slow, uneven drift that never stops
     c.position.x += k * (1.1 * Math.sin(t * 0.31) + 0.4 * Math.sin(t * 0.73)); c.position.y += k * (0.8 * Math.sin(t * 0.43 + 1) + 0.3 * Math.sin(t * 0.9));
     c.up.set(0, 1, 0); c.lookAt(v.at[0] + k * 0.9 * Math.sin(t * 0.23), v.at[1] + k * 0.5 * Math.sin(t * 0.37 + 2), v.at[2]); c.rotateZ(v.roll + 0.010 * Math.sin(t * 0.27)); c.updateMatrixWorld();
@@ -143,7 +143,7 @@ export class Film {
     u.uFront.value = SEAL[0] + (SEAL[1] - SEAL[0] + 6) * (story.crossing ? step(p, 5.06, 5.46) : 0.12);
     // The lamps go with the camera. Each chapter has its own light: warm, then cool, then nearly none
     const at = view(this.own ?? this.shots, p, this.w, this.h).at; u.uLamp.value.set(at[0] + 28, at[1] + 26, -40); u.uLamp2.value.set(at[0] - 30, at[1] + 9, 16); u.uKey.value.set(at[0] + 6, at[1] + 22, 34); const cool = step(p, 3.5, 4.3) * (1 - step(p, 4.95, 5.2)), dark = step(p, 4.95, 5.25), touchCool = this.touch < 0 ? 0 : Math.min(1, this.touch / 2) * 0.35 * step(p, 3.1, 3.3);
-    u.uPower.value.set(line(p, [2, 12], [3.2, 9], [4.2, 8], [5.2, 9]), line(p, [2, 17], [3.2, 17], [4.2, 20], [5.2, 17]), line(p, [2, 22], [3.2, 34], [4.2, 70], [5.2, 26])); u.uAir.value = 0; u.uMilk.value = line(p, [2, 0.92], [3.2, 0.82], [5, 0.86]);
+    u.uPower.value.set(line(p, [2, 17], [2.8, 16], [3.2, 9], [4.2, 8], [5.2, 9]), line(p, [2, 25], [2.8, 24], [3.2, 17], [4.2, 20], [5.2, 17]), line(p, [2, 22], [3.2, 34], [4.2, 70], [5.2, 26])); u.uAir.value = 0; u.uMilk.value = line(p, [2, 0.92], [3.2, 0.82], [5, 0.86]);
     u.uLow.value.set(mix(mix(0.040, 0.013, cool), 0.010, dark), mix(mix(0.0016, 0.0052, cool), 0.0016, dark), mix(mix(0.0024, 0.0066, cool), 0.0032, dark)); u.uHigh.value.set(mix(mix(0.25, 0.066, cool), 0.105, dark), mix(mix(0.0085, 0.028, cool), 0.0070, dark), mix(mix(0.0070, 0.030, cool), 0.0066, dark)); u.uVeins.value = 1 - near * 0.5;
     const far = this.camera.position.distanceTo(v3(...at)); u.uMist.value.set(far + 3, far + 70, 0.55, 0); u.uHaze.value.copy(u.uLow.value).multiplyScalar(3).add(u.uHigh.value.clone().multiplyScalar(0.12));
     this.lens.u.uCool.value = Math.max(cool, touchCool) * 0.55; this.lens.u.uVeil.value.set(0.20, 0.007, 0.008, p < 3 ? 1 - step(p, 2.0, 2.12) : step(p, 6.0, 6.08));
