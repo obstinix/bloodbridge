@@ -2,11 +2,7 @@ import * as THREE from 'three';
 import { HEAD, LIGHT, NOISE, VESSEL } from './glsl';
 import { Pass, target, type Uniforms } from './pass';
 
-const LONG = 50.4; // after this far along, the relief begins again
-/**
- * The relief of the wall, drawn once: flat cells about 42 by 11 micrometres with a soft swelling where the nucleus is.
- * It meets itself at both ends and on the way round. Working it out for every pixel of every frame was most of the film's cost.
- */
+const LONG = 50.4;
 export function relief(gl: THREE.WebGLRenderer) {
   const map = target(2048, 1024, { format: THREE.RedFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); map.texture.wrapS = map.texture.wrapT = THREE.RepeatWrapping; map.texture.anisotropy = 8;
   const draw = new Pass(`${NOISE} out vec4 o; const vec2 N = vec2(12.0, 30.0);
@@ -20,7 +16,6 @@ export function relief(gl: THREE.WebGLRenderer) {
   return { map, draw: () => { draw.draw(gl, map); draw.dispose(); gl.setRenderTarget(null); } };
 }
 
-/** The living inner wall: long flat cells lying along the flow, moist, and lit through from behind. */
 export function wall(shared: Uniforms, along = 260, around = 128) {
   const at: number[] = [], index: number[] = [];
   for (let i = 0; i <= along; i++) for (let a = 0; a <= around; a++) at.push(i / along, a / around, 0);

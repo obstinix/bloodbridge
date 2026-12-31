@@ -4,10 +4,8 @@ import { API, check, demo } from './helpers';
 const map = (page: Page) => page.getByRole('group', { name: /^Map of India/ });
 const zoom = async (page: Page) => Number(await map(page).getAttribute('data-zoom'));
 const at = async (page: Page, city: string) => { const b = (await page.locator(`[data-spot="${city}"]`).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
-/** Every marker and every name on the map, as boxes. */
 const boxes = (page: Page) => map(page).evaluate((m) => [...m.querySelectorAll('[data-spot]')].flatMap((s) => {
   const label = s.querySelector('[data-label]')!, r = (e: Element, what: string) => { const b = e.getBoundingClientRect(); return { what: `${(s as HTMLElement).dataset.spot} ${what}`, l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-  // The target is round, so its box is taken a little inside
   const mark = r(s, 'marker'); const round = { ...mark, l: mark.l + 6, r: mark.r - 6, t: mark.t + 6, b: mark.b - 6 };
   return label.getAttribute('data-label') === 'none' ? [round] : [round, r(label, 'name')];
 }));
@@ -18,14 +16,12 @@ test('the map zooms, moves, and can not be lost', async ({ page }) => {
   await expect(page.locator('[data-spot="Delhi"]')).toBeVisible();
   await page.waitForLoadState('networkidle');
   const box = (await map(page).boundingBox())!, [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
-  // The point under the wheel stays under the wheel
   const before = await at(page, 'Delhi');
   await page.mouse.move(before.x, before.y);
   await page.mouse.wheel(0, -300);
   await expect.poll(() => zoom(page)).toBeGreaterThan(1.2);
   const after = await at(page, 'Delhi');
   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(6);
-  // Dragging moves it with the pointer
   await page.mouse.move(cx, cy + 60);
   await page.mouse.down();
   await page.mouse.move(cx + 80, cy + 100, { steps: 6 });
@@ -33,11 +29,9 @@ test('the map zooms, moves, and can not be lost', async ({ page }) => {
   await page.mouse.up();
   const dragged = await at(page, 'Delhi');
   expect(dragged.x - after.x).toBeGreaterThan(60);
-  // Far too far: some of the country is still there
   for (let i = 0; i < 6; i++) { await page.mouse.move(cx, cy + 40); await page.mouse.down(); await page.mouse.move(box.x + box.width - 5, cy + 40, { steps: 3 }); await page.mouse.up(); }
   const land = await map(page).locator('g').first().evaluate((g) => { const b = g.getBoundingClientRect(); return { l: b.left, r: b.right }; });
   expect(land.l).toBeLessThan(box.x + box.width - 60);
-  // Buttons and limits
   for (let i = 0; i < 8 && (await page.getByRole('button', { name: 'Zoom in' }).isEnabled()); i++) await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(() => zoom(page)).toBe(8);
   await page.getByRole('button', { name: 'Whole country' }).click();
@@ -49,7 +43,7 @@ test('the map zooms, moves, and can not be lost', async ({ page }) => {
 test('the map answers to the keyboard, and says which state is in the middle', async ({ page }) => {
   await page.goto('map/');
   await expect(page.locator('[data-spot="Delhi"]')).toBeVisible();
-  await page.waitForLoadState('networkidle'); // the page takes a moment to wake up
+  await page.waitForLoadState('networkidle');
   await map(page).focus();
   await page.keyboard.press('+');
   await page.keyboard.press('+');
@@ -140,7 +134,6 @@ test('one finger scrolls the page past the map until it is zoomed', async ({ bro
   await expect(map(page)).toHaveCSS('touch-action', 'pan-y');
   await page.getByRole('button', { name: 'Zoom in' }).tap();
   await expect(map(page)).toHaveCSS('touch-action', 'none');
-  // Two fingers moving apart
   const before = await zoom(page);
   await map(page).evaluate((m) => {
     const b = m.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;

@@ -1,7 +1,3 @@
-/**
- * The camera, written as shots. Each says what is looked at, from which side, how much of it has to fit, with which lens,
- * and which part of the window it may use. The distance follows from that, so the same film is framed anew for a phone.
- */
 export type Box = [left: number, top: number, right: number, bottom: number];
 export interface Shot { p: number; at: [number, number, number]; side: number; rise: number; size: [number, number]; lens: number; open: number; roll?: number; wide: Box; phone: Box; focus?: number; fit?: boolean }
 export interface View { eye: [number, number, number]; at: [number, number, number]; tan: number; shift: [number, number]; focus: number; open: number; roll: number }
@@ -9,7 +5,6 @@ export interface View { eye: [number, number, number]; at: [number, number, numb
 const FULL: Box = [0, 0, 1, 1];
 export const isPhone = (w: number, h: number) => w / h < 0.9;
 
-/** Each chapter's word area and subject area. The tests read this too. */
 export const AREAS: { words: { wide: Box; phone: Box }; subject: { wide: Box; phone: Box } }[] = [
   { words: { wide: [0.06, 0.2, 0.46, 0.92], phone: [0.06, 0.47, 0.94, 0.96] }, subject: { wide: [0.5, 0.04, 1, 0.96], phone: [0, 0.08, 1, 0.45] } },
   { words: { wide: [0.6, 0.24, 0.94, 0.84], phone: [0.06, 0.58, 0.94, 0.94] }, subject: { wide: [0.08, 0.1, 0.54, 0.9], phone: [0.08, 0.1, 0.92, 0.54] } },
@@ -21,11 +16,9 @@ export const AREAS: { words: { wide: Box; phone: Box }; subject: { wide: Box; ph
 ];
 const S = AREAS.map((a) => a.subject);
 
-/** Where things stand in the second world: the eight vessels hang down side by side, and the chosen one bends to the right below. */
 export const WORLD = { top: 40, bendAt: -16, bend: 14, run: 74, forward: 13, sealFrom: 24, sealTo: 40 };
 const FLOOR = WORLD.bendAt - WORLD.bend, seal = WORLD.bend + (WORLD.sealFrom + WORLD.sealTo) / 2, Z = WORLD.forward;
 
-/** Chapters 1 and 2, inside the first vessel. The first shot is the look the owner approved. */
 export const INSIDE: Shot[] = [
   { p: 0, at: [-1.95, 0.22, -5], side: 0.07, rise: 0, size: [6.91, 3.89], lens: 26, open: 0.085, roll: -0.028, wide: FULL, phone: FULL, focus: 6.4 },
   { p: 0.55, at: [-1.5, 0.12, -8.1], side: 0.0, rise: 0.03, size: [6.6, 3.7], lens: 27, open: 0.085, roll: -0.02, wide: FULL, phone: FULL, focus: 6.2 },
@@ -36,7 +29,6 @@ export const INSIDE: Shot[] = [
   { p: 1.88, at: [1.9, 0.2, -11.2], side: 0.8, rise: 0.02, size: [2.6, 1.5], lens: 50, open: 0.08, roll: -0.01, wide: FULL, phone: FULL },
   { p: 2.04, at: [4.6, 0.3, -11.6], side: 1.3, rise: 0.0, size: [6.4, 3.7], lens: 36, open: 0.1, roll: -0.02, wide: FULL, phone: FULL },
 ];
-/** Chapters 3 to 6 and the way into 7. `x` is where the chosen vessel stands in the row. */
 export const outside = (x: number, r: number): Shot[] => [
   { p: 1.96, at: [x, 3, 0], side: -0.75, rise: 0.05, size: [r * 1.6, r * 1.6], lens: 50, open: 0.12, wide: FULL, phone: FULL },
   { p: 2.32, at: [0.6, 1.6, 0], side: -0.17, rise: -0.05, size: [36, 12], lens: 45, open: 0.8, roll: -0.017, ...S[2] },
@@ -56,7 +48,6 @@ export const outside = (x: number, r: number): Shot[] => [
   { p: 6.1, at: [x + seal + 16, FLOOR, Z], side: -1.3, rise: 0.0, size: [8, 4.6], lens: 26, open: 0.2, roll: 0, wide: FULL, phone: FULL },
 ];
 
-/** Numbers that pass through every shot with one speed on both sides of it, so the camera never stops or turns a corner. */
 function through(ps: number[], vs: number[], p: number) {
   const n = ps.length; if (p <= ps[0]) return vs[0] + slope(ps, vs, 0) * (p - ps[0]) * 0; if (p >= ps[n - 1]) return vs[n - 1];
   let i = 0; while (i < n - 2 && p > ps[i + 1]) i++;
@@ -66,7 +57,7 @@ function through(ps: number[], vs: number[], p: number) {
 function slope(ps: number[], vs: number[], i: number) {
   const n = ps.length; if (i === 0) return (vs[1] - vs[0]) / (ps[1] - ps[0]); if (i === n - 1) return (vs[n - 1] - vs[n - 2]) / (ps[n - 1] - ps[n - 2]);
   const h0 = ps[i] - ps[i - 1], h1 = ps[i + 1] - ps[i], d0 = (vs[i] - vs[i - 1]) / h0, d1 = (vs[i + 1] - vs[i]) / h1;
-  if (d0 * d1 <= 0) return 0; // turns round here
+  if (d0 * d1 <= 0) return 0;
   const w0 = 2 * h1 + h0, w1 = h1 + 2 * h0; return (w0 + w1) / (w0 / d0 + w1 / d1);
 }
 

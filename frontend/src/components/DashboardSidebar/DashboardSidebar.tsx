@@ -17,7 +17,6 @@ import styles from './DashboardSidebar.module.css';
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const SLIDE = { type: 'spring', duration: 0.55, bounce: 0.28 } as const;
 
-/** Wide, or a strip of icons. The choice is remembered, except on pages that need the room themselves. */
 function useRail(path: string) {
   const [narrow, setNarrow] = useState(false);
   const compact = COMPACT.includes(path);
@@ -30,7 +29,6 @@ function useRail(path: string) {
   useLayout(() => { document.documentElement.dataset.rail = narrow ? 'narrow' : 'wide'; }, [narrow]);
   const toggle = () => {
     const root = document.documentElement;
-    // Slides only for this click. A permanent transition would also run when the window is resized.
     root.dataset.sliding = '';
     setTimeout(() => delete root.dataset.sliding, 560);
     if (!compact && innerWidth >= ROOMY) localStorage.setItem(COLLAPSED, narrow ? '0' : '1');
@@ -39,7 +37,6 @@ function useRail(path: string) {
   return { narrow, toggle };
 }
 
-/** Names for the icons while the words are hidden. The first waits a moment, the next ones follow at once. */
 function useTips(on: boolean) {
   const [tip, setTip] = useState<{ text: string; y: number }>();
   const timer = useRef(0), warm = useRef(0);
@@ -58,11 +55,9 @@ function useTips(on: boolean) {
 
 const plain = (s: string) => s.toLowerCase();
 
-/** The one way round for members: every page, a search, and who they are. On a phone it becomes a tab bar and a sheet. */
 export default function DashboardSidebar({ me }: { me?: Me }) {
   const path = here(usePathname()), router = useRouter(), { signOut } = useSession(), { narrow, toggle } = useRail(path), { tip, handlers } = useTips(narrow);
   const [find, setFind] = useState(''), [moreOn, setMoreOn] = useState<string>();
-  // We know someone is signed in, but not who. The space is kept, and nothing is claimed.
   if (!me) return <div className={`glass ${styles.sidebar} ${styles.waiting}`} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
   const every = places(me.role), words = plain(find.trim()), groups = words ? every.map((g) => ({ ...g, links: g.links.filter((l) => plain(l.label).includes(words)) })).filter((g) => g.links.length) : every;
   const tabs = every.flatMap((g) => g.links).slice(0, 4), first = groups[0]?.links[0];

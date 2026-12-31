@@ -14,7 +14,6 @@ const TONE = { routine: 'var(--status-adequate)', urgent: 'var(--status-low)', c
 export interface Draft { blood_group?: Group; units: number; urgency: Urgency; needed_by: string; contact: string; notes: string }
 export const blank = (): Draft => ({ units: 2, urgency: 'urgent', needed_by: isoDay(1), contact: '', notes: '' });
 
-/** The same request form on the hospital dashboard and on its own page. */
 export default function RequestForm({ draft, change, send, busy, error, disabled }: { draft: Draft; change: (d: Partial<Draft>) => void; send: () => void; busy: boolean; error?: ApiError; disabled?: boolean }) {
   const bad = error?.fields ?? {};
   return (

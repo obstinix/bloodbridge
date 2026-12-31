@@ -10,7 +10,6 @@
   color: var(--ink-muted);
 }
 
-/* Row 1: Stats */
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -18,7 +17,6 @@
   margin-bottom: var(--space-6);
 }
 
-/* Row 2: Inventory */
 .inventorySection {
   margin-bottom: var(--space-6);
 }
@@ -31,7 +29,6 @@
   margin-bottom: var(--space-4);
 }
 
-/* Row 3: Split (Form + Active requests) */
 .rowSplit {
   display: grid;
   grid-template-columns: 2fr 3fr;

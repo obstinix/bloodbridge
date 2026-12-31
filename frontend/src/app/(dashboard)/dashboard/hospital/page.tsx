@@ -19,7 +19,6 @@ import styles from './hospital.module.css';
 const TONE = { critical: 'var(--crimson-text)', urgent: 'var(--status-low)', routine: 'var(--status-adequate)' };
 const hours = (r: StaffRequest) => (new Date(r.closed_at!).getTime() - new Date(r.created_at).getTime()) / 3_600_000;
 
-/** Where suitable donors live, and who has offered. Names appear only for donors who offered. */
 function Donors({ request }: { request: StaffRequest }) {
   const { data, error, reload } = useApi<Match[]>(`/requests/${request.id}/matches`);
   return (

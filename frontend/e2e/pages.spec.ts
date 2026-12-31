@@ -11,7 +11,6 @@ const MEMBER = {
 async function visit(page: Page, path: string) {
   const errors: string[] = [];
   const log = (m: ConsoleMessage) => {
-    // Chrome may ask the server's root for an icon before the page names its own. That address is outside the site.
     if (m.type() === 'error' && !m.location().url.endsWith('4180/favicon.ico')) errors.push(`${m.text()} ${m.location().url}`);
   };
   const crash = (e: Error) => { errors.push(e.message); };
@@ -102,7 +101,7 @@ test('a rare type is declared by the donor and confirmed by staff', async ({ bro
   await admin.getByRole('tab', { name: /People/ }).click();
   await admin.getByRole('button', { name: 'Name', exact: true }).click();
   const row = admin.getByRole('row').filter({ hasText: name });
-  await expect(admin.getByText(/\(\d+ in all\)/)).toBeVisible(); // the list has arrived, and its first page is showing
+  await expect(admin.getByText(/\(\d+ in all\)/)).toBeVisible();
   for (let i = 0; i < 12 && !(await row.count()); i++) await admin.getByRole('button', { name: 'Next' }).click();
   await row.getByRole('button', { name: 'Confirm Bombay' }).click();
   await row.getByRole('button', { name: 'Yes, confirm' }).click();
@@ -169,7 +168,7 @@ test('settings are kept, and a new password replaces the old one', async ({ brow
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page.getByLabel('Current password')).toHaveValue('');
   await page.reload();
-  await expect(page.getByLabel('Full name')).toHaveValue('Changed Name'); // still signed in here
+  await expect(page.getByLabel('Full name')).toHaveValue('Changed Name');
   expect((await request.post(`${API}/login`, { data: { email, password: PASSWORD } })).status()).toBe(401);
   expect((await request.post(`${API}/login`, { data: { email, password: 'a brand new password' } })).status()).toBe(200);
   const file = page.waitForEvent('download');

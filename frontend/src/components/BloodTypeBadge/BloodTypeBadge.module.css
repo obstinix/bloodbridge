@@ -1,4 +1,3 @@
-/* The group in its own colour. Position keeps the hidden label inside, or it would widen the page from within a scrolling row. */
 .badge { position: relative; display: inline-block; font-family: var(--font-ui); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
 .sm { font-size: var(--text-small); }
 .md { font-size: var(--text-subtitle); }

@@ -5,18 +5,14 @@ import Link from 'next/link';
 import styles from './Button.module.css';
 
 interface ButtonProps {
-  /** `link` reads as part of the text. Every other kind is a capsule. */
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'link';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit' | 'reset';
-  /** Makes it a link that looks like a button. */
   href?: string;
-  /** An arrow after the words, for going somewhere else. */
   arrow?: boolean;
-  /** Leans a few pixels towards the mouse. Only for the large buttons of the landing page. */
   magnetic?: boolean;
   autoFocus?: boolean;
   children: React.ReactNode;
@@ -28,7 +24,6 @@ interface ButtonProps {
 
 const PULL = 6;
 
-/** The light inside the glass goes to where the pointer is. */
 const enter = (e: React.PointerEvent<HTMLElement>) => {
   const box = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty('--px', `${Math.round(((e.clientX - box.left) / box.width) * 100)}%`);

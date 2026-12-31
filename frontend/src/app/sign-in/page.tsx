@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-/** The previous version of the site used this address. */
 export default function OldSignIn() {
   const router = useRouter();
   useEffect(() => router.replace('/login'), [router]);

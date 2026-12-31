@@ -1,12 +1,10 @@
 .graph { position: relative; min-width: 0; width: 100%; }
-/* The drawing never decides how wide its box is, so the box can shrink. Until it is redrawn, what sticks out is cut off. */
 .plot { width: 100%; min-width: 0; contain: inline-size; overflow: clip; overflow-clip-margin: 14px; }
 .plot svg { display: block; overflow: visible; }
 .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-5); flex-wrap: wrap; margin-top: var(--space-3); }
 .caption { flex: 1 1 200px; font-size: var(--text-caption); color: var(--ink-muted); }
 .toggle { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--ink-muted); }
 
-/* One axis for all: thin, grey, small figures. */
 .axis { font-variant-numeric: tabular-nums; font-size: 13px; fill: var(--ink-muted); }
 .word { font-family: var(--font-ui); font-size: 13px; fill: var(--ink-muted); }
 .strong { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; fill: var(--ink); }
@@ -28,7 +26,6 @@
 .table thead th { font-size: var(--text-caption); color: var(--ink-muted); font-weight: 500; }
 .table td { font-variant-numeric: tabular-nums; }
 
-/* One entrance: things rise from where they stand, one after the other. */
 .rise, .sink, .spread, .spreadLeft { transform-box: fill-box; }
 .rise { transform-origin: 50% 100%; }
 .sink { transform-origin: 50% 0; }

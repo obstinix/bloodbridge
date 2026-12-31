@@ -6,7 +6,6 @@ import Graph, { graph, Point, ticks, Tip } from './Graph';
 
 const H = 280, TOP = 22, FOOT = 28;
 
-/** Registered donors at the end of each month, as tubes that fill up. */
 export default function DonorsByMonth({ months }: { months: { month: string; donors: number }[] }) {
   const most = ticks(Math.max(...months.map((m) => m.donors))).at(-1)!, floor = H - FOOT, y = (n: number) => floor - (n / most) * (floor - TOP);
   const name = (iso: string, long = false) => new Date(`${iso}T12:00`).toLocaleDateString('en-IN', long ? { month: 'long', year: 'numeric' } : { month: 'short' });

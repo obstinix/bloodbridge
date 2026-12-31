@@ -2,10 +2,6 @@ import * as THREE from 'three';
 import { NOISE, VESSEL } from './glsl';
 import { Pair, Pass, target, type Uniforms } from './pass';
 
-/**
- * What a touch leaves in the blood: a cloud held on a sheet along the vessel (far along, and across). The flow carries it,
- * faster in the middle than at the wall, so it stretches and thins by itself. The pointer's swirl moves it too.
- */
 export class Bloom {
   private readonly pair = new Pair(target(384, 48), target(384, 48)); private readonly pass: Pass; readonly u: Uniforms;
   constructor(vessel: Uniforms, readonly from: number, readonly to: number, readonly half: number) {
@@ -18,6 +14,5 @@ export class Bloom {
   }
   get map() { return this.pair.now.texture; }
   step(gl: THREE.WebGLRenderer, dt: number) { this.u.uOld.value = this.pair.now.texture; this.u.uDt.value = dt; this.u.uTime.value += dt; this.pass.draw(gl, this.pair.next); this.pair.swap(); }
-  /** The cloud itself, as a pale veil inside the vessel. */
   dispose() { this.pair.dispose(); this.pass.dispose(); }
 }

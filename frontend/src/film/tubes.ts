@@ -2,10 +2,6 @@ import * as THREE from 'three';
 import { HEAD, LIGHT, NOISE, VESSEL } from './glsl';
 import type { Uniforms } from './pass';
 
-/**
- * The eight vessels from outside: a far wall behind the cells and a near wall in front of them. Clear where you look straight
- * through, milky and bright where you look along the wall. A last pass writes how far away the edges are, for the focus.
- */
 export function tubes(shared: Uniforms, along = 420, around = 44) {
   const at: number[] = [], index: number[] = [];
   for (let i = 0; i <= along; i++) for (let a = 0; a <= around; a++) at.push(i / along, a / around, 0);
@@ -40,14 +36,12 @@ export function tubes(shared: Uniforms, along = 420, around = 44) {
   const group = new THREE.Group(); group.add(make(paint(false), 1), make(paint(true), 3), make(depth, 4)); return group;
 }
 
-/** The tissue in the full picture is the small one, enlarged. It is out of focus, so nobody can tell. */
 export function enlarged(shared: Uniforms) {
   const m = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, depthTest: false, depthWrite: false,
     vertexShader: `${HEAD} in vec3 position; out vec2 uv; void main() { uv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`, fragmentShader: `${HEAD} in vec2 uv; uniform sampler2D uBehind; out vec4 o; void main() { o = vec4(textureLod(uBehind, uv, 1.0).rgb, 160.0); }` }));
   m.frustumCulled = false; m.renderOrder = -1; return m;
 }
 
-/** The tissue far behind: dim, warm on the side of the light, with the shadows of other vessels that only just can be made out. */
 export function tissue(shared: Uniforms) {
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, depthTest: false, depthWrite: false,
@@ -59,7 +53,6 @@ export function tissue(shared: Uniforms) {
   m.frustumCulled = false; m.renderOrder = -1; return m;
 }
 
-/** The thin plane of light that crosses the vessel in the test. It is seen nearly from its edge. */
 export function plane(shared: Uniforms) {
   const m = new THREE.Mesh(new THREE.RingGeometry(0, 1, 72, 1), new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `${HEAD}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform vec2 uScan; out vec2 vP; void main() { vec3 c, d, a, b; frame(max(uHero, 0), uScan.x, c, d, a, b); vP = position.xy; vec3 w = c + (a * position.x + b * position.y) * 4.3 + d * 0.0; gl_Position = uScan.y < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : uProj * uView * vec4(w, 1.0); }`,

@@ -1,9 +1,3 @@
-"""The target frames of the film, lit and rendered in Cycles. See docs/film.md.
-
-    blender --background --factory-startup --python tools/blender/film.py -- <chapter> <file.png> [width] [height] [samples]
-
-One unit is 10 micrometres in the vessels. In the room of chapter 7 one unit is 10 centimetres.
-"""
 import math
 import random
 import sys
@@ -15,11 +9,10 @@ from mathutils import Matrix, Vector, noise
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 CHAPTER, OUT = ARGS[0], ARGS[1]
 W, H, SAMPLES = (int(ARGS[i]) if len(ARGS) > i else d for i, d in ((2, 1920), (3, 1080), (4, 256)))
-R = 0.391  # radius of a red cell
+R = 0.391
 rnd = random.Random(7)
 
 
-# ── the scene and the renderer ──
 def start():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -34,7 +27,6 @@ def start():
     c.max_bounces, c.transmission_bounces, c.transparent_max_bounces, c.volume_bounces = 14, 14, 24, 0
     c.sample_clamp_indirect, c.caustics_reflective, c.caustics_refractive = 6, False, False
     s.render.resolution_x, s.render.resolution_y = W, H
-    # The filmic curves turn strong reds brown or pink. This one keeps them red and still rolls off the highlights.
     s.view_settings.view_transform = "Khronos PBR Neutral"
     s.world = bpy.data.worlds.new("world")
     s.world.use_nodes = True
@@ -82,13 +74,12 @@ def area(at, to, size, power, color, shape="DISK", spread=180):
     o = bpy.data.objects.new("area", l)
     o.location = at
     o.rotation_euler = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
-    o.visible_camera = o.visible_transmission = False  # its light is seen, never the lamp
+    o.visible_camera = o.visible_transmission = False
     bpy.context.collection.objects.link(o)
     return o
 
 
 def only(lamps, names, title):
-    """These lamps reach only the objects whose names start with one of `names`."""
     c = bpy.data.collections.new(title)
     for o in bpy.data.objects:
         if o.name.startswith(names):
@@ -98,7 +89,6 @@ def only(lamps, names, title):
 
 
 def camera(at, to, lens, focus, blur, roll=0.0):
-    """`blur` is the radius of the lens opening in units, because an f-number means nothing at this scale."""
     c = bpy.data.cameras.new("camera")
     c.lens, c.clip_start, c.clip_end = lens, 0.01, 500
     c.dof.use_dof, c.dof.focus_distance = True, focus
@@ -111,9 +101,7 @@ def camera(at, to, lens, focus, blur, roll=0.0):
     return o
 
 
-# ── blood ──
 def half(r):
-    """Half the thickness at a distance from the middle, after Evans and Fung (1972)."""
     q = min(1, r / 3.91) ** 2
     return 0.05 * math.sqrt(max(0, 1 - q)) * (0.81 + 7.83 * q - 4.39 * q * q)
 
@@ -124,7 +112,6 @@ def cell_mesh(mat, bend=0.0, fold=0.0, stretch=0.0, seed=0, around=56, steps=16)
     pts = [(0, 0, half(0)), (0, 0, -half(0))] + [(r / 10 * math.cos(2 * math.pi * a / around), r / 10 * math.sin(2 * math.pi * a / around), z) for r, z in outline for a in range(around)]
     out = []
     for x, y, z in pts:
-        # Soft: it bows along one axis, folds a little along the other, and is never quite round
         n = noise.noise(Vector((x * 2.2 + seed * 9, y * 2.2, z * 2 + seed)))
         z += bend * (x / R) ** 2 * R + fold * (y / R) * (x / R) * R + n * 0.028
         s = 1 + 0.05 * noise.noise(Vector((math.atan2(y, x) * 1.3 + seed, seed * 3.1, 0)))
@@ -141,7 +128,6 @@ def cell_mesh(mat, bend=0.0, fold=0.0, stretch=0.0, seed=0, around=56, steps=16)
 
 
 def red_cell(density=4.2):
-    """Light goes through and is swallowed on the way, so the thin middle is orange and the thick rim deep red."""
     def build(t, out):
         body = node(t, "ShaderNodeBsdfPrincipled", Base_Color=(0.93, 0.085, 0.04), Roughness=0.30, IOR=1.12, Transmission_Weight=0.72, Subsurface_Weight=1.0, Subsurface_Scale=0.30, Coat_Weight=0.35, Coat_Roughness=0.16, Coat_IOR=1.4)
         body.inputs["Subsurface Radius"].default_value = (1.0, 0.22, 0.09)
@@ -163,11 +149,10 @@ def pale(name, color, rough, scale=0.05):
 
 
 def lining(color=(0.26, 0.010, 0.010), light=0.0):
-    """The moist inner wall: long flat cells lying along the flow, each with a faint swelling where its nucleus is."""
     def build(t, out):
         uv = node(t, "ShaderNodeTexCoord")
         size = node(t, "ShaderNodeMapping")
-        size.inputs["Scale"].default_value = (10, 32, 1)  # each about 45 by 9 micrometres
+        size.inputs["Scale"].default_value = (10, 32, 1)
         cells, seams = node(t, "ShaderNodeTexVoronoi", Scale=1.0, Randomness=0.8), node(t, "ShaderNodeTexVoronoi", Scale=1.0, Randomness=0.8)
         seams.feature, cells.feature = "DISTANCE_TO_EDGE", "SMOOTH_F1"
         wobble = node(t, "ShaderNodeTexNoise", Scale=2.6, Detail=4.0)
@@ -192,7 +177,6 @@ def lining(color=(0.26, 0.010, 0.010), light=0.0):
 
 
 class Path:
-    """A smooth curve through points, with a frame that does not twist."""
     def __init__(self, points, n=400):
         p = [Vector(x) for x in points]
         p = [p[0] * 2 - p[1], *p, p[-1] * 2 - p[-2]]
@@ -250,7 +234,6 @@ def tube(path, radius, mat, around=96, inward=False, name="tube", start=0.0, end
 
 
 def fill(path, radius, count, meshes, start=0.0, end=1.0, core=0.93, gap=0.62, keep=None, calm=0.5, scale=1.0):
-    """Places cells so that none touch: most in the middle, none at the wall. `keep` can refuse a place."""
     placed, grid, tries = [], {}, 0
     while len(placed) < count and tries < count * 60:
         tries += 1
@@ -267,7 +250,6 @@ def fill(path, radius, count, meshes, start=0.0, end=1.0, core=0.93, gap=0.62, k
         grid.setdefault(k, []).append(p)
         placed.append(p)
         o = bpy.data.objects.new("cell", rnd.choice(meshes))
-        # Slow flow lets them tumble, and near the wall the shear lines them up with it
         edge = q / max(0.01, r)
         axis = ((s * math.cos(w) + u * math.sin(w)) * edge + Vector([rnd.gauss(0, 1) for _ in range(3)]).normalized() * (1 - edge * 0.55) * (0.5 + calm)).normalized()
         o.matrix_world = Matrix.Translation(p) @ axis.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Rotation(rnd.random() * 6.28, 4, "Z") @ Matrix.Scale(scale * rnd.uniform(0.94, 1.05), 4)
@@ -301,7 +283,6 @@ def platelets(path, radius, count, mat, start=0, end=1, scale=1.0):
 
 
 def white_cell(at, size=0.68):
-    """Pale and rough, with a lobed nucleus that can just be seen through it."""
     b = bmesh.new()
     bmesh.ops.create_icosphere(b, subdivisions=6, radius=size)
     for v in b.verts:
@@ -333,9 +314,7 @@ def blob(r):
     return pts, faces
 
 
-# ── the picture afterwards ──
 def finish(haze, near, far, amount=0.9, glow=0.35, vignette=0.32):
-    """Haze that grows with distance, light that spills a little, and slightly darker corners."""
     s = bpy.context.scene
     layer = s.view_layers[0]
     layer.use_pass_mist = True
@@ -369,16 +348,13 @@ def render():
     print("MADE", OUT)
 
 
-# ── chapter 1: inside ──
 def inside():
     start()
     world((0.30, 0.03, 0.015), 0.32)
-    # The vessel comes towards us and bends away to the right, so its far end is out of sight and light comes round the bend
     path = Path([(0, -14, 0), (0, 0, 0), (0.6, 14, 0.4), (4.5, 28, 1.0), (13, 40, 1.4), (26, 48, 1.4)], 520)
     wide = lambda t: 5.2 + 0.35 * math.sin(t * 9)
     tube(path, wide, lining(), inward=True, around=160, rough=0.018)
     eye = Vector((-1.6, 0.0, 0.2))
-    # The left of the frame belongs to the words, so few cells pass there, and only a chosen few come close to the lens
     def clear(p, t):
         d = p - eye
         across = d.x / max(0.3, d.y)
@@ -392,9 +368,7 @@ def inside():
     platelets(path, wide, 70, pale("platelet", (0.95, 0.84, 0.68), 0.45), 0.2, 0.7)
     c, d, s, u = path.frame(0.46)
     white_cell(c + s * 3.0 - u * 1.9)
-    # Light from round the bend, more from behind each layer of cells, and a soft fill so the wall can be read
     c = path.frame(0.72)[0]
-    # The wall gets a fifth of it, so the side where the words stand stays deep and quiet
     only([area(c, path.frame(0.5)[0], 6, 8600, (1.0, 0.40, 0.19), spread=112)], ("cell", "near", "platelet", "white", "lobe"), "blood")
     only([area(c, path.frame(0.5)[0], 6, 1000, (1.0, 0.26, 0.13), spread=112)], ("tube",), "wall")
     c = path.frame(0.47)[0]
@@ -406,13 +380,10 @@ def inside():
     finish((0.36, 0.020, 0.012), 8, 44, 0.78, glow=0.25)
 
 
-# ── chapter 3: eight streams ──
-# From left to right: O-, O+, A-, A+, B-, B+, AB-, AB+. Their names are set as type by the page, not rendered.
-SHARE = (5 / 40, 36 / 50, 8 / 25, 35 / 50, 7 / 25, 36 / 50, 4 / 15, 12 / 20)  # units held over the target, from the demonstration data
+SHARE = (5 / 40, 36 / 50, 8 / 25, 35 / 50, 7 / 25, 36 / 50, 4 / 15, 12 / 20)
 
 
 def glassy(name, color, rough, edge, body):
-    """A living tube: clear where you look straight through it, milky and bright where you look along the wall."""
     def build(t, out):
         facing = node(t, "ShaderNodeLayerWeight", Blend=edge)
         clear, milk = node(t, "ShaderNodeBsdfTransparent", Color=(1.0, 0.95, 0.93)), node(t, "ShaderNodeBsdfPrincipled", Base_Color=color, Roughness=rough, Subsurface_Weight=1.0, Subsurface_Scale=0.35, Transmission_Weight=0.25, IOR=1.2, Coat_Weight=0.45, Coat_Roughness=0.24)
@@ -435,7 +406,6 @@ def glassy(name, color, rough, edge, body):
 
 
 def backdrop(at, size, low, high):
-    """Soft tissue far behind, out of focus, brighter where the light is."""
     def build(t, out):
         uv, spot, ramp, glow = node(t, "ShaderNodeTexCoord"), node(t, "ShaderNodeTexGradient"), node(t, "ShaderNodeValToRGB"), node(t, "ShaderNodeEmission")
         spot.gradient_type = "SPHERICAL"
@@ -455,7 +425,6 @@ def backdrop(at, size, low, high):
         t.links.new(ramp.outputs[0], glow.inputs[0])
         t.links.new(glow.outputs[0], out.inputs["Surface"])
     o = add("backdrop", [(-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], material("backdrop", build))
-    # The picture is painted on x and z
     for v in o.data.vertices:
         v.co = (v.co.x, v.co.z, 0)
     o.rotation_euler, o.location, o.scale = (math.pi / 2, 0, 0), at, size
@@ -468,28 +437,25 @@ def eight():
     kinds, pearl = cells(red_cell(11.0)), pale("platelet", (0.95, 0.80, 0.66), 0.45)
     wall, skin = glassy("vessel", (0.70, 0.17, 0.13), 0.34, 0.16, 0.02), glassy("lining", (0.72, 0.10, 0.08), 0.40, 0.10, 0.015)
     lens, eye = 45, Vector((0, -46, 0))
-    # All eight stand at nearly the same distance, so a wider vessel on the screen always means more blood. The gaps are even.
     sizes = [0.24 + 1.55 * share for share in SHARE]
     gap, x = 0.84, -5.55
     for i, (share, wide) in enumerate(zip(SHARE, sizes)):
         x += wide + 0.10
         depth, turn = 0.5 * math.sin(i * 2.1), rnd.uniform(0, 6)
-        x += 0.22 if i == 7 else 0  # the last one sways the most, so it gets a little more room
+        x += 0.22 if i == 7 else 0
         points = []
         for k in range(13):
             z = -30 + k * 5
-            lean = 1.5 * math.sin(z * 0.075 + 0.4) + 0.09 * math.sin(z * 0.23 + turn) + 0.05 * math.sin(z * 0.51 + turn * 2)  # they sway together, and each a little by itself
+            lean = 1.5 * math.sin(z * 0.075 + 0.4) + 0.09 * math.sin(z * 0.23 + turn) + 0.05 * math.sin(z * 0.51 + turn * 2)
             points.append((x + lean, depth + 0.7 * math.cos(z * 0.09 + turn), z))
         path = Path(points, 420)
         width = lambda t, w=wide, k=turn: w * (1 + 0.07 * math.sin(t * 19 + k) + 0.04 * math.sin(t * 47 + k * 3))
         tube(path, lambda t, f=width, w=wide: f(t) + 0.055 + 0.035 * w, wall, around=80, rough=0.05, name="wall")
         tube(path, width, skin, around=80, inward=True, rough=0.05, name="lining")
-        # A full vessel is packed from side to side. A shortage is narrow, and lonely
         room = math.pi * wide * wide * path.length
         fill(path, width, int(room * (0.10 + 2.6 * share * share + 0.5 * share)), kinds, core=0.97, gap=0.50, calm=0.9)
         platelets(path, width, int(4 + 34 * share), pearl, scale=0.9)
         x += wide + 0.10 + gap
-    # We are still in the body: more vessels stand far behind on the left, only just there, and none crosses the row
     deep = glassy("far vessel", (0.40, 0.03, 0.022), 0.6, 0.4, 0.35)
     for x, y, wide in ((-26.5, 34, 1.9), (-19.5, 44, 2.6), (-11.5, 30, 1.1)):
         path = Path([(x + 2.6 * math.sin(z * 0.06 + x), y, z) for z in range(-48, 49, 8)], 200)
@@ -503,9 +469,7 @@ def eight():
     finish((0.16, 0.007, 0.006), 50, 82, 0.62, glow=0.25)
 
 
-# ── chapters 2, 4, 5 and 6, for the page without the film ──
 def marker(kind):
-    """The three markers, as in the film: A a three-sided cone, B a ball, RhD a ring."""
     b = bmesh.new()
     if kind == "A":
         bmesh.ops.create_cone(b, segments=3, radius1=0.62, radius2=0.0, depth=1.25, cap_ends=True, matrix=Matrix.Translation((0, 0, 0.95)))
@@ -529,7 +493,6 @@ def one():
     hero = bpy.data.objects.new("hero", cell_mesh(red, 0.10, 0.03, 0.02, seed=3, around=160, steps=44))
     hero.matrix_world = Matrix.Rotation(math.radians(62), 4, "X") @ Matrix.Rotation(math.radians(14), 4, "Y")
     bpy.context.collection.objects.link(hero)
-    # An example group, A positive: A and RhD stand on the membrane
     for kind, colour in (("A", (0.87, 0.38, 0.03)), ("D", (0.78, 0.92, 0.76))):
         d = marker(kind)
         d.materials.append(plain(kind, colour, 0.35, 0.3))
@@ -616,7 +579,6 @@ def test():
     for o in [o for o in bpy.data.objects if o.name.startswith("cell")]:
         if x0 < o.matrix_world.translation.x < x1:
             o.data = rnd.choice(dull)
-    # The plane of light, on its way through the sealed stretch
     x = x1 - 5.2
     n = 64
     def glow(t, out):
@@ -651,7 +613,6 @@ def bridge():
     finish((0.06, 0.004, 0.005), 38, 76, 0.5, glow=0.22)
 
 
-# ── chapter 7: give ──
 def plain(name, color, rough, coat=0.0):
     def build(t, out):
         b = node(t, "ShaderNodeBsdfPrincipled", Base_Color=color, Roughness=rough, Coat_Weight=coat)
@@ -683,7 +644,6 @@ CREASE = 0.11
 
 
 def pouch(wide, tall, deep, mat, name, top=1.0, inset=0.0, surface=None):
-    """A soft bag: a rounded rectangle, thickest low down where the weight of the blood is, pinched flat at the seam."""
     nx, nz, pts, faces = 60, 80, [], []
     corner = 0.42
     for side in (1, -1):
@@ -695,7 +655,7 @@ def pouch(wide, tall, deep, mat, name, top=1.0, inset=0.0, surface=None):
             edge = wide - inset
             over = max(0, abs(z) - (tall - inset - corner))
             edge -= corner - math.sqrt(max(0, corner * corner - over * over))
-            edge *= 1 + 0.030 * math.sin(z * 2.1 + 0.6) - 0.05 * max(0, z / tall)  # it draws in where it is empty
+            edge *= 1 + 0.030 * math.sin(z * 2.1 + 0.6) - 0.05 * max(0, z / tall)
             for i in range(nx + 1):
                 x = (-1 + 2 * i / nx) * edge
                 h = max(0, 1 - abs(x / edge) ** 2.6) ** 0.5 * max(0, 1 - (abs(z) / (tall - inset)) ** 3.2) ** 0.5
@@ -706,7 +666,7 @@ def pouch(wide, tall, deep, mat, name, top=1.0, inset=0.0, surface=None):
             for i in range(nx):
                 q = [base + j * (nx + 1) + i, base + j * (nx + 1) + i + 1, base + (j + 1) * (nx + 1) + i + 1, base + (j + 1) * (nx + 1) + i]
                 faces.append(q if side == -1 else q[::-1])
-    if surface is not None:  # the level of the blood
+    if surface is not None:
         a, b = nz * (nx + 1), (nx + 1) * (nz + 1) + nz * (nx + 1)
         faces += [(a + i, a + i + 1, b + i + 1, b + i) for i in range(nx)]
     return add(name, pts, faces, mat)
@@ -753,7 +713,6 @@ def give():
     add("wall", [(-40, 13, -4), (40, 13, -4), (40, 13, 30), (-40, 13, 30)], [(0, 1, 2, 3)], wall)
     add("table", [(-40, -20, -2.62), (40, -20, -2.62), (40, 13, -2.62), (-40, 13, -2.62)], [(0, 1, 2, 3)], table)
 
-    # The bag, hanging, two thirds full
     hang = bpy.data.objects.new("bag", None)
     bpy.context.collection.objects.link(hang)
     def liquid(t, out):
@@ -765,7 +724,7 @@ def give():
     film = clear_skin("film", (0.97, 0.965, 0.95), 0.18, True)
     parts.append(slab(1.47, 1.99, 0.03, 0.50, film, "seam", 0.0))
     parts[-1].rotation_euler = (math.pi / 2, 0, 0)
-    for z, tall in ((2.10, 0.26), (-1.98, 0.13)):  # the welded strips above and below
+    for z, tall in ((2.10, 0.26), (-1.98, 0.13)):
         parts.append(slab(1.18, tall, 0.035, 0.10, film, "weld", 0.01))
         parts[-1].rotation_euler, parts[-1].location = (math.pi / 2, 0, 0), (0, 0, z)
     paper, ink, rose = plain("paper", (0.93, 0.91, 0.88), 0.6), plain("ink", (0.05, 0.04, 0.04), 0.5), plain("rose", (0.55, 0.012, 0.03), 0.4)
@@ -779,7 +738,6 @@ def give():
     ports = clear_skin("port", (0.96, 0.95, 0.94), 0.12, True)
     for x in (-0.42, 0.0, 0.42):
         parts.append(tube(Path([(x, 0, -1.70), (x, 0, -1.95), (x, 0, -2.22), (x * 1.05, 0, -2.40)], 30), 0.075, ports if x else film, around=28, name="port"))
-    # The line that brings the blood in, from the top of the frame down into the bag
     line = Path([(3.6, 1.8, 6.5), (2.3, 1.0, 4.6), (0.75, 0.2, 3.7), (0.30, 0.0, 2.75), (0.30, 0.0, 1.75)], 160)
     parts += [tube(line, 0.085, film, around=30, name="line"), tube(line, 0.058, blood, around=24, name="line blood")]
     hook = plain("steel", (0.72, 0.72, 0.72), 0.22)
@@ -790,7 +748,6 @@ def give():
     hang.scale = [1.2] * 3
     hang.location, hang.rotation_euler = (3.55, 1.6, 1.30), (0.03, 0.012, math.radians(-16))
 
-    # The donor card: a slab of red glass with a chamber of living cells, leaning on nothing but its own weight
     card = bpy.data.objects.new("card", None)
     bpy.context.collection.objects.link(card)
     def ruby(t, out):
@@ -814,13 +771,11 @@ def give():
     words("Your name", (-1.42, 0.02, 0.135), 0.40, white, card, font=serif)
     words("O+", (-1.42, -0.74, 0.135), 0.46, white, card, font=sans)
     words("Example card", (-1.42, 0.62, 0.135), 0.125, white, card, font=sans)
-    # It stands in a low block of pale stone
     stone = slab(1.15, 0.34, 0.26, 0.10, plain("stone", (0.90, 0.86, 0.81), 0.55), "stone", 0.05)
     stone.location, stone.rotation_euler = (0.30, -3.6, -2.49), (0, 0, math.radians(12))
     card.scale = [0.84] * 3
     card.location, card.rotation_euler = (0.30, -3.6, -1.46), (math.radians(76), 0, math.radians(12))
 
-    # Daylight through a tall window on the left, its frame, and a pale bounce from the right
     area((-12, -5, 10), (1.0, 1, -0.6), 1.3, 6400, (1.0, 0.88, 0.72), "SQUARE")
     area((10, -8, 5), (1, 0, -1), 8, 420, (0.88, 0.93, 1.0))
     area((4.6, 9.5, 2.2), (2.5, 1, 0.8), 4.0, 900, (1.0, 0.80, 0.66))

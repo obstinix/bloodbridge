@@ -5,7 +5,6 @@ import type { ApiError } from '@/lib/api';
 import Button from '../Button/Button';
 import styles from './Notice.module.css';
 
-/** Says when the server is starting or cannot be reached. Shows nothing while all is well. */
 export default function ServerNotice({ error, waiting, retry, stale = false }: { error?: ApiError; waiting: boolean; retry: () => void; stale?: boolean }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {

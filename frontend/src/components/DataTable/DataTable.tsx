@@ -39,7 +39,6 @@ export default function DataTable<T>({
   const [sortKey, setSortKey] = useState<keyof T | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
-  // Sorting
   const sortedData = useMemo(() => {
     if (!sortKey) return data;
     const sorted = [...data];
@@ -61,7 +60,6 @@ export default function DataTable<T>({
     });
   }, [data, sortKey, sortDirection]);
 
-  // Pagination
   const totalPages = Math.max(Math.ceil(sortedData.length / rowsPerPage), 1);
   const currentRows = useMemo(() => {
     const start = (currentPage - 1) * rowsPerPage;
@@ -170,7 +168,6 @@ export default function DataTable<T>({
         </tbody>
       </table>
 
-      {/* Pagination Footer */}
       {!loading && data.length > rowsPerPage && (
         <div className={styles.footer}>
           <span>

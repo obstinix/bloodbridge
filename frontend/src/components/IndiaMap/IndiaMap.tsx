@@ -10,15 +10,14 @@ import { HEIGHT, NAMES, project, STATES, WIDTH } from './outline';
 import styles from './IndiaMap.module.css';
 
 export interface Place { city: string; lat: number; lng: number; level: Urgency | 'calm'; label: string; hospitals: number; centres: number }
-interface View { k: number; x: number; y: number } // how many times larger, and which point of the drawing is in the middle
+interface View { k: number; x: number; y: number }
 type Side = 'left' | 'right' | 'below' | 'above';
 
 const MOST = 8, CLOSE = 3.4, WHOLE: View = { k: 1, x: WIDTH / 2, y: HEIGHT / 2 };
-const GAP = 40; // no two markers are nearer than this, so each has room to be pressed
+const GAP = 40;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-/** The mark of a city: a drop with its own outline for each level, or a ring where there are only donation centres. */
 export function Marker({ level, hospitals, centres }: { level: Place['level']; hospitals: boolean; centres: boolean }) {
   return (
     <svg className={styles.mark} data-level={level} width="34" height="34" viewBox="-17 -17 34 34" aria-hidden="true">
@@ -35,32 +34,27 @@ export function Marker({ level, hospitals, centres }: { level: Place['level']; h
 interface Props {
   places: Place[]; selected?: string; onSelect: (city?: string) => void;
   over?: string; onOver: (city?: string) => void;
-  /** Lines to every other city with a donation centre, with the distance. */
   arcs?: boolean;
-  /** Pixels on the right that something else covers, so a chosen city is not hidden behind it. */
   covered?: number;
 }
 
-/** A drawing kept inside the site, so it needs no map service. Drag, wheel, pinch, double-click or use the keys. */
 export default function IndiaMap({ places, selected, onSelect, over, onOver, arcs = false, covered = 0 }: Props) {
   const frame = useRef<HTMLDivElement>(null), land = useRef<SVGGElement>(null), name = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null);
   const spots = useRef(new Map<string, HTMLElement>()), leaders = useRef(new Map<string, SVGPathElement>()), lines = useRef(new Map<string, { path: SVGPathElement | null; text: HTMLElement | null }>());
   const size = useRef({ w: 0, h: 0, fit: 1 }), at = useRef<View>({ ...WHOLE }), to = useRef<View>({ ...WHOLE }), tick = useRef(0);
   const sides = useRef(new Map<string, Side>()), widths = useRef(new Map<string, number>());
   const fingers = useRef(new Map<number, { x: number; y: number }>()), grip = useRef<{ moved: boolean; time: number; vx: number; vy: number }>({ moved: false, time: 0, vx: 0, vy: 0 });
-  const [zoom, setZoom] = useState(1); // only for the buttons and for how a finger behaves
+  const [zoom, setZoom] = useState(1);
   const live = useRef({ places, selected, over, arcs }); live.current = { places, selected, over, arcs };
   const home = places.find((p) => p.city === selected);
   const others = home && arcs ? places.filter((p) => p.centres && p.city !== home.city) : [];
 
-  /** The country can be pushed to the side, never out of sight. */
   const limit = useCallback((v: View): View => {
     const { w, h, fit } = size.current, k = Math.min(MOST, Math.max(1, v.k)), s = fit * k || 1;
     const hold = (c: number, half: number, all: number) => { const slack = half * 0.75 * Math.min(1, k - 1); return half * 2 >= all ? Math.min(all / 2 + slack, Math.max(all / 2 - slack, c)) : Math.min(all - half + slack, Math.max(half - slack, c)); };
     return { k, x: hold(v.x, w / 2 / s, WIDTH), y: hold(v.y, h / 2 / s, HEIGHT) };
   }, []);
 
-  /** Puts everything where the current view says. Markers and words keep their size, and step aside for each other. */
   const place = useCallback(() => {
     const { w, h, fit } = size.current, v = at.current, s = fit * v.k, { places: all, selected: on, over: hot, arcs: lined } = live.current;
     if (!w) return;
@@ -78,7 +72,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
       }
       if (!moved) break;
     }
-    // Words go beside their marker, on the first side that is free
     const taken = items.map((i) => ({ l: i.x - 15, r: i.x + 15, t: i.y - 15, b: i.y + 15 }));
     for (const i of [...items].sort((a, b) => Number(b.p.city === on) - Number(a.p.city === on))) {
       const el = spots.current.get(i.p.city), label = el?.querySelector<HTMLElement>('[data-label]');
@@ -101,7 +94,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
       const mx = (from.x + i.x) / 2, my = (from.y + i.y) / 2, lift = Math.hypot(i.x - from.x, i.y - from.y) * 0.18;
       line.path.setAttribute('d', `M${from.x} ${from.y}Q${mx} ${my - lift} ${i.x} ${i.y}`);
       const t = 0.56, bez = (a: number, c: number, b: number) => (1 - t) ** 2 * a + 2 * (1 - t) * t * c + t * t * b;
-      // Two cities side by side leave no room on the line, so the figure goes under the city instead
       const near = Math.hypot(i.x - from.x, i.y - from.y) < 130;
       line.text.style.transform = near ? `translate(${i.x}px, ${i.y + 28}px) translate(-50%, -50%)` : `translate(${bez(from.x, mx, i.x)}px, ${bez(from.y, my - lift, i.y)}px) translate(-50%, -50%)`;
     }
@@ -112,7 +104,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     }
   }, []);
 
-  /** Moves towards the wanted view, quickly at first. A flight to a city goes at an even pace instead. */
   const go = useCallback((want: View, how: 'follow' | 'fly' | 'jump' = 'follow') => {
     to.current = limit(want);
     setZoom(Math.round(to.current.k * 100) / 100);
@@ -122,7 +113,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     const step = (now: number) => {
       if (how === 'fly') {
         const p = Math.min(1, (now - start) / long), e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2, k = from.k * (end.k / from.k) ** e;
-        // The middle moves in step with the zoom, so the city does not swing past
         const share = Math.abs(end.k - from.k) < 0.01 ? e : (1 / from.k - 1 / k) / (1 / from.k - 1 / end.k);
         at.current = { k, x: from.x + (end.x - from.x) * share, y: from.y + (end.y - from.y) * share };
         place();
@@ -139,7 +129,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     tick.current = requestAnimationFrame(step);
   }, [limit, place]);
 
-  /** Zooms while the point under the pointer stays under the pointer. */
   const zoomAt = useCallback((factor: number, px?: number, py?: number, how: 'follow' | 'jump' = 'follow') => {
     const { w, h, fit } = size.current, v = to.current, k = Math.min(MOST, Math.max(1, v.k * factor));
     const ox = (px ?? w / 2) - w / 2, oy = (py ?? h / 2) - h / 2, a = 1 / (fit * v.k) - 1 / (fit * k);
@@ -159,9 +148,8 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     measure();
     const watch = new ResizeObserver(measure); watch.observe(el);
     void document.fonts?.ready.then(measure);
-    // React can not stop the page from scrolling under a wheel, so this one is added by hand
     const wheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && to.current.k <= 1.001) return; // already the whole country: let the page have it
+      if (e.deltaY > 0 && to.current.k <= 1.001) return;
       e.preventDefault();
       const box = el.getBoundingClientRect();
       zoomAt(Math.exp(-Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 24 : e.deltaY)) * (e.ctrlKey ? 0.01 : 0.0022)), e.clientX - box.left, e.clientY - box.top);
@@ -169,9 +157,7 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     el.addEventListener('wheel', wheel, { passive: false });
     return () => { watch.disconnect(); el.removeEventListener('wheel', wheel); cancelAnimationFrame(tick.current); };
   }, [limit, place, zoomAt]);
-  useLayout(place); // whatever React has just drawn has to be put in its place
-
-  // Choosing a city flies to it. Switching the lines on steps back until every centre can be seen.
+  useLayout(place);
   const seen = useRef<string>(undefined), known = places.length > 0;
   useEffect(() => {
     if (!known) return;
@@ -190,7 +176,7 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
   const spot = (e: { clientX: number; clientY: number }) => { const box = frame.current!.getBoundingClientRect(); return { x: e.clientX - box.left, y: e.clientY - box.top }; };
   const say = (text: string, p?: { x: number; y: number }, aloud = false) => {
     const el = name.current!;
-    el.ariaHidden = aloud ? null : 'true'; // a moving mouse should not make a screen reader talk
+    el.ariaHidden = aloud ? null : 'true';
     el.textContent = text; el.dataset.on = text ? 'true' : '';
     if (p) el.style.transform = `translate(${Math.min(size.current.w - el.offsetWidth - 8, p.x + 14)}px, ${Math.max(6, p.y - 30)}px)`;
   };
@@ -212,7 +198,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
       if (was > 10) zoomAt(is / was, (p.x + other.x) / 2, (p.y + other.y) / 2, 'jump');
       return;
     }
-    // One finger scrolls the page until the map has been zoomed
     if (e.pointerType === 'touch' && to.current.k <= 1.01) return;
     const dx = p.x - old.x, dy = p.y - old.y;
     if (!g.moved) { if (Math.hypot(dx, dy) < 4) return; g.moved = true; say(''); frame.current!.setPointerCapture(e.pointerId); frame.current!.dataset.held = ''; }
@@ -225,7 +210,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     if (!fingers.current.delete(e.pointerId)) return;
     const g = grip.current; delete frame.current!.dataset.held;
     if (fingers.current.size || !g.moved) { if (!g.moved && e.pointerType === 'touch') say(under(e), spot(e)); return; }
-    // It glides on a little after a quick throw
     if (e.timeStamp - g.time < 60 && !still()) pan(g.vx * 130, g.vy * 130);
     setTimeout(() => { grip.current.moved = false; }, 0);
   };
@@ -234,7 +218,6 @@ export default function IndiaMap({ places, selected, onSelect, over, onOver, arc
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (by[e.key]) { if (to.current.k <= 1.001) return; pan(...by[e.key]); } else if (e.key === '+' || e.key === '=') zoomAt(1.5); else if (e.key === '-') zoomAt(1 / 1.5); else return;
     e.preventDefault();
-    // Names the state in the middle, which a mouse would do by pointing
     setTimeout(() => { const { w, h } = size.current, box = frame.current?.getBoundingClientRect(); if (box) say(document.elementsFromPoint(box.left + w / 2, box.top + h / 2).map((x) => x.getAttribute('data-state')).find(Boolean) ?? '', { x: w / 2, y: h / 2 }, true); }, still() ? 0 : 420);
   };
 

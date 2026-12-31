@@ -9,7 +9,6 @@
 .arc { fill: none; stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 4; }
 .km { position: absolute; top: 0; left: 0; padding: 1px 6px; border-radius: var(--radius-sm); background-color: var(--well); font-variant-numeric: tabular-nums; font-size: var(--text-caption); color: var(--ink); white-space: nowrap; pointer-events: none; }
 
-/* A round target of 40px. Markers are kept at least that far apart. */
 .place { position: absolute; top: -20px; left: -20px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
 .place:focus-visible { outline-offset: -2px; border-radius: 50%; }
 .mark { overflow: visible; --tone: var(--status-surplus); }
@@ -17,7 +16,6 @@
 .mark[data-level='critical'] { --tone: var(--status-critical); }
 .mark[data-level='urgent'] { --tone: var(--status-low); }
 .mark[data-level='routine'] { --tone: var(--status-adequate); }
-/* Each level has its own outline, so it can be told apart without its colour. */
 .core { fill: var(--tone); }
 .outer { fill: var(--canvas); stroke: var(--ink); stroke-width: 1.2; }
 .dashed { fill: var(--canvas); stroke: var(--tone); stroke-width: 1; stroke-dasharray: 2.2 1.5; }

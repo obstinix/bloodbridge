@@ -21,7 +21,6 @@ test('the word area and the subject area of every chapter never meet', () => {
 test('the camera moves in every tenth of a screen, and never jumps or tips over', () => {
   const row = outside(-9, 1.5);
   for (const [w, h] of SIZES) {
-    // How far a point in the middle of the picture and one beside it travel, in parts of the window
     const at = (p: number) => view(p < 2 ? INSIDE : row, p, w, h);
     let before = at(0);
     for (let s = 0.1; story(s) < 6.05; s += 0.1) {
@@ -91,7 +90,6 @@ test('the marker, the skip and the keyboard all move through the story', async (
   await expect(now).toHaveAttribute('data-chapter-now', '7');
   await page.getByRole('navigation', { name: 'Chapters' }).getByRole('button', { name: 'The touch' }).click();
   await expect(now).toHaveAttribute('data-chapter-now', '4', { timeout: 8000 });
-  // Words that are not in the picture come into it when the keyboard reaches them
   await toChapter(page, 0);
   await page.getByRole('group', { name: 'Your blood group' }).getByRole('button', { name: 'O negative' }).focus();
   await expect(now).toHaveAttribute('data-chapter-now', '2');
@@ -109,7 +107,6 @@ test('the blood is touched with a key, and starts again', async ({ browser }) =>
   await expect(page.getByRole('heading', { name: 'Go on. Touch it.' })).toBeVisible();
 });
 
-/** Everything the page says, whether or not anything moves behind it. */
 async function whole(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every Second Counts.');
   await expect(page.getByText('This is a demonstration, not a blood bank.')).toBeInViewport();
@@ -145,10 +142,8 @@ test('with less motion nothing is pinned, hidden or moved, and the touch still a
 
 test('the film is drawn, moves with its words, answers to a touch, and gives way to its pictures when it breaks', async ({ browser }) => {
   test.setTimeout(420_000);
-  // Drawn without a graphics chip here, so this checks that it works, not how fast it is
   const page = await moving(browser, { width: 640, height: 560 }, 'live'), errors = watch(page), hosts = new Set<string>(); page.on('request', (r) => { if (r.url().startsWith('http')) hosts.add(new URL(r.url()).host); });
   await expect(page.locator('[data-scene]')).toHaveAttribute('data-scene', 'live', { timeout: 300_000 });
-  // The words and the camera say the same number in the same frame
   const pairs = await page.evaluate(async () => { const c = document.querySelector('canvas')!, w = document.querySelector<HTMLElement>('[data-p]')!, out: [string?, string?][] = []; for (let i = 0; i < 6; i++) { scrollBy({ top: 90, behavior: 'instant' }); await new Promise((r) => { const seen = new MutationObserver(() => { seen.disconnect(); r(0); }); seen.observe(w, { attributeFilter: ['data-p'] }); }); out.push([c.dataset.p, w.dataset.p]); } return out; });
   for (const [camera, words] of pairs) expect(camera).toBe(words);
   await toChapter(page, 3.45);

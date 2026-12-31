@@ -1,6 +1,5 @@
 .layout { position: relative; display: flex; height: calc(100vh - var(--banner-height)); height: 100svh; padding: var(--nav-height) 14px 0; gap: 8px; overflow: hidden; }
 
-/* ── the panel ── */
 .note { padding: var(--space-3) var(--inset); font-size: var(--text-small); color: var(--ink-muted); }
 .note strong { font-weight: var(--weight-semibold); color: var(--crimson-text); }
 .block { display: grid; gap: var(--space-3); padding: var(--space-3) var(--inset) var(--space-4); border-top: 1px solid var(--hairline); }
@@ -24,13 +23,11 @@
 .row:focus-visible { outline-offset: -3px; }
 .badges { display: flex; flex-wrap: wrap; gap: 2px var(--space-2); }
 
-/* ── the map ── */
 .mapWrapper { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; order: 2; }
 .stage { position: relative; flex: 1; min-height: 0; }
 .credit { padding: 8px var(--space-4) 10px; text-align: center; font-size: var(--text-caption); color: var(--ink-muted); }
 .credit a { text-decoration: underline; text-underline-offset: 2px; }
 
-/* ── one city ── */
 .detail { position: absolute; top: calc(var(--nav-height) + var(--space-4)); right: var(--space-4); z-index: 5; display: flex; flex-direction: column; width: 300px; max-height: calc(100% - var(--nav-height) - var(--space-8) - 72px); border-radius: 28px; transition: opacity 200ms, transform 560ms var(--spring-soft); }
 @starting-style { .detail { opacity: 0; transform: translateX(16px); } }
 .detail header { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px var(--space-4); }
@@ -46,7 +43,6 @@
 .detail .toggle { padding-block: var(--space-3); border-block: 1px solid var(--hairline); }
 .actions { display: grid; gap: var(--space-2); justify-items: start; }
 
-/* On a phone the map comes first, then the city, then the list. */
 @media (max-width: 900px) {
   .layout { flex-direction: column; height: auto; overflow: visible; }
   .mapWrapper { flex: none; order: 0; height: min(125vw, 74vh); }

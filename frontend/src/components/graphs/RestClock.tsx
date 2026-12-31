@@ -9,13 +9,11 @@ import styles from './RestClock.module.css';
 
 const R = 104, SIZE = 300, C = SIZE / 2, DAY = 86_400_000;
 const noon = (iso: string) => new Date(`${iso}T12:00`);
-/** Where a date stands on the ring. January is at the top and the year runs clockwise. */
 const angle = (iso: string) => { const d = noon(iso), y = d.getFullYear(), start = Date.UTC(y, 0, 1), all = Date.UTC(y + 1, 0, 1) - start; return ((Date.UTC(y, d.getMonth(), d.getDate()) - start) / all) * 360; };
 const on = (deg: number, r: number) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)] as const;
 const arc = (from: number, to: number, r: number) => { const span = (((to - from) % 360) + 360) % 360, [x1, y1] = on(from, r), [x2, y2] = on(to, r); return `M${x1} ${y1}A${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
 const later = (iso: string, days: number) => { const d = noon(iso); d.setDate(d.getDate() + days); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 
-/** The past year as a clock: a drop for each donation, an arc for the rest after it, a hand for today, and the day the donor can give again. */
 export default function RestClock({ me, donations }: { me: Me; donations: Donation[] }) {
   const rest = me.sex === 'male' ? 90 : 120, today = isoDay(), now = angle(today);
   const given = donations.filter((d) => d.status === 'completed' && daysFrom(d.date) >= 0 && daysFrom(d.date) < 365).sort((a, b) => a.date.localeCompare(b.date));
@@ -33,7 +31,6 @@ export default function RestClock({ me, donations }: { me: Me; donations: Donati
             const from = angle(d.date), ahead = daysFrom(until(d)) < 0;
             return <g key={d.id}><path className={`${styles.rest} ${graph.draw}`} pathLength={1} d={arc(from, ahead ? now : angle(until(d)), R)} />{ahead && <path className={styles.left} d={arc(now, angle(until(d)), R)} />}</g>;
           })}
-          {/* Today */}
           <g className={styles.hand} style={{ transform: `rotate(${now}deg)` }}><path d={`M${C} ${C - 62}V${C - R - 12}`} /><circle cx={C} cy={C - R} r={3.5} /></g>
           {given.map((d) => {
             const [x, y] = on(angle(d.date), R);

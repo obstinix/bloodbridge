@@ -8,20 +8,16 @@ import styles from './Chip.module.css';
 
 type Props = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
   selected?: boolean;
-  /** `box` for one value among many, `text` for the quiet filters above a list. */
   look?: 'box' | 'text';
-  /** Colour of the edge and the tint while selected. Crimson unless said otherwise. */
   tone?: string;
   mono?: boolean;
   ref?: React.Ref<HTMLButtonElement>;
 };
 
-/** A small button that is on or off. */
 export default function Chip({ selected, look = 'box', tone, mono = false, className = '', style, children, ...rest }: Props) {
   return <button type="button" aria-pressed={selected} {...rest} className={`${styles.chip} ${styles[look]} ${mono ? styles.mono : ''} ${className}`} style={tone ? { ...style, '--tone': tone } as React.CSSProperties : style}>{children}</button>;
 }
 
-/** One of several. The mark slides from the old answer to the new one. */
 export function Choices<T extends string>({ label, labelledby, options, value, onChange, look = 'text', tones, className = '' }: { label?: string; labelledby?: string; options: readonly (readonly [T, string])[]; value: T; onChange: (value: T) => void; look?: 'box' | 'text'; tones?: Partial<Record<T, string>>; className?: string }) {
   const id = useId();
   return (
@@ -36,7 +32,6 @@ export function Choices<T extends string>({ label, labelledby, options, value, o
   );
 }
 
-/** The eight blood groups. Choosing the chosen one again clears it, where that is allowed. */
 export function GroupChips({ label, labelledby, describedby, selected, onChoose, disabled, invalid, className = '' }: { label?: string; labelledby?: string; describedby?: string; selected: Group | undefined | readonly Group[]; onChoose: (g: Group) => void; disabled?: boolean; invalid?: boolean; className?: string }) {
   const on = (g: Group) => (Array.isArray(selected) ? selected.includes(g) : selected === g);
   return (

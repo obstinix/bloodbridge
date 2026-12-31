@@ -1,4 +1,3 @@
-"""Blender reads .ttf files only, so this unpacks the site's own fonts for it: python tools/blender/fonts.py"""
 from pathlib import Path
 
 from fontTools.ttLib import TTFont

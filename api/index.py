@@ -1,4 +1,3 @@
-"""Vercel entry point for the BloodBridge API."""
 import sys
 from pathlib import Path
 

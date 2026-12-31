@@ -15,9 +15,6 @@
   color: var(--ink-muted);
 }
 
-/* Row 1: Hero Stats */
-
-/* Row 2: Split Layout (Timeline + Achievements) */
 .layout {
   display: grid;
   grid-template-columns: 4fr 5fr;
@@ -43,7 +40,6 @@
   margin-bottom: var(--space-2);
 }
 
-/* Vertical Timeline */
 .timeline {
   display: flex;
   flex-direction: column;
@@ -109,9 +105,6 @@
   color: var(--ink-body);
 }
 
-/* Achievements Grid */
-
-/* Milestone Progress */
 .milestoneBox {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -144,7 +137,6 @@
   transition: width var(--duration-slow) var(--ease-out);
 }
 
-/* ─── Progress Ring Section ─── */
 .ringSection {
   display: flex;
   flex-direction: column;
@@ -156,7 +148,6 @@
   padding: var(--space-6) var(--space-5);
 }
 
-/* ─── Breakdown Row ─── */
 .breakdownRow {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

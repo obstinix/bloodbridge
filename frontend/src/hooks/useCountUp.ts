@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Counts to a number, starting from the one already shown. */
 export function useCountUp(target: number, duration = 1200, trigger = true) {
   const [count, setCount] = useState(0);
   const shown = useRef(0);

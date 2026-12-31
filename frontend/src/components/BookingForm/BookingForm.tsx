@@ -9,7 +9,6 @@ import Button from '../Button/Button';
 import Field, { Form } from '../Field/Field';
 import styles from './BookingForm.module.css';
 
-/** The days a donor may book: from the end of the rest, for 60 days. The server checks the same. */
 export function bookable(me: Me) {
   const first = me.eligible_from ?? isoDay();
   const d = new Date(`${first}T12:00`); d.setDate(d.getDate() + 60);
@@ -22,7 +21,6 @@ export default function BookingForm({ me, date, onDate, booked, button }: { me: 
   const { busy, error, run } = useAction();
   const { first, last } = bookable(me);
   const [centre, setCentre] = useState<number>();
-  // Only while nothing has been chosen, even if the choice was made a moment ago
   useEffect(() => { if (data) setCentre((chosen) => chosen ?? me.centre_id ?? data.centres.find((c) => c.city === me.city)?.id ?? data.centres[0]?.id); }, [data, me]);
   const bad = error?.fields ?? {};
   return (

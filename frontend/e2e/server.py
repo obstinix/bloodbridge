@@ -1,4 +1,3 @@
-"""The real API on a fresh, temporary demo database."""
 import os
 import sys
 import tempfile

@@ -1,9 +1,7 @@
 import type { Activity, Group } from './api';
 
 export const GROUPS: Group[] = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
-/** With a real minus sign. */
 export const nice = (g: string) => g.replace('-', '\u2212');
-/** "O−" is read aloud as "O minus" or skipped, so screen readers get the full name. */
 export const spoken = (g: string) => g.replace('-', ' negative').replace('+', ' positive');
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 

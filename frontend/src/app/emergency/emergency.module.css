@@ -14,7 +14,6 @@
   gap: var(--space-6);
 }
 
-/* Filter Row */
 .filterRow {
   display: flex;
   justify-content: space-between;
@@ -42,14 +41,12 @@
   outline: none;
 }
 
-/* Feed Grid */
 .feed {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-4);
 }
 
-/* Stagger animations for cards */
 .feedCard {
   animation: var(--kf-fadeSlideUp) var(--duration-slow) var(--ease-out) backwards;
 }

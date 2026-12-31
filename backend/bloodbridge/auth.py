@@ -10,7 +10,6 @@ from .models import FailedLogin, Session, User, db, now
 
 SESSION_DAYS = 7
 MAX_FAILURES, WINDOW = 8, timedelta(minutes=15)
-# Compared when the account does not exist, so both cases take the same time.
 _DUMMY = bcrypt.hashpw(b"no such account", bcrypt.gensalt())
 
 

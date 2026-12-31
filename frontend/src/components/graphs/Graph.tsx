@@ -11,7 +11,6 @@ const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 interface PointProps { label: string; tip: React.ReactNode; as?: 'g' | 'div'; className?: string; style?: React.CSSProperties; children?: React.ReactNode; onOver?: (on: boolean) => void }
 
-/** One thing in a graph that can be pointed at or reached with the arrow keys. Both show the same tooltip, and screen readers get the label. */
 export function Point({ label, tip, as: Tag = 'g', className = '', onOver, ...rest }: PointProps) {
   const { show, hide } = useContext(Tips);
   const on = (e: React.SyntheticEvent<Element>) => { show(e.currentTarget, tip); onOver?.(true); };
@@ -19,13 +18,8 @@ export function Point({ label, tip, as: Tag = 'g', className = '', onOver, ...re
   return <Tag {...rest} data-point="" role="img" aria-label={label} tabIndex={-1} className={`${styles.point} ${className}`} onPointerEnter={on} onPointerLeave={off} onFocus={on} onBlur={off} />;
 }
 
-/** The words of a tooltip: what it is, then each figure with its name. */
 export const Tip = ({ title, rows }: { title: string; rows: [string | number, string][] }) => <><b>{title}</b>{rows.map(([value, name]) => <span key={name}><strong>{value}</strong> {name}</span>)}</>;
 
-/**
- * The frame every graph shares: one tooltip, one entrance, arrow keys between its points, and the same figures as a table.
- * It hands its width to the drawing, so lines and letters keep their size on every screen.
- */
 export default function Graph({ label, table, caption, className = '', children }: { label: string; table: Table; caption?: React.ReactNode; className?: string; children: (width: number) => React.ReactNode }) {
   const figure = useRef<HTMLElement>(null), plot = useRef<HTMLDivElement>(null), note = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -41,7 +35,6 @@ export default function Graph({ label, table, caption, className = '', children 
     setWidth(el.clientWidth); size.observe(el);
     return () => size.disconnect();
   }, [asTable]);
-  // Complete without this. It only holds the drawing back until it can be seen, then lets it grow.
   useLayout(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     setStage('wait');
@@ -49,7 +42,6 @@ export default function Graph({ label, table, caption, className = '', children 
     watch.observe(figure.current!);
     return () => watch.disconnect();
   }, []);
-  // One stop for the Tab key. The arrow keys do the rest.
   useEffect(() => {
     const all = [...(figure.current?.querySelectorAll<SVGElement | HTMLElement>('[data-point]') ?? [])];
     if (all.length && !all.some((p) => p.tabIndex === 0)) all[0].tabIndex = 0;
@@ -90,7 +82,6 @@ export default function Graph({ label, table, caption, className = '', children 
   );
 }
 
-/** Round steps for an axis that starts at nothing. */
 export function ticks(most: number, want = 4) {
   const rough = Math.max(1, most) / want, size = 10 ** Math.floor(Math.log10(rough)), step = Math.max(1, [1, 2, 5, 10].map((n) => n * size).find((n) => n >= rough) ?? size * 10);
   return Array.from({ length: Math.ceil(Math.max(1, most) / step) + 1 }, (_, i) => i * step);

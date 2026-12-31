@@ -9,7 +9,7 @@ from bloodbridge.models import db
 
 PASSWORD = "correct horse battery"
 _gensalt = bcrypt.gensalt
-bcrypt.gensalt = lambda: _gensalt(4)  # real hashing, at the lowest cost, to keep the tests quick
+bcrypt.gensalt = lambda: _gensalt(4)
 
 
 class Client:
@@ -24,7 +24,6 @@ class Client:
 
 @pytest.fixture
 def app(tmp_path):
-    # CI sets TEST_DATABASE_URL to run the same tests on PostgreSQL.
     url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}"
     app = create_app({"SQLALCHEMY_DATABASE_URI": url, "DATABASE_READY": True, "DEMO": False})
     with app.app_context():

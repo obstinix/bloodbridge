@@ -2,18 +2,12 @@
 
 import { useEffect } from 'react';
 
-/**
- * Plays the entrance of every `.reveal` element, including ones that arrive later with data.
- * Elements are visible without this script. It only dims those still below the screen,
- * and never to nothing, so a section can not be left blank.
- */
 export default function Reveal() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const seen = new WeakSet<Element>(), waiting = new Set<HTMLElement>();
     let frame = 0;
 
-    // Everything on screen or already passed plays, so a jump to the end leaves nothing dimmed behind.
     const play = () => {
       frame = 0;
       for (const el of waiting) {
@@ -32,7 +26,7 @@ export default function Reveal() {
         el.dataset.reveal = 'wait';
         waiting.add(el);
       });
-      soon(); // new content can also push a waiting element up onto the screen
+      soon();
     };
     find();
     const added = new MutationObserver(find);

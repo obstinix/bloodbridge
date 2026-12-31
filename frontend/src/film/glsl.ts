@@ -1,4 +1,3 @@
-/** Shader parts that every pass shares. One unit is 10 micrometres. */
 export const HEAD = /* glsl */ `precision highp float; precision highp int; precision highp sampler2D;`;
 
 export const FULL = `${HEAD}
@@ -16,10 +15,6 @@ float noise(vec3 p) {
   return mix(mix(mix(G(vec3(0,0,0)), G(vec3(1,0,0)), u.x), mix(G(vec3(0,1,0)), G(vec3(1,1,0)), u.x), u.y), mix(mix(G(vec3(0,0,1)), G(vec3(1,0,1)), u.x), mix(G(vec3(0,1,1)), G(vec3(1,1,1)), u.x), u.y), u.z);
 }`;
 
-/**
- * The vessels. All of them share one middle line, read from a texture, and stand beside each other. A cell lives at
- * (distance along, sideways, up) in its own vessel. `uHero` is the vessel that later comes close, is touched, sealed and cut.
- */
 export const VESSEL = /* glsl */ `
 uniform sampler2D uPath; uniform float uStart, uLength, uPulse, uArch, uGone; uniform int uHero; uniform vec3 uOff[8], uAway; uniform float uRad[8]; uniform vec4 uSeal, uDent;
 float gap(int v, float s) { return v == uHero ? smoothstep(uSeal.x, uSeal.x + 0.5, s) * smoothstep(uSeal.y, uSeal.y - 0.5, s) : 0.0; }
@@ -38,7 +33,6 @@ float radius(int v, float s) {
   return R;
 }`;
 
-/** The light: three lamps with their strength, a glow that hangs in the plasma, haze, and what the chapter does to the colour. */
 export const LIGHT = /* glsl */ `
 uniform vec3 uLamp, uLamp2, uKey, uHaze, uPower; uniform vec4 uMist; uniform float uAir;
 const vec3 WARM = vec3(1.0, 0.44, 0.22), SOFT = vec3(1.0, 0.52, 0.36), WHITE = vec3(1.0, 0.76, 0.66);

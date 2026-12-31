@@ -27,8 +27,6 @@ def units(anyone, group):
     return next(g["units"] for g in anyone("GET", "/summary")[1]["groups"] if g["blood_group"] == group)
 
 
-# --- the whole journey
-
 def test_a_donation_reaches_a_patient(anyone, join, hospital, admin):
     donor = join()
     assert donor("POST", "/donations", {"date": day(0)})[0] == 201
@@ -59,8 +57,6 @@ def test_a_donor_offers_and_the_hospital_can_call(join, hospital, admin):
     assert donor("DELETE", f"/requests/{request_id}/offer")[0] == 204
     assert hospital("GET", "/requests")[1][0]["offers"] == []
 
-
-# --- privacy
 
 def test_matches_count_donors_without_naming_them(join, hospital):
     request_id = ask(hospital)
@@ -108,7 +104,7 @@ def test_accounts_are_separate(app, join, hospital, admin):
     assert other("GET", "/requests")[1] == []
     assert other("GET", f"/requests/{request_id}/matches")[0] == 404
     assert other("POST", f"/requests/{request_id}/cancel")[0] == 404
-    assert other("POST", "/requests", {"blood_group": "A+", "units": 1, "urgency": "urgent", "needed_by": day(1)})[0] == 403  # not verified
+    assert other("POST", "/requests", {"blood_group": "A+", "units": 1, "urgency": "urgent", "needed_by": day(1)})[0] == 403
 
 
 @pytest.mark.parametrize("method,path,roles", [
@@ -138,8 +134,6 @@ def test_deleting_an_account_removes_the_person_but_not_the_stock(app, anyone, j
     assert StockChange.query.count() == 2
 
 
-# --- signing in
-
 def test_sessions_can_be_ended_and_tokens_are_not_stored(app, join):
     donor = join()
     assert donor.token not in [s.token_hash for s in Session.query]
@@ -161,8 +155,6 @@ def test_expired_sessions_stop_working(app, join):
     db.session.commit()
     assert donor("GET", "/me")[0] == 401
 
-
-# --- input
 
 @pytest.mark.parametrize("field,value", [
     ("name", ""), ("name", "x" * 101), ("name", 5), ("email", "nope"), ("email", None), ("phone", "12345"), ("city", "Atlantis"), ("city", []), ("password", "short"),
@@ -191,8 +183,6 @@ def test_odd_bodies_do_not_crash(anyone, path, body):
     assert anyone("POST", path, body)[0] in (400, 404)
 
 
-# --- donation rules
-
 def test_the_gap_between_donations_depends_on_sex(join, admin):
     for sex, gap in (("male", 90), ("female", 120)):
         donor = join(sex=sex)
@@ -213,8 +203,6 @@ def test_only_one_booking_and_not_before_its_day(join, admin):
     assert donor("POST", "/donations", {"date": day(4)})[0] == 201
 
 
-# --- issuing blood
-
 def test_only_suitable_groups_and_exact_amounts(anyone, hospital, admin):
     stock(admin, "O-", 5), stock(admin, "B+", 5), stock(admin, "A-", 1)
     request_id = ask(hospital, units=3)
@@ -223,7 +211,7 @@ def test_only_suitable_groups_and_exact_amounts(anyone, hospital, admin):
     assert fulfil({"O-": 2}) == 422
     assert fulfil({"O-": 5, "A-": -2}) == 422
     assert fulfil(None) == 422
-    assert fulfil({"A-": 2, "O-": 1}) == 409  # one A- short: nothing may change
+    assert fulfil({"A-": 2, "O-": 1}) == 409
     assert (units(anyone, "O-"), units(anyone, "A-")) == (5, 1)
     assert hospital("GET", "/requests")[1][0]["status"] == "open"
     assert fulfil({"A-": 1, "O-": 2}) == 200
@@ -256,7 +244,7 @@ def test_totals_and_levels_come_from_the_records(anyone, join, hospital, admin):
     group = lambda b: next(g for g in anyone("GET", "/public/overview")[1]["groups"] if g["blood_group"] == b)
     assert (group("O+")["units"], group("O+")["level"], group("O+")["changed_at"]) == (0, "critical", None)
     stock(admin, "O+", 11)
-    assert group("O+")["level"] == "low"  # 22% of 50
+    assert group("O+")["level"] == "low"
     assert admin("POST", "/stock/target", {"blood_group": "O+", "target": 20})[0] == 204
     assert (group("O+")["target"], group("O+")["level"], group("O+")["units"]) == (20, "adequate", 11)
     assert admin("POST", "/stock/target", {"blood_group": "A+", "target": 0})[0] == 422
@@ -272,8 +260,6 @@ def test_activity_is_newest_first(anyone, join, hospital, admin):
     ask(hospital)
     assert [(a["kind"], a["blood_group"]) for a in anyone("GET", "/public/overview")[1]["activity"]][1] == ("donation", "O-")
 
-
-# --- running it
 
 def test_demo_data_obeys_the_rules(tmp_path):
     app = create_app({"SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'demo.db'}", "DATABASE_READY": True, "DEMO": True})

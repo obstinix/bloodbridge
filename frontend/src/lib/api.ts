@@ -64,7 +64,6 @@ export async function api<T = void>(method: string, path: string, body?: unknown
 
 export const REFRESH_SECONDS = 20;
 
-/** Loads a path, then refreshes it while the page is visible. Old data stays on screen if a refresh fails. */
 export function useApi<T>(path: string | null) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState<ApiError>();

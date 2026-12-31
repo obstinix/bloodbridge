@@ -15,7 +15,6 @@
   color: var(--ink-muted);
 }
 
-/* Grid Layout */
 .alertsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
@@ -83,8 +82,6 @@
   margin-top: var(--space-1);
 }
 
-/* Modal Styling */
-
 .modal {
   background-color: var(--canvas-overlay);
   border: 1px solid var(--hairline-strong);
@@ -125,7 +122,6 @@
   gap: var(--space-3);
 }
 
-/* Reminders Section */
 .remindersSection {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);

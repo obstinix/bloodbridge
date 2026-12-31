@@ -9,9 +9,7 @@ import styles from './Runway.module.css';
 export interface Alert extends StockGroup { critical_at: number; per_week: number; history: number[]; ahead: number[]; days_to_critical: number | null; donors_ready: number; same_group_ready: number }
 const H = 150, TOP = 22, FOOT = 24;
 
-/** The stock of the last four weeks, and where it leads in two more if nothing comes in. The ground runs out where it meets the critical line. */
 export default function Runway({ alert: a }: { alert: Alert }) {
-  // The server sends every fourth day behind, the last being today, and every second day ahead
   const past = a.history.map((units, i) => ({ d: (i - a.history.length + 1) * 4, units })), future = a.ahead.map((units, i) => ({ d: (i + 1) * 2, units }));
   const all = [...past, ...future], first = past[0].d, last = future.at(-1)?.d ?? 0, most = Math.max(...all.map((p) => p.units), a.critical_at * 1.7, 1);
   const when = (d: number) => (d === 0 ? 'Today' : d < 0 ? `${-d} days ago` : `In ${d} days`);
@@ -25,7 +23,6 @@ export default function Runway({ alert: a }: { alert: Alert }) {
         return (
           <svg width={w} height={H} role="group" aria-label={`Stock went from ${a.history[0]} to ${a.units} units in four weeks, and may reach ${a.ahead.at(-1)} in two more. Critical at ${a.critical_at}. ${left}.`}>
             <clipPath id={`${id}-over`}><rect x={0} y={0} width={w} height={edge} /></clipPath><clipPath id={`${id}-under`}><rect x={0} y={edge} width={w} height={H} /></clipPath>
-            {/* The room between the stock and the line is the runway */}
             <path className={graph.show} clipPath={`url(#${id}-over)`} d={`M${line(all)}L${x(last)} ${edge}L${x(first)} ${edge}Z`} fill={color} fillOpacity={0.2} />
             <path className={graph.show} clipPath={`url(#${id}-under)`} d={`M${line(all)}L${x(last)} ${edge}L${x(first)} ${edge}Z`} fill="var(--crimson)" fillOpacity={0.32} />
             <path className={styles.now} d={`M${x(0)} ${TOP - 6}V${H - FOOT}`} />

@@ -1,4 +1,3 @@
-// Serves the exported site the way GitHub Pages does: files only, under /bloodbridge/, with 404.html for the rest.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -20,8 +19,8 @@ createServer(async (req, res) => {
   if (path === '/' || path === base) return send(301, '', 'text/plain', { Location: `${base}/` });
   const file = normalize(path.slice(base.length));
   if (path.startsWith(`${base}/`) && !file.includes('..')) {
-    try { return send(200, await readFile(join(root, file.endsWith('/') || file.endsWith('\\') ? `${file}index.html` : file)), types[extname(file)] ?? types['.html']); } catch { /* try a folder, then 404 */ }
-    if (!extname(file)) try { await readFile(join(root, file, 'index.html')); return send(301, '', 'text/plain', { Location: `${path}/` }); } catch { /* 404 */ }
+    try { return send(200, await readFile(join(root, file.endsWith('/') || file.endsWith('\\') ? `${file}index.html` : file)), types[extname(file)] ?? types['.html']); } catch {}
+    if (!extname(file)) try { await readFile(join(root, file, 'index.html')); return send(301, '', 'text/plain', { Location: `${path}/` }); } catch {}
   }
   send(404, await readFile(join(root, '404.html')), types['.html']);
 }).listen(port, () => console.log(`http://localhost:${port}${base}/`));

@@ -26,7 +26,6 @@
   color: var(--ink-muted);
 }
 
-/* Podium Layout */
 .podium {
   display: flex;
   justify-content: center;
@@ -114,14 +113,12 @@
   color: var(--ink-muted);
 }
 
-/* Filter Row */
 .filterRow {
   display: flex;
   justify-content: center;
   gap: var(--space-5);
 }
 
-/* CTA Card */
 .ctaBox {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);

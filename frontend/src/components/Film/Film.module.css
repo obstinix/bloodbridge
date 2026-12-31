@@ -1,6 +1,5 @@
 .landing { --crimson-text: #FFB7B0; --warm: #EBDDCB; --deep: #2A120E; --quiet: #6B4A41; background-color: #1c0303; color: #FFE9E0; }
 
-/* ── The film: one stage that holds still while the story runs ── */
 .track { position: relative; }
 .stage { position: relative; }
 .landing[data-mode='film'] .stage { position: sticky; top: 0; height: 100svh; overflow: clip; background-color: #2a0504; touch-action: pan-y; }
@@ -13,11 +12,9 @@
 .landing[data-mode='film'] .still { position: absolute; inset: 0; z-index: -1; }
 .landing[data-mode='film'] .still:not([data-still='1']) { display: none; }
 .still img { width: 100%; height: 100%; object-fit: cover; }
-/* Drawn once behind the first picture, which covers them. It is a hair short of solid, or the browser would skip what it covers */
 .landing[data-warm] .still[data-still='1'] { opacity: 0.999; }
 .landing[data-warm] .room, .landing[data-warm] :is(.words, .lanes, .card, .tests li)[data-in]:not([data-in='-1']) { z-index: -2; opacity: 1 !important; visibility: visible !important; }
 
-/* ── Words. Each chapter keeps to its own part of the window, the same parts as in film/shots.ts ── */
 .words { --l: 6%; --t: 20%; --r: 54%; --b: 8%; position: absolute; left: var(--l); top: var(--t); right: var(--r); bottom: var(--b); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(16px, 2.4vh, 26px); }
 .landing[data-mode='film'] :is(.words, .lanes, .card, .tests li, .skip)[data-in]:not([data-in='-1']) { opacity: 0; }
 .words h1, .words h2 { font-family: var(--font-display); font-weight: 400; color: #FFF3EC; letter-spacing: -0.02em; line-height: 0.96; text-shadow: 0 0 60px rgb(40 0 0 / 0.5); }
@@ -67,7 +64,6 @@
 .far { text-align: right; }
 .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
-/* ── The room ── */
 .room { position: absolute; inset: 0; overflow: clip; visibility: hidden; background-color: var(--warm); --zoom: 1; --wall: 1.1; --level: 1; --flood: 0; }
 .walls { position: absolute; inset: 0; transform: scale(var(--wall)); transform-origin: 74% 46%; }
 .walls img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 40%; }
@@ -83,7 +79,6 @@
 
 .haze { display: none; }
 
-/* ── Where we are, and the way past ── */
 .marker { position: absolute; right: 22px; top: 50%; z-index: 3; translate: 0 -50%; }
 .marker ol { list-style: none; display: grid; }
 .marker button { display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; height: 30px; font-size: 14px; font-weight: 600; color: #FFF3EC; }
@@ -94,7 +89,6 @@
 .landing[data-chapter-now='7'] .marker { color: var(--deep); } .landing[data-chapter-now='7'] .marker i { background-color: var(--deep); }
 .skip { position: absolute; left: 6%; bottom: 3.2svh; z-index: 3; padding: 6px 0; font-size: 15px; font-weight: 600; color: #FFDFD3; text-decoration: underline; text-underline-offset: 4px; }
 
-/* ── Without the film: seven pictures, each with its own words ── */
 .landing[data-mode='still'] .chapter { position: relative; min-height: min(100svh, 1000px); display: grid; overflow: clip; }
 .landing[data-mode='still'] .chapter:first-child { min-height: 100svh; }
 .landing[data-mode='still'] .chapter[data-chapter='7'] { background-color: #D9C6B1; }
@@ -107,7 +101,6 @@
 .landing[data-mode='still'] .tests li { padding: 8px 16px; border-radius: 99px; background-color: rgb(24 10 14 / 0.82); font-weight: 600; }
 .landing[data-mode='still'] .card { position: absolute; right: 26%; bottom: 7%; width: min(28vw, 400px); }
 
-/* ── After it: the same warm light, and what is real and open now ── */
 .after { position: relative; background: linear-gradient(#D9C6B1, var(--warm) 260px); color: var(--deep); padding: clamp(72px, 11vh, 140px) 6% clamp(72px, 10vh, 130px); display: grid; gap: clamp(80px, 13vh, 170px); }
 .after h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 4.4vw, 84px); line-height: 1; letter-spacing: -0.015em; }
 .waiting { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 48px 6vw; align-items: start; }
@@ -127,13 +120,11 @@
 .know p { margin-top: 8px; font-size: 16px; line-height: 1.55; color: var(--quiet); }
 .fine { max-width: 60em; } .know .fine a { font-size: inherit; }
 
-/* ── Tablet ── */
 @media (max-width: 1100px) {
   .know ul { grid-template-columns: repeat(2, 1fr); }
   .waiting, .promise { grid-template-columns: 1fr; }
   .chapter[data-chapter='6'] .words { gap: 28px; }
 }
-/* ── Phone: the subject above, the words below ── */
 @media (max-aspect-ratio: 9/10) {
   .words, .chapter[data-chapter] .words { --l: 6%; --r: 6%; justify-content: flex-start; gap: 14px; }
   .chapter[data-chapter='1'] .words { --t: 48%; --b: 8%; }
@@ -165,7 +156,6 @@
   .know ul { grid-template-columns: 1fr; gap: 22px; } .request { grid-template-columns: 64px 1fr; } .request > a { grid-column: 2; justify-self: start; } .requestGroup { font-size: 36px; }
 }
 
-/* ── After the second look: calmer ground for words, tags that hold on to their vessel, a card that stands ── */
 @media (min-aspect-ratio: 9/10) {
   .chapter[data-chapter='2'] .haze { display: block; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 50%, rgb(84 5 6 / 0.66) 70%, rgb(70 4 5 / 0.72)); }
 }

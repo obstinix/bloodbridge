@@ -4,14 +4,12 @@ import { HEAD, LIGHT, NOISE } from './glsl';
 import type { Uniforms } from './pass';
 
 const AT = `uniform mat4 uView, uProj; uniform vec3 uEye, uPlace; uniform vec4 uSpin; uniform float uTime, uOneSoft, uOneSize;`;
-/** The three markers, each with its own shape as well as its own colour: A a three-sided cone, B a ball, RhD a ring. */
 const KINDS = [
   { colour: new THREE.Color('#F0A62E'), make: () => new THREE.ConeGeometry(0.62, 1.25, 3, 1).rotateX(Math.PI / 2).translate(0, 0, 0.95) },
   { colour: new THREE.Color('#2F9FEA'), make: () => new THREE.SphereGeometry(0.52, 14, 10).translate(0, 0, 0.95) },
   { colour: new THREE.Color('#E4F7E2'), make: () => new THREE.TorusGeometry(0.46, 0.2, 8, 16).translate(0, 0, 0.55) },
 ];
 
-/** The one cell of chapter 2, larger than all others in the picture, with the markers of a blood group standing on it. */
 export class One {
   readonly group = new THREE.Group(); readonly u: Uniforms; readonly want = [0, 0, 0]; private readonly marks: THREE.Mesh[] = [];
   constructor(shared: Uniforms, markers = 360) {
@@ -21,7 +19,6 @@ export class One {
       vertexShader: `${HEAD}${NOISE}${AT} in vec3 position; out vec3 vAt, vSee, vWorld, vNormal; flat out vec4 vKind, vTurn, vMood; out float vDeep; ${SHAPE}
         void main() { kind = 0.0; seed = 0.43; soft = uOneSoft; vec3 p, n, D; surface(position.xy, p, D, n); vWorld = uPlace + turn(uSpin, D) * uOneSize; vNormal = turn(uSpin, n); vAt = p; vSee = turn(vec4(-uSpin.xyz, uSpin.w), normalize(vWorld - uEye)); vKind = vec4(0.0, seed, soft, 1.0); vTurn = uSpin; vMood = vec4(0.0, 1.0, 0.0, 0.0); vec4 e = uView * vec4(vWorld, 1.0); vDeep = -e.z; gl_Position = uProj * e; }` }));
     body.frustumCulled = false; body.renderOrder = 2; this.group.add(body);
-    // Evenly spread over the whole membrane, each kind on places of its own
     KINDS.forEach((k, kind) => {
       const geo = new THREE.InstancedBufferGeometry(), shape = k.make(); geo.index = shape.index; geo.setAttribute('position', shape.getAttribute('position')); geo.setAttribute('normal', shape.getAttribute('normal'));
       const at: number[] = []; const n = Math.round(markers / 3); for (let i = 0; i < n; i++) { const z = 1 - (2 * (i + 0.5)) / n; const r = Math.sin(i * 127.1 + kind * 311.7) * 43758.5453, q = Math.sin(i * 269.5 + kind * 183.3) * 43758.5453; at.push(Math.min(0.99, Math.max(0.01, Math.acos(z) / Math.PI + (r - Math.floor(r) - 0.5) * 0.10)), (i * 0.6180339887 + kind * 0.2076 + (q - Math.floor(q) - 0.5) * 0.10 + 1) % 1, (i * 0.7548776662) % 1); }
@@ -36,7 +33,6 @@ export class One {
       m.frustumCulled = false; m.renderOrder = 2; this.marks.push(m); this.group.add(m);
     });
   }
-  /** Which markers stand up: A, B and RhD. They rise and sink in their own time, because a person chose them. */
   step(dt: number) { this.marks.forEach((m, i) => { const u = (m.material as THREE.RawShaderMaterial).uniforms.uUp, d = this.want[i] - u.value; u.value += Math.sign(d) * Math.min(Math.abs(d), dt * 1.5); m.visible = u.value > 0.01; }); }
   dispose() { this.group.children.forEach((c) => { const m = c as THREE.Mesh; m.geometry.dispose(); (m.material as THREE.Material).dispose(); }); }
 }

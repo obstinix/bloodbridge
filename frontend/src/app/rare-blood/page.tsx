@@ -17,7 +17,6 @@ const TYPES = [
   { type: 'B-', name: 'B\u2212', color: 'var(--blood-b)', freq: 'About 1 in 50 in India', source: 'https://doi.org/10.1111/voxs.12576', from: 'Patidar and Dhiman, 2021', desc: 'Group B is common in India, but the Rh-negative form is not. Patients can also receive O\u2212 red cells.' },
 ] as const;
 
-/** Donors declare a type here. Staff confirm it with a test before it counts for anything. */
 function Declare({ me, start }: { me: Me; start: RareType }) {
   const { refresh } = useSession();
   const { busy, error, run } = useAction();

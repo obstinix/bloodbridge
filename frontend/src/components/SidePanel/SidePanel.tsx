@@ -5,7 +5,6 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import IconButton from '../IconButton/IconButton';
 import styles from './SidePanel.module.css';
 
-/** The panel on the left of the Map and the Guide: one inset, one header, one scrolling part, and a button that folds it away. */
 export default function SidePanel({ title, level = 2, label, className = '', children }: { title: string; level?: 1 | 2; label: string; className?: string; children: React.ReactNode }) {
   const [folded, setFolded] = useState(false);
   const id = useId();

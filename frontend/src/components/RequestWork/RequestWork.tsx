@@ -8,9 +8,7 @@ import BloodTypeBadge from '../BloodTypeBadge/BloodTypeBadge';
 import Button from '../Button/Button';
 import styles from './RequestWork.module.css';
 
-/** One open request for blood bank staff: who asked, who offered, and which units to send. */
 export default function RequestWork({ request: r, done }: { request: StaffRequest; done: () => Promise<void> }) {
-  // The server lists the patient's own group first and O- last, so filling in that order spares the scarce ones.
   const [use, setUse] = useState<Partial<Record<Group, number>>>(() => {
     let left = r.units;
     return Object.fromEntries(r.stock.map((s) => { const n = Math.min(left, s.units); left -= n; return [s.blood_group, n]; }));

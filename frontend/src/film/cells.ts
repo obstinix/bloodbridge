@@ -3,7 +3,6 @@ import { HEAD, LIGHT, NOISE, VESSEL } from './glsl';
 import type { Crowd } from './crowd';
 import type { Uniforms } from './pass';
 
-/** A sheet of points: how far from the middle of the cell round to the other side (0 to 1), and the angle. */
 export function sheet(rows: number, around: number) {
   const at: number[] = [], index: number[] = [];
   for (let i = 0; i <= rows; i++) for (let a = 0; a < around; a++) at.push(i / rows, a / around, 0);
@@ -14,7 +13,6 @@ export function sheet(rows: number, around: number) {
   return { at: new THREE.Float32BufferAttribute(at, 3), index };
 }
 
-/** The shape of a red cell and what bends it. The one cell of chapter 2 and its markers use the same lines. */
 export const SHAPE = /* glsl */ `
 vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 float kind = 0.0, seed = 0.0, soft = 0.0;
@@ -93,15 +91,10 @@ void main() {
 }`;
 
 const LEVELS = [{ upTo: 3.4, rows: 26, around: 40, steps: 14 }, { upTo: 9, rows: 14, around: 20, steps: 10 }, { upTo: 1e9, rows: 7, around: 10, steps: 7 }];
-/** What the cells and the vessels are told about the story. The same object goes to every shader of a world. */
 export const moods = () => ({ uFront: { value: 0 }, uAwayFade: { value: 0 }, uSpoiled: { value: 0 }, uLight: { value: new Array<number>(8).fill(1) }, uBloom: { value: null as THREE.Texture | null }, uBloomAt: { value: new THREE.Vector4(0, 1, 1, 0) }, uScan: { value: new THREE.Vector2(0, 0) }, uTouch: { value: new THREE.Vector4(0, 0, -1, 0) }, uSick: { value: new THREE.Vector3(0, 0, 0) } });
 
-/**
- * The crowd drawn as soft bags. The places of the cells are read back a frame or two late, without waiting, only to decide
- * which are in the picture and how carefully each has to be drawn. So every cell goes to the graphics card once at most.
- */
 export class Cells {
-  readonly group = new THREE.Group(); private readonly meshes: THREE.Mesh<THREE.InstancedBufferGeometry>[] = []; private readonly read: Float32Array; private busy = false; private gone = false; shown = 0; limit = 1; /** Below 1, cells are drawn with fewer points sooner. */ care = 1;
+  readonly group = new THREE.Group(); private readonly meshes: THREE.Mesh<THREE.InstancedBufferGeometry>[] = []; private readonly read: Float32Array; private busy = false; private gone = false; shown = 0; limit = 1; care = 1;
   constructor(private readonly crowd: Crowd, shared: Uniforms, private readonly path: { data: Float32Array; samples: number }) {
     this.read = new Float32Array(crowd.count * 4); const u: Uniforms = { ...crowd.u, ...shared };
     for (const l of LEVELS) {
@@ -111,7 +104,6 @@ export class Cells {
       mesh.frustumCulled = false; mesh.renderOrder = 2; this.meshes.push(mesh); this.group.add(mesh);
     }
   }
-  /** Asks for the places of the cells. The answer sorts them for the frames that follow. */
   sort(gl: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, now = false) {
     const t = this.crowd.now, n = this.crowd.size;
     if (now) { const c = gl.getContext() as WebGL2RenderingContext; c.bindBuffer(c.PIXEL_PACK_BUFFER, null); gl.readRenderTargetPixels(t, 0, 0, n, n, this.read, undefined, 0); this.deal(camera); return; }

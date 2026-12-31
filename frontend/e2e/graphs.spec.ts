@@ -6,7 +6,6 @@ const day = (iso: string) => new Date(`${iso}T00:00`).toLocaleDateString('en-IN'
 const token = async (request: APIRequestContext, role: string) => (await (await request.post(`${API}/demo-login`, { data: { role } })).json()).token as string;
 const get = async (request: APIRequestContext, path: string, role?: string) => (await request.get(`${API}${path}`, role ? { headers: { Authorization: `Bearer ${await token(request, role)}` } } : undefined)).json();
 
-/** Turns a graph into its table, reads it, and turns it back. */
 async function table(page: Page, name: string | RegExp) {
   const graph = page.getByRole('figure', { name });
   await graph.scrollIntoViewIfNeeded();
@@ -19,7 +18,6 @@ async function table(page: Page, name: string | RegExp) {
 type Stock = { blood_group: string; units: number; target: number; requested: number };
 
 test('the stock graphs hold what the server holds', async ({ page, request }) => {
-  // Other tests move the stock, so both are read again until they agree
   await expect(async () => {
     await page.goto('inventory/');
     await expect(page.getByRole('figure', { name: /Units in stock/ })).toBeVisible();

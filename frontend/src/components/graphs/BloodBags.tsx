@@ -11,8 +11,7 @@ import styles from './BloodBags.module.css';
 export const LEVEL = { critical: 'Critical', low: 'Low', adequate: 'Adequate', surplus: 'Well stocked' };
 export const share = (g: StockGroup) => Math.round((100 * g.units) / g.target);
 
-const EMPTY = 0.773, FULL = 0.291; // where the blood stands in the two pictures, from the top
-/** A blood bag, filled to the share of its target that the blood bank holds. Two pictures of the same bag meet at the level. */
+const EMPTY = 0.773, FULL = 0.291;
 export function Bag({ units, target }: { units: number; target: number }) {
   const at = EMPTY + (FULL - EMPTY) * Math.min(1, units / target), base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   return (
@@ -25,7 +24,6 @@ export function Bag({ units, target }: { units: number; target: number }) {
 type Order = 'urgency' | 'name' | 'units';
 const SORT: Record<Order, (a: StockGroup, b: StockGroup) => number> = { urgency: (a, b) => a.units / a.target - b.units / b.target, name: (a, b) => GROUPS.indexOf(a.blood_group) - GROUPS.indexOf(b.blood_group), units: (a, b) => b.units - a.units };
 
-/** What the blood bank holds, as bags on a rail. */
 export default function BloodBags({ groups, sortable = true }: { groups?: readonly StockGroup[]; sortable?: boolean }) {
   const [order, setOrder] = useState<Order>(sortable ? 'urgency' : 'name');
   const list = useMemo(() => [...(groups ?? [])].sort(SORT[order]), [groups, order]);

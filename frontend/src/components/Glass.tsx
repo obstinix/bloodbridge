@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 
-/** The light on every sheet of glass follows the pointer, and one filter lets Chromium bend what lies behind. */
 export default function Glass() {
   useEffect(() => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;

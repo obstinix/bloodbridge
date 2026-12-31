@@ -1,5 +1,3 @@
-// The router asks for "__next.login.__PAGE__.txt", but an export made on Windows writes "__next.login/__PAGE__.txt".
-// Without the first name, every link that comes into view causes a 404. Where the names are already right, this does nothing.
 import { copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

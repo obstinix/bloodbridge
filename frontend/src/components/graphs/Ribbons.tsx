@@ -10,14 +10,12 @@ import styles from './Ribbons.module.css';
 const H = 440, GAP = 14, PAD = 10;
 type End = { side: 'give' | 'take'; group: Group };
 
-/** Every group in stock, and every patient it could go to. A ribbon is as thick as the units held. */
 export default function Ribbons({ groups, chosen }: { groups: readonly StockGroup[]; chosen?: End }) {
   const [over, setOver] = useState<End>();
   const focus = over ?? chosen;
   const units = Object.fromEntries(groups.map((g) => [g.blood_group, g.units])) as Record<Group, number>;
   const can = GROUPS.map((p) => GROUPS.filter((d) => canGive(d, p))), sums = can.map((d) => d.reduce((n, g) => n + units[g], 0));
   const scale = (H - 2 * PAD - 7 * GAP) / Math.max(1, sums.reduce((a, b) => a + b, 0));
-  // A patient's block is as tall as everything that suits them. A donor group's block is only as tall as its own stock.
   let y = PAD;
   const right = GROUPS.map((group, i) => { const h = Math.max(2, sums[i] * scale), from = y; y += h + GAP; let inside = from; return { group, y: from, h, total: sums[i], slots: Object.fromEntries(can[i].map((d) => { const t = units[d] * scale, s = inside; inside += t; return [d, s]; })) as Record<string, number> }; });
   const left = GROUPS.map((group, i) => { const h = Math.max(2, units[group] * scale), mid = PAD + ((H - 2 * PAD) / 8) * (i + 0.5); return { group, y: mid - h / 2, h }; });

@@ -14,7 +14,6 @@ test('the sidebar stays, and stays the same one, on every page a member opens', 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(side).toHaveAttribute('data-mark', 'first');
   }
-  // One way round only, and nothing sits under it
   await expect(page.getByRole('banner')).toBeHidden();
   const [bar, content] = [(await side.boundingBox())!, (await page.locator('main').boundingBox())!];
   expect(content.x).toBeGreaterThanOrEqual(bar.x + bar.width);
@@ -56,7 +55,6 @@ test('a member never sees the links meant for visitors, however slow the server 
   }
   answer();
   await expect(page.getByRole('complementary', { name: 'Dashboard' })).toBeVisible();
-  // The room was already there, so the page does not jump when the name arrives
   expect((await page.locator('main').boundingBox())!.x).toBe(before.x);
 });
 
@@ -74,7 +72,7 @@ test('the closed menu casts no shadow and can not be reached, and an open one ca
   await expect(menu.getByRole('link', { name: 'Home' })).toBeFocused();
   const box = (await menu.boundingBox())!, x = box.x + box.width / 2;
   await page.mouse.move(x, box.y + 14); await page.mouse.down(); await page.mouse.move(x, box.y + 60, { steps: 3 }); await page.waitForTimeout(120); await page.mouse.up();
-  await expect(menu).toBeVisible(); // too short a pull
+  await expect(menu).toBeVisible();
   await page.mouse.move(x, box.y + 14); await page.mouse.down(); await page.mouse.move(x, box.y + 240, { steps: 6 }); await page.mouse.up();
   await expect(menu).toBeHidden();
 });
@@ -83,7 +81,7 @@ test('the More menu works from the keyboard and with the mouse', async ({ page }
   await page.setViewportSize({ width: 1440, height: 850 });
   await page.goto('inventory/');
   await expect(page.getByRole('banner').getByRole('link', { name: 'Register' })).toBeVisible();
-  await page.waitForLoadState('networkidle'); // the page is awake
+  await page.waitForLoadState('networkidle');
   const button = page.getByRole('button', { name: 'More' }), link = (name: string) => page.locator('#more').getByRole('link', { name });
   await expect(link('Guide')).toBeHidden();
   await button.focus();
@@ -102,7 +100,7 @@ test('the More menu works from the keyboard and with the mouse', async ({ page }
   await expect(button).toHaveAttribute('aria-expanded', 'false');
   await button.hover();
   await expect(link('Guide')).toBeVisible();
-  await button.click(); // the first press keeps open what pointing opened
+  await button.click();
   await expect(link('Guide')).toBeVisible();
   await page.mouse.move(300, 600);
   await expect(link('Guide')).toBeVisible();

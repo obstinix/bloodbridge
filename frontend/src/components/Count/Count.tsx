@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCountUp } from '@/hooks/useCountUp';
 
-/** A figure that counts up once it is on screen. A dash stands in until the real value arrives. */
 export default function Count({ value, duration = 1400 }: { value?: number; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);

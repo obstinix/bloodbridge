@@ -24,7 +24,6 @@ def register(app):
 
 
 def admin_from_environment():
-    """For hosts without a shell: ADMIN_EMAIL and ADMIN_PASSWORD create the first administrator."""
     email, password = os.environ.get("ADMIN_EMAIL"), os.environ.get("ADMIN_PASSWORD")
     if email and password and not User.query.filter_by(role="admin", demo=False).first():
         add_admin(email, password)

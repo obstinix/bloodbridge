@@ -5,7 +5,6 @@ import { useAction } from '@/lib/useAction';
 import Button from '../Button/Button';
 import styles from './Confirm.module.css';
 
-/** A button for things that cannot be undone, or that others will notice: it asks once more, and shows what went wrong. */
 export default function Confirm({ label, ask, yes, act, variant = 'outline', disabled, fullWidth }: { label: string; ask: string; yes: string; act: () => Promise<void>; variant?: 'primary' | 'outline' | 'danger' | 'ghost' | 'secondary'; disabled?: boolean; fullWidth?: boolean }) {
   const [asking, setAsking] = useState(false);
   const { busy, error, run } = useAction();

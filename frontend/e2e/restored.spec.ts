@@ -8,7 +8,6 @@ test('the landing page shows the figures the database holds', async ({ page, req
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  // Another test moves the stock for a moment, so both sides are read again until they agree
   await expect(async () => {
     await page.goto('./');
     const { groups, totals } = await overview(request);
@@ -28,7 +27,6 @@ test('no section is ever blank, with or without motion', async ({ browser }) => 
     const page = await (await browser.newContext({ reducedMotion })).newPage();
     await page.goto('./?scene=still');
     await expect(page.locator('#requests').getByRole('article')).toHaveCount(3);
-    // Straight to the end, then back up a screen at a time: what is in the middle of the window must be readable
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     for (let up = true; up;) {
       await expect.poll(() => page.evaluate(() => {
@@ -54,7 +52,7 @@ test('the shortage notice is true, covers no title, moves nothing and folds into
       await expect(page.locator('html')).toHaveCSS('--banner-height', '0px');
     }).toPass();
   }
-  await expect.poll(async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.x).toBeGreaterThan(260); // beside the sidebar
+  await expect.poll(async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.x).toBeGreaterThan(260);
   const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
   await banner.getByRole('button', { name: 'Dismiss alert' }).click();
   await expect(banner).toHaveCount(0);
@@ -62,7 +60,6 @@ test('the shortage notice is true, covers no title, moves nothing and folds into
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(banner).toHaveCount(0);
-  // It is folded, not lost
   await page.getByRole('button', { name: /Show the shortage/ }).click();
   await expect(banner).toContainText('critically low');
 });
@@ -230,7 +227,6 @@ test('the landing page shows every group with its real stock, standing still', a
 });
 
 test('every animation named in the styles exists', async ({ browser }) => {
-  // Component styles rename what they mention, so a shared animation can silently stop running and leave things hidden.
   const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
   for (const path of ['./', 'login/', 'emergency/', 'inventory/', 'map/', 'rare-blood/']) {
     await page.goto(path);
@@ -245,7 +241,6 @@ test('every animation named in the styles exists', async ({ browser }) => {
 test('a request finds its match, and the figures are the real ones', async ({ browser, request }) => {
   test.setTimeout(90_000);
   const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
-  // What the server last told this page. Other tests register donors meanwhile, so asking again would give another number.
   let told: { requests: { id: number; donors_ready: number | null }[] } | undefined;
   page.on('response', async (res) => { if (res.url().endsWith('/public/overview')) told = await res.json().catch(() => told); });
   await page.goto('./?scene=still');
@@ -255,10 +250,8 @@ test('a request finds its match, and the figures are the real ones', async ({ br
   const pick = data.requests.length - 1, r = data.requests[pick];
   await trace.getByRole('group', { name: 'Choose a request' }).getByRole('button').nth(pick).click();
   await expect(trace).toContainText(r.hospital);
-  // The suitable groups are the ones the server's own rules name
   const { groups } = await (await request.get(`${API}/summary`)).json();
   const suits: string[] = groups.find((g: { blood_group: string }) => g.blood_group === r.blood_group).can_receive_from;
-  // It names who can cross, and never that a group can which can not
   const chosen = 'O+', said = await trace.locator('p').filter({ hasText: /can cross/ }).innerText();
   if (suits.includes(chosen)) expect(said).toBe('Your O+ can cross.'); else { expect(said).toMatch(/^Only /); for (const g of ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']) expect(said.split(' can cross')[0].replace(/^Only |,| and/g, ' ').split(/\s+/).includes(g.replace('-', '−')), g).toBe(suits.includes(g)); }
   await expect(async () => {

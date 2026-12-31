@@ -1,4 +1,3 @@
-"""The endpoints behind the restored pages."""
 from datetime import date, timedelta
 
 import pytest
@@ -11,12 +10,9 @@ from .test_api import ask, day, stock
 
 
 def give(donor, admin, on=0):
-    """Books a visit and records it."""
     assert donor("POST", "/donations", {"date": day(on)})[0] == 201
     assert admin("POST", f"/donations/{donor('GET', '/donations')[1][0]['id']}/complete")[0] == 204
 
-
-# --- public pages
 
 def test_public_pages_name_no_donor(anyone, join, hospital, admin):
     donor = join(name="Hidden Name")
@@ -54,7 +50,7 @@ def test_leaderboard_is_opt_in_and_can_be_left(anyone, join, admin):
     label = first("PATCH", "/me", {"leaderboard": True})[1]["public_label"]
     assert anyone("GET", "/public/leaderboard?range=month")[1] == [{"rank": 1, "label": label, "blood_group": "O-", "donations": 1}]
     second("PATCH", "/me", {"leaderboard": True})
-    assert [r["rank"] for r in anyone("GET", "/public/leaderboard")[1]] == [1, 1]  # a tie is a tie
+    assert [r["rank"] for r in anyone("GET", "/public/leaderboard")[1]] == [1, 1]
     assert first("PATCH", "/me", {"leaderboard": False})[1]["public_label"] is None
     assert len(anyone("GET", "/public/leaderboard")[1]) == 1
     assert anyone("GET", "/public/leaderboard?range=week")[0] == 422
@@ -70,7 +66,7 @@ def test_rare_counts_hide_small_numbers(anyone, join, admin):
     person = next(p for p in admin("GET", "/admin/people")[1] if p["rare_type"])
     assert admin("POST", f"/donors/{person['id']}/confirm-rare")[0] == 204
     assert donors[0]("GET", "/me")[1]["rare_confirmed"] is True
-    assert donors[0]("PATCH", "/me", {"rare_type": "rhnull"})[1]["rare_confirmed"] is False  # a new claim needs a new check
+    assert donors[0]("PATCH", "/me", {"rare_type": "rhnull"})[1]["rare_confirmed"] is False
     assert donors[0]("PATCH", "/me", {"rare_type": "gold"})[0] == 422
 
 
@@ -92,8 +88,6 @@ def test_assistant_refuses_empty_and_long_questions(anyone):
     assert anyone("POST", "/assistant", {"question": "x" * 301})[0] == 422
 
 
-# --- donors and accounts
-
 def test_booking_keeps_the_centre_and_time(app, anyone, join):
     db.session.add(Centre(name="Test Centre", city="Pune"))
     db.session.commit()
@@ -106,7 +100,7 @@ def test_booking_keeps_the_centre_and_time(app, anyone, join):
 
 
 def test_travel_distance_limits_what_a_donor_and_a_hospital_see(join, hospital):
-    request_id = ask(hospital)  # Mumbai, 120 km from Pune
+    request_id = ask(hospital)
     donor = join()
     assert len(donor("GET", "/opportunities")[1]) == 1 and hospital("GET", "/requests")[1][0]["donors_ready"] == 1
     donor("PATCH", "/me", {"max_km": 50})
@@ -148,8 +142,6 @@ def test_export_holds_only_your_own_records(join, hospital):
     assert hospital("GET", "/me/export")[1]["requests"][0]["notes"] == "Ward 4"
 
 
-# --- hospitals and administrators
-
 def test_notes_reach_the_blood_bank_and_nobody_else(anyone, join, hospital, admin):
     ask(hospital, contact="Dr Test", notes="Ward 4")
     assert admin("GET", "/requests")[1][0]["notes"] == "Ward 4"
@@ -187,7 +179,7 @@ def test_alerts_follow_the_rate_of_use(app, join, hospital, admin):
     db.session.commit()
     join(blood_group="AB+")
     rows = {r["blood_group"]: r for r in admin("GET", "/admin/alerts")[1]}
-    assert list(rows) == ["AB+"]  # O+ holds 24 and loses 5 a week, so it stays above 10 for two weeks
+    assert list(rows) == ["AB+"]
     assert (rows["AB+"]["days_to_critical"], rows["AB+"]["same_group_ready"]) == (0, 1)
     stock(admin, "O+", -10)
     rows = {r["blood_group"]: r for r in admin("GET", "/admin/alerts")[1]}

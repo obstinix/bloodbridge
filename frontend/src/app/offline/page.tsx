@@ -5,7 +5,6 @@ import Button from '@/components/Button/Button';
 import { api } from '@/lib/api';
 import styles from './offline.module.css';
 
-/** The service worker shows this when a page cannot be loaded. It keeps checking and goes back by itself. */
 export default function OfflinePage() {
   const [state, setState] = useState<'checking' | 'offline' | 'server'>('checking');
   const check = useCallback(async () => {

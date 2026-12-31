@@ -31,7 +31,6 @@
   margin-top: var(--space-2);
 }
 
-/* Metadata summary */
 .infoSummary {
   width: 100%;
   background-color: var(--canvas-raised);
@@ -63,7 +62,6 @@
   color: var(--ink);
 }
 
-/* Guide */
 .guideSection {
   width: 100%;
   border-top: 1px solid var(--hairline);

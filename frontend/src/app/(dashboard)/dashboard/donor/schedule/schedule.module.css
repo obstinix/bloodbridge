@@ -39,7 +39,6 @@
   font-weight: var(--weight-bold);
 }
 
-/* Calendar Grid */
 .calendarGrid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -92,7 +91,6 @@
   font-weight: var(--weight-bold);
 }
 
-/* Right Appointment Form Column */
 .formSection {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -110,9 +108,6 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Notifications checkbox row */
-
-/* Upcoming Appointments list */
 .appointmentsSection {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -154,7 +149,6 @@
   gap: var(--space-2);
 }
 
-/* ─── 4-Week Timeline Strip ─── */
 .timelineRow {
   display: grid;
   grid-template-columns: 1fr 200px;
@@ -187,7 +181,6 @@
   gap: var(--space-2);
   overflow-x: auto;
   padding-bottom: var(--space-2);
-  /* Custom scrollbar */
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-strong) transparent;
 }
@@ -260,7 +253,6 @@
   margin-top: 2px;
 }
 
-/* ─── Countdown Card ─── */
 .countdownCard {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -322,10 +314,8 @@
 .formSection { align-self: start; }
 @media (max-width: 900px) { .timelineRow, .layout { grid-template-columns: minmax(0, 1fr); } }
 
-/* Keeps the hidden label inside, or it would widen the page from within a scrolling row. */
 .timelineCell { position: relative; }
 
-/* Days answer to pointer, finger and keyboard. Days that can not be booked stay flat. */
 .dayCell, .timelineCell { transition: color 140ms, background-color 140ms, border-color 140ms, transform 140ms var(--ease-out); }
 .dayCell:active:not(:disabled), .timelineCell:active:not(:disabled) { transform: scale(0.93); }
 .dayCell:disabled { transition: none; }
@@ -335,7 +325,6 @@
 }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }
 
-/* The narrowest phones, and pages zoomed far in */
 .months { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
 .calendarSection, .formSection { min-width: 0; }
 @media (max-width: 400px) { .calendarSection { padding: var(--space-4) var(--space-3); } .calendarGrid { gap: 4px; } .dayCell { min-height: 32px; } }

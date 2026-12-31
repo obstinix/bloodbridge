@@ -1,4 +1,3 @@
-"""Creates the tables and, when DEMO=1, fills the database with invented people, afresh each day."""
 import random
 import secrets
 import time
@@ -14,7 +13,7 @@ from .routes import new_label
 from .rules import CITIES, GROUPS, SLOTS, can_give
 
 FIRST = "Aarav Diya Kabir Meera Rohan Ananya Vivaan Isha Arjun Tara Nikhil Sana Dev Leela Omar Priya".split()
-RECORD_DAYS = 182  # how far back the stock record goes
+RECORD_DAYS = 182
 LAST = "Sharma Iyer Khan Patel Das Nair Singh Joshi Rao Fernandes".split()
 
 
@@ -25,7 +24,6 @@ def prepare(app):
 
 
 def refresh(app):
-    """On the first request of a day (UTC), starts the demonstration afresh. Everyone else that day finds it done."""
     today = date.today()
     if not app.config["DEMO"] or app.config.get("DEMO_FRESH") == today or time.monotonic() < app.config.get("DEMO_RETRY", 0):
         return
@@ -33,8 +31,8 @@ def refresh(app):
         if claim(today):
             codes = clear()
             seed(today, codes)
-        db.session.commit()  # all of it, or none of it
-    except IntegrityError:  # another instance claimed the very first day
+        db.session.commit()
+    except IntegrityError:
         db.session.rollback()
     except SQLAlchemyError:
         db.session.rollback()
@@ -45,7 +43,6 @@ def refresh(app):
 
 
 def claim(today):
-    """True for one caller a day. Others wait here until that one has finished, then find nothing left to do."""
     if db.session.execute(update(DemoDay).where(DemoDay.day < today).values(day=today)).rowcount:
         return True
     if db.session.get(DemoDay, 1):
@@ -56,7 +53,6 @@ def claim(today):
 
 
 def clear():
-    """Removes the invented people, everything they did, and the shared stock. People who registered keep their account, donations and requests."""
     people = db.session.query(User.id).filter(User.demo.is_(True))
     asked = db.session.query(Request.id).filter(Request.hospital_id.in_(people))
     real = db.session.query(Request.id).filter(Request.hospital_id.not_in(people))
@@ -73,33 +69,29 @@ def clear():
 
 def seed(today, codes=None):
     pick = random.Random(7)
-    unusable = hash_password(secrets.token_urlsafe(24))  # demo accounts open only through /api/demo-login
+    unusable = hash_password(secrets.token_urlsafe(24))
     phone = lambda: "+9190000" + "".join(str(pick.randrange(10)) for _ in range(5))
     person = lambda **k: User(password_hash=unusable, demo=True, phone=phone(), created_at=now() - timedelta(days=960), **k)
     db.session.add(person(role="admin", name="Demo administrator", email="admin@demo.example"))
     hospitals = [person(role="hospital", name=n, email=f"hospital{i}@demo.example", city=c, verified=i < 4) for i, (n, c) in enumerate([
         ("Lakeside Hospital (demo)", "Pune"), ("Harbour Clinic (demo)", "Mumbai"), ("Hillview Hospital (demo)", "Bengaluru"),
         ("Northgate Hospital (demo)", "Delhi"), ("Riverbank Clinic (demo)", "Pune")])]
-    # Centres stay from day to day, because registered donors may have booked there.
     known = {c.name: c for c in Centre.query}
     centres = {city: known.get(f"{name} (demo)") or Centre(name=f"{name} (demo)", city=city) for city, name in (
         ("Pune", "Riverside Donor Centre"), ("Mumbai", "Seaview Donor Centre"), ("Bengaluru", "Garden City Donor Centre"), ("Delhi", "Northgate Donor Centre"))}
     donors = []
-    # Weights follow the usual order in India: O+ and B+ are common, negatives are rare.
-    # The first donor is the shared demo account. O- can answer every request.
     groups = ["O-", "O+"] + pick.choices(GROUPS, [2, 37, 1, 22, 2, 32, 1, 8], k=58)
     cities = ["Pune", "Mumbai"] + pick.choices(list(CITIES), k=58)
     for i, (group, city) in enumerate(zip(groups, cities)):
         donors.append(person(role="donor", name=f"{pick.choice(FIRST)} {pick.choice(LAST)}", email=f"donor{i}@demo.example", city=city, blood_group=group,
                              sex=pick.choice(["male", "female"]), birth_date=today - timedelta(days=pick.randrange(19 * 366, 60 * 365))))
         if codes and donors[-1].email in codes:
-            donors[-1].card_code = codes[donors[-1].email]  # a card someone saved yesterday still scans
+            donors[-1].card_code = codes[donors[-1].email]
     db.session.add_all(hospitals + donors + list(centres.values()))
     db.session.flush()
     centre_near = lambda donor: centres.get(donor.city) or centres["Pune"]
     slot = lambda: pick.choice(SLOTS)
 
-    # Donations. Those older than the stock record only appear in the donor's own history.
     events, recent = [], set()
     for i, donor in enumerate(donors):
         gave = [520, 390, 265, 134] if i == 0 else ([200] if pick.random() < .5 else []) + ([pick.randrange(5, 55)] if pick.random() < .4 else [])
@@ -116,8 +108,6 @@ def seed(today, codes=None):
         if gave and i and pick.random() < .7:
             donor.public_label = new_label()
 
-    # Six months of requests. Blood collected from walk-in donors each week replaces what was issued,
-    # except for O-, where collection stopped five weeks ago. That is the shortage the site shows.
     issued = {}
     day = RECORD_DAYS - 3.0
     while day > 3:
@@ -137,7 +127,6 @@ def seed(today, codes=None):
         if group != "O-" or week >= 5:
             events.append((week * 7 + 7, group, units, "Collected from walk-in donors", None))
     stock = {"O-": 5, "O+": 36, "A-": 8, "A+": 35, "B-": 7, "B+": 36, "AB-": 4, "AB+": 12}
-    # Units issued to registered hospitals stay on record, and the opening stock makes room for them.
     kept = dict(db.session.query(StockChange.blood_group, func.sum(StockChange.change)).group_by(StockChange.blood_group).all())
     first = db.session.query(func.min(StockChange.at)).scalar()
     opened = max(RECORD_DAYS, (now() - first).days + 1 if first else 0)

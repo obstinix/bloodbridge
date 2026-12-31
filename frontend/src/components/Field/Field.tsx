@@ -17,7 +17,6 @@ export default function Field({ label, hint, error, children }: { label: string;
   );
 }
 
-/** A form that hands over its values and moves to the first field the server marked. */
 export function Form({ submit, error, className, children }: { submit: (values: Record<string, string>) => void; error?: ApiError; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (error) ref.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus(); }, [error]);

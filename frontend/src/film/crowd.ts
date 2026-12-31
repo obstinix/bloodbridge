@@ -5,11 +5,6 @@ import { Pair, Pass, target, type Uniforms } from './pass';
 const CELL = 0.62;
 export interface Lane { from: number; to: number; count: number }
 
-/**
- * The cells: where each one is, how it moves and how it is turned, all held in textures. Each follows the flow, keeps its
- * distance from the others, stays off the wall and is carried by whatever the pointer stirs up. `lanes` are the vessels.
- * The last `extra` cells wait until the chosen vessel opens, and the last `germs` after them until it is touched.
- */
 export class Crowd {
   readonly size: number; readonly count: number; readonly positions: THREE.WebGLRenderTarget[] = [];
   private readonly state: Pair; private readonly grid: THREE.WebGLRenderTarget; private readonly step1: Pass; private readonly empty = new Pass('out vec4 o; void main() { o = vec4(0.0, 0.0, 0.0, -1.0); }', {});
@@ -24,7 +19,6 @@ export class Crowd {
     let sum = 0; lanes.forEach((l, i) => { sum += l.count; this.ends[i] = sum; }); for (let i = lanes.length; i < 8; i++) this.ends[i] = sum;
     const spans = Array.from({ length: 8 }, (_, i) => new THREE.Vector2(lanes[i]?.from ?? 0, lanes[i]?.to ?? 1));
     this.u = { ...vessel, uPos: { value: null }, uVel: { value: null }, uTurn: { value: null }, uGrid: { value: this.grid.texture }, uSpans: { value: spans }, uExtra: { value: new THREE.Vector4(extra.from, extra.to, this.count - germs, 0) }, uEnds: { value: this.ends }, uDt: { value: 0 }, uTime: { value: 0 }, uDrift: { value: 0 }, uSpeed: { value: 2.3 }, uGap: { value: 0.75 }, uStir: { value: null }, uStirK: { value: 1 }, uView: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uClear: { value: 0 }, uBody: { value: 2.3 }, uKeep: { value: new THREE.Vector4(0, 0, 0, 0) }, uTouch: { value: new THREE.Vector4(0, 0, -1, 0) }, uFirst: { value: 1 } };
-    // Each vessel has its own block in the grid, and in it every row is one place across
     const HOME = /* glsl */ `
       uniform vec2 uSpans[8]; uniform vec4 uExtra; uniform float uEnds[8]; const int LONG = ${long}, ACROSS = ${across}; const float LOW = ${(-across * CELL / 2).toFixed(4)};
       ivec3 cellOf(int lane, vec3 p, float from) { return ivec3(floor((p - vec3(from, LOW, LOW)) / ${CELL})); }
@@ -96,7 +90,6 @@ export class Crowd {
   }
 
   get now() { return this.state.now; }
-  /** How the cells are shared out. A cell that changes vessel starts anew in the other one. */
   share(counts: number[]) { let sum = 0; for (let i = 0; i < 8; i++) { sum += Math.round(counts[i] ?? 0); this.ends[i] = Math.min(this.count - this.extra.count - this.germs, sum); } }
   laneOf(id: number) { for (let i = 0; i < 8; i++) if (id < this.ends[i]) return i; return Math.max(0, this.u.uHero.value as number); }
 

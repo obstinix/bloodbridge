@@ -9,7 +9,6 @@ import { plural } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './auth.module.css';
 
-/** Sign-in and registration: inside the vessel of the first chapter, slowed down, with one sheet of glass in front of it. */
 export default function AuthShell({ title, desc, wide = false, children }: { title: string; desc: string; wide?: boolean; children: React.ReactNode }) {
   const router = useRouter(), { me } = useSession(), { data } = useOverview(), open = data?.totals.open_requests;
   useEffect(() => { if (me) router.replace(`/dashboard/${me.role}`); }, [me, router]);

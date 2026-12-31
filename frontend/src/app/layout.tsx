@@ -12,7 +12,6 @@ import Reveal from '@/components/Reveal/Reveal';
 import Smooth from '@/components/Smooth';
 import { Providers } from '@/lib/session';
 
-// Served from this site. The stand-ins shown while they load have the same widths, so the page does not jump.
 const instrumentSerif = localFont({ variable: '--face-serif', adjustFontFallback: 'Times New Roman', src: [
   { path: '../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2', weight: '400', style: 'normal' },
 ] });

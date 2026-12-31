@@ -16,13 +16,11 @@ import { GROUPS, nice, spoken } from '@/lib/format';
 import { useOverview, useSession } from '@/lib/session';
 import styles from './compatibility.module.css';
 
-/** What stands on the membrane of a cell of this group. */
 const carries = (g: Group) => { const has = [g.includes('A') && 'A', g.includes('B') && 'B', g.includes('+') && 'RhD'].filter(Boolean); return has.length ? `Its cells carry ${has.length === 3 ? 'A, B and RhD' : has.join(' and ')}. A patient without ${has.length > 1 ? 'all of them' : 'it'} would react against ${has.length > 1 ? 'the ones they lack' : 'it'}.` : 'Its cells carry none of the three markers, so nobody reacts against them.'; };
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
 const ALL: [number, number, number, number] = [0, 0, 1, 1];
 const CLOSE: Shot[] = [1.4, 1.6].map((p) => ({ p, at: [0, 0, -11], side: -0.3, rise: 0.08, size: [1.25, 1.12], lens: 80, open: 0.05, wide: ALL, phone: ALL, fit: true }));
-/** Rows are patients and columns are donors, here and in every highlight below. */
 export default function CompatibilityPage() {
   const { data, error, reload } = useOverview();
   const { me } = useSession();

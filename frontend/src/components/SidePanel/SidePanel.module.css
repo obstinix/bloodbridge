@@ -22,7 +22,6 @@
 .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .body[hidden] { display: none; }
 
-/* Folded away: a slim strip with the button, and the title still there for screen readers. */
 .panel[data-folded] { width: 56px; }
 .panel[data-folded] .header { justify-content: center; padding: 0; }
 .panel[data-folded] .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

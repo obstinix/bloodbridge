@@ -1,4 +1,3 @@
-"""What anyone can see without an account. No donor is ever named here."""
 import re
 from datetime import date
 
@@ -9,11 +8,10 @@ from .models import Centre, Donation, Request, Stock, StockChange, User, db, now
 from .routes import DONATION, Form, api, by_distance, by_urgency, ready_donors, request_out
 from .rules import CITIES, DEFAULT_TARGETS, FIRST_TIME_MAX_AGE, GROUPS, INTERVAL_DAYS, MAX_AGE, MIN_AGE, RARE_TYPES, SLOTS, can_give, distance_km, donors_for, stock_level
 
-FEW = 3  # smaller counts are not published, because one donor in one city could be recognised
+FEW = 3
 
 
 def few(n):
-    """The number, or nothing when it is small enough to point at someone."""
     return n if n >= FEW or n == 0 else None
 
 
@@ -31,7 +29,6 @@ def stock_groups():
 
 @api.get("/public/overview")
 def public_overview():
-    """What the public pages show: stock against its targets, real totals, open requests and recent activity. No donor is named."""
     hospitals = User.query.filter_by(role="hospital", verified=True).order_by(User.name).all()
     requests_, ready = by_urgency(Request.query.filter_by(status="open")), ready_donors()
     return jsonify(
@@ -42,7 +39,6 @@ def public_overview():
 
 
 def recent_activity(limit=8):
-    """The last requests and stock movements, by blood group only."""
     rows = [{"kind": "request", "blood_group": r.blood_group, "units": r.units, "at": r.created_at} for r in Request.query.order_by(Request.created_at.desc()).limit(limit)]
     for c in StockChange.query.order_by(StockChange.at.desc(), StockChange.id.desc()).limit(limit):
         kind = "issued" if c.request_id else "donation" if c.reason == DONATION else "stock"
@@ -53,7 +49,6 @@ def recent_activity(limit=8):
 
 @api.get("/public/card/<code>")
 def check_card(code):
-    """For whoever scans a donor card. It confirms the card, and says nothing about the person."""
     donor = User.query.filter_by(card_code=code, role="donor").first()
     if not donor:
         abort(404, "This is not a current BloodBridge donor card.")
@@ -72,7 +67,6 @@ def centres():
 
 @api.get("/public/map")
 def map_points():
-    """Hospitals and donation centres by city. Positions are city centres, and donors are never on the map."""
     places = {}
     at = lambda city: places.setdefault(city, {"city": city, "lat": CITIES[city][0], "lng": CITIES[city][1], "hospitals": [], "centres": []})
     waiting = {}
@@ -87,7 +81,6 @@ def map_points():
 
 @api.get("/public/leaderboard")
 def leaderboard():
-    """Completed donations of donors who chose to take part, under made-up names."""
     span, today = request.args.get("range", "all"), date.today()
     since = {"all": date.min, "year": today.replace(month=1, day=1), "month": today.replace(day=1)}.get(span)
     if since is None:
@@ -101,7 +94,6 @@ def leaderboard():
 
 @api.get("/public/rare")
 def rare():
-    """How many donors of each rare type there are, by city."""
     types = {"AB-": User.blood_group == "AB-", "B-": User.blood_group == "B-", "A-": User.blood_group == "A-", "O-": User.blood_group == "O-",
              **{key: User.rare_type == key for key in RARE_TYPES}}
     out = []
@@ -113,8 +105,6 @@ def rare():
                     "cities": [{"city": c, "donors": few(n)} for c, n in found]})
     return jsonify(types=out, few=FEW)
 
-
-# --- the assistant ----------------------------------------------------------
 
 GROUP = re.compile(r"\b(ab|a|b|o)[\s-]*(\+|\u2212|-|positive|negative|pos\b|neg\b|\+ve|-ve)", re.I)
 
@@ -128,7 +118,6 @@ def names(groups):
 
 
 def answer(question):
-    """A guide, not an AI: it looks for known words and answers from the stock and the rules."""
     q, has = question.lower(), lambda *words: any(re.search(r"\b" + w, question.lower()) for w in words)
     named, stock = groups_in(question), {g["blood_group"]: g for g in stock_groups()}
     city = next((c for c in CITIES if c.lower() in q), None)

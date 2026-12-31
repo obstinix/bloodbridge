@@ -61,7 +61,6 @@
   cursor: pointer;
 }
 
-/* Shimmer Loading states */
 .shimmerRow {
   background: linear-gradient(
     90deg,
@@ -80,7 +79,6 @@
   opacity: 0.5;
 }
 
-/* Pagination footer */
 .footer {
   display: flex;
   align-items: center;
@@ -99,7 +97,6 @@
   gap: var(--space-2);
 }
 
-/* Empty state */
 .emptyState {
   padding: var(--space-8) var(--space-6);
   display: flex;
@@ -131,7 +128,6 @@
 
 .wrapper { overflow-x: auto; }
 
-/* Every column that can be sorted shows a faint arrow. The one in use is lit, and points the way it runs. */
 .sortableHeader { transition: color 140ms; }
 .sortableHeader:active { color: var(--crimson-text); }
 .sortMark { opacity: 0.28; transition: opacity 140ms, transform 200ms var(--ease-out); }

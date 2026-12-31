@@ -24,7 +24,6 @@ export default function LeaderboardPage() {
   const join = (on: boolean) => void run(async () => { await api('PATCH', '/me', { leaderboard: on }); await Promise.all([refresh(), reload()]); });
 
   const top = data?.slice(0, 3) ?? [];
-  // Second, first, third: the winner stands in the middle.
   const podium = [[top[1], styles.rank2], [top[0], styles.rank1], [top[2], styles.rank3]] as const;
   const mine = me?.public_label;
   const columns = [

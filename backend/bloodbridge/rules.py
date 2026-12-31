@@ -1,24 +1,18 @@
-"""Medical and distance rules, kept apart from the web code so they are easy to check."""
 from datetime import timedelta
 from math import asin, cos, radians, sin, sqrt
 
 GROUPS = ("O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+")
 
-# National Blood Transfusion Council (India) donor selection guidelines, 2017
 MIN_AGE, MAX_AGE = 18, 65
-# A first donation must happen by this age. People may have given blood elsewhere, so the site says it and staff check it.
 FIRST_TIME_MAX_AGE = 60
 INTERVAL_DAYS = {"male": 90, "female": 120}
 
-# Units to aim for, until an administrator changes them. Common groups need more on the shelf.
 DEFAULT_TARGETS = {"O-": 40, "O+": 50, "A-": 25, "A+": 50, "B-": 25, "B+": 50, "AB-": 15, "AB+": 20}
 CRITICAL, LOW, SURPLUS = 0.2, 0.4, 0.7
 
-# Phenotypes that the eight ABO and RhD groups do not describe.
 RARE_TYPES = {"bombay": "Bombay (Oh)", "rhnull": "Rh-null"}
 SLOTS = ("09:00", "11:30", "14:00", "16:30")
 
-# City centres, so nobody has to share a precise location.
 CITIES = {
     "Ahmedabad": (23.0225, 72.5714), "Bengaluru": (12.9716, 77.5946), "Bhopal": (23.2599, 77.4126),
     "Chandigarh": (30.7333, 76.7794), "Chennai": (13.0827, 80.2707), "Delhi": (28.6139, 77.2090),
@@ -30,13 +24,11 @@ CITIES = {
 
 
 def can_give(donor, patient):
-    """Red cells: the donor may carry no A, B or RhD antigen that the patient lacks."""
     antigens = lambda group: set(group.replace("O", "").replace("-", ""))
     return antigens(donor) <= antigens(patient)
 
 
 def donors_for(patient):
-    """Groups a patient can receive: their own first, then Rh-positive before the scarcer Rh-negative, and O- last."""
     usable = [g for g in GROUPS if can_give(g, patient)]
     return sorted(usable, key=lambda g: (g != patient, g.endswith("-"), sum(can_give(g, p) for p in GROUPS)))
 

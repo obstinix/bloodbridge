@@ -10,7 +10,6 @@
   color: var(--ink-muted);
 }
 
-/* Row 1: Stats */
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -18,7 +17,6 @@
   margin-bottom: var(--space-6);
 }
 
-/* Row 2: Split Layout */
 .rowSplit {
   display: grid;
   grid-template-columns: 3fr 2fr;
@@ -44,7 +42,6 @@
   gap: var(--space-4);
 }
 
-/* Row 3: Requests Near You */
 .section {
   margin-bottom: var(--space-6);
   display: flex;
@@ -80,7 +77,6 @@
   gap: var(--space-4);
 }
 
-/* Row 4: Reminders */
 .remindersCard {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -169,7 +165,6 @@
 @media (max-width: 900px) { .remindersCard { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); } }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }
 
-/* One clear answer first, with the card beside it */
 .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px 6%; align-items: center; min-height: min(62vh, 560px); padding-block: 12px 40px; }
 .hello { font-size: 18px; color: var(--ink-body); }
 .now { margin-top: 10px; font-family: var(--font-display); font-weight: 400; font-size: clamp(56px, 7vw, 124px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }

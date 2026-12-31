@@ -17,7 +17,6 @@ const REACH = [[50, 'Up to 50 km, about my own city'], [250, 'Up to 250 km'], [5
 
 function Saved({ at }: { at: number }) { return at ? <span key={at} role="status" className={styles.saved}>✓ Saved</span> : null; }
 
-/** Moves and saves at once, and goes back if the server refuses. */
 function Toggle({ label, desc, on, field }: { label: string; desc: string; on: boolean; field: string }) {
   const { refresh } = useSession();
   const { busy, error, run } = useAction();

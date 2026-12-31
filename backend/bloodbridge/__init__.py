@@ -1,4 +1,3 @@
-"""BloodBridge API: donors, hospitals, blood requests and stock."""
 import os
 
 from flask import Flask, jsonify
@@ -12,7 +11,6 @@ from .models import db
 def database_url():
     url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
     if not url:
-        # A serverless host has no lasting disk, so never fall back to a local file there.
         return None if os.environ.get("VERCEL") else "sqlite:///bloodbridge.db"
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):

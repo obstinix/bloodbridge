@@ -6,7 +6,6 @@ import ServerNotice from '@/components/Notice/Notice';
 import { useApi } from '@/lib/api';
 import styles from '../offline/offline.module.css';
 
-/** Where a donor card's QR code leads. It confirms the card and shows nothing about the person. */
 export default function VerifyPage() {
   const [code, setCode] = useState<string | null>();
   useEffect(() => setCode(new URLSearchParams(location.search).get('card')), []);

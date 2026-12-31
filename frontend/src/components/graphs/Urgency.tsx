@@ -10,7 +10,6 @@ const LEVELS = [['critical', 'Critical', 'var(--status-critical)'], ['urgent', '
 const R = 78, C = 110, GAP = 4;
 const at = (deg: number) => `${C + R * Math.sin((deg * Math.PI) / 180)} ${C - R * Math.cos((deg * Math.PI) / 180)}`;
 
-/** How pressing the requests were, as one ring in three parts. */
 export default function Urgency({ counts }: { counts: Record<Level, number> }) {
   const [over, setOver] = useState<Level>();
   const total = LEVELS.reduce((n, [k]) => n + counts[k], 0), parts = LEVELS.filter(([k]) => counts[k] > 0);

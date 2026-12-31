@@ -2,7 +2,6 @@ from datetime import date
 
 from bloodbridge.rules import GROUPS, age_on, can_give, distance_km, donors_for, stock_level
 
-# The standard red-cell table, written out by hand.
 RECEIVES = {
     "O-": "O-", "O+": "O- O+", "A-": "O- A-", "A+": "O- O+ A- A+", "B-": "O- B-", "B+": "O- O+ B- B+",
     "AB-": "O- A- B- AB-", "AB+": "O- O+ A- A+ B- B+ AB- AB+"}

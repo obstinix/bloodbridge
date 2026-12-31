@@ -7,10 +7,8 @@ import { nice, plural, spoken } from '@/lib/format';
 import Graph, { graph, Point, Tip } from './Graph';
 
 const H = 300, LABEL = 34;
-/** A column that ends in the curve of a drop. */
 const column = (x: number, w: number, from: number, to: number) => { const r = Math.min(w / 2, Math.abs(to - from)), s = Math.sign(to - from) || 1; return `M${x} ${from}V${to - s * r}Q${x} ${to} ${x + w / 2} ${to}Q${x + w} ${to} ${x + w} ${to - s * r}V${from}Z`; };
 
-/** Units that came in stand above the line, units that went out hang below it. */
 export default function Tide({ groups }: { groups: { blood_group: Group; received: number; issued: number }[] }) {
   const up = Math.max(1, ...groups.map((g) => g.received)), down = Math.max(1, ...groups.map((g) => g.issued)), s = (H - 2 * 20 - LABEL) / (up + down), top = 20 + up * s, low = top + LABEL;
   return (

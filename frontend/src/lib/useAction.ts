@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { ApiError } from './api';
 
-/** Runs one thing at a time and keeps what went wrong. */
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError>();

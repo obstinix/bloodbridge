@@ -15,10 +15,6 @@ import styles from './Vessels.module.css';
 const FULL: [number, number, number, number] = [0, 0, 1, 1];
 const SHOT: Shot[] = [{ p: 2.4, at: [0, 0, 0], side: 0.04, rise: 0, size: [33.5, 6], lens: 45, open: 0.7, wide: FULL, phone: FULL, fit: true }, { p: 2.8, at: [0, 0, 0], side: 0.04, rise: 0, size: [33.5, 6], lens: 45, open: 0.7, wide: FULL, phone: FULL, fit: true }];
 
-/**
- * The eight vessels of chapter 3, running with the current stock: as wide and as full as the blood bank holds of each group.
- * Where the film can not run, each vessel is a strip of the same blood, still as wide as its share.
- */
 export default function Vessels({ groups }: { groups?: readonly StockGroup[] }) {
   const [over, setOver] = useState<number>(), items = useRef<HTMLDivElement>(null), [live, setLive] = useState(false), at = over === undefined ? undefined : GROUPS[over];
   useEffect(() => { story.over = over ?? -1; story.lit = GROUPS.map((g) => !at || canGive(at, g)); if (groups) story.shares = GROUPS.map((g) => { const x = groups.find((k) => k.blood_group === g)!; return Math.min(1, x.units / x.target); }); }, [groups, over, at]);

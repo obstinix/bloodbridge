@@ -1,4 +1,3 @@
-"""What administrators see: people, shortages ahead, and what the records add up to."""
 from datetime import date, datetime, time, timedelta
 
 from flask import abort, g, jsonify, request
@@ -10,13 +9,10 @@ from .public import stock_groups
 from .routes import DONATION, Form, api, ready_donors
 from .rules import CRITICAL, GROUPS, can_give
 
-WEEKS, BASIS, AHEAD = 12, 4, 2  # weeks shown, weeks averaged, weeks forecast
+WEEKS, BASIS, AHEAD = 12, 4, 2
 
-
-# --- forecast ---------------------------------------------------------------
 
 def weekly_issued(weeks):
-    """Units issued to hospitals per group in each of the last weeks, oldest first. The last one ends now."""
     end = now()
     out = {b: [0] * weeks for b in GROUPS}
     for c in StockChange.query.filter(StockChange.change < 0, StockChange.request_id.isnot(None), StockChange.at > end - timedelta(weeks=weeks)):
@@ -25,7 +21,6 @@ def weekly_issued(weeks):
 
 
 def forecast(series):
-    """The mean of the last four weeks. The same rule is run on every past week, and its average miss is the band around it."""
     mean = lambda part: sum(part) / len(part)
     past = [mean(series[i - BASIS:i]) for i in range(BASIS, len(series))]
     actual = series[BASIS:]
@@ -59,7 +54,6 @@ def analytics():
         row["requests"] += 1
         row["units"] += r.units
         row["open"] += r.status == "open"
-    # donors registered by the end of each of the last six months
     joined, months, first = [d for (d,) in db.session.query(User.created_at).filter_by(role="donor")], [], date.today().replace(day=1)
     for _ in range(6):
         after = (first + timedelta(days=32)).replace(day=1)
@@ -77,12 +71,9 @@ def analytics():
         forecast={"weeks": [(monday - timedelta(weeks=i)).isoformat() for i in range(WEEKS - 1, -1 - AHEAD, -1)], "basis": BASIS, "ahead": AHEAD, "groups": {b: forecast(s) for b, s in series.items()}})
 
 
-# --- shortages --------------------------------------------------------------
-
 @api.get("/admin/alerts")
 @signed_in("admin")
 def alerts():
-    """Groups that are short, or will be within two weeks if blood keeps leaving at the recent rate and none comes in."""
     end, rows = now(), []
     used, ready = weekly_issued(BASIS), ready_donors()
     changes = {}
@@ -132,8 +123,6 @@ def finish_reminder(reminder_id):
     return "", 204
 
 
-# --- people -----------------------------------------------------------------
-
 @api.get("/admin/people")
 @signed_in("admin")
 def people():
@@ -157,7 +146,6 @@ def confirm_rare(donor_id):
 @api.get("/admin/activity")
 @signed_in("admin")
 def activity():
-    """The latest donations, requests, issues and registrations, with names, for staff only."""
     rows = [{"kind": "joined", "at": u.created_at, "text": f"{u.name} registered as a {u.role} in {u.city}."} for u in User.query.filter(User.role != "admin").order_by(User.created_at.desc()).limit(6)]
     rows += [{"kind": "request", "at": r.created_at, "blood_group": r.blood_group, "text": f"{r.hospital.name} asked for {r.units} {'unit' if r.units == 1 else 'units'}. {r.urgency.capitalize()}."}
              for r in Request.query.order_by(Request.created_at.desc()).limit(6)]

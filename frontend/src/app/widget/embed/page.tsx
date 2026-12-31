@@ -7,7 +7,6 @@ import { GROUPS, nice, spoken, time } from '@/lib/format';
 import { useOverview } from '@/lib/session';
 import styles from './embed.module.css';
 
-/** Shown inside other people's pages, so it has no menu, no banner and no links that would replace their page. */
 export default function WidgetEmbedPage() {
   const { data, error, updatedAt } = useOverview();
   const [options, setOptions] = useState<{ light: boolean; types: Group[] }>();

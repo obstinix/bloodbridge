@@ -13,9 +13,7 @@ import styles from './Film.module.css';
 
 const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const Named = ({ g, className = '' }: { g: Group; className?: string }) => <span className={className}><span aria-hidden="true">{nice(g)}</span><span className="sr">{spoken(g)}</span></span>;
-/** On a phone the picture sinks into haze where the words stand. */
 const Haze = ({ from, to }: { from: number; to: number }) => <i className={styles.haze} data-in={from} data-out={to} aria-hidden="true" />;
-/** The words of one chapter. In the film they come and go with the clock, and the picture is only for the page without it. */
 const Part = ({ n, id, from, to, children, className = '', light = false }: { n: number; id?: string; from: number; to?: number; children: React.ReactNode; className?: string; light?: boolean }) => <div id={id} data-words={n} data-light={light || undefined} data-in={from} data-out={to} className={`${styles.words} ${className}`}>{children}</div>;
 
 export function Inside({ me }: { me?: Me | null }) {
@@ -138,10 +136,8 @@ export function Give({ data, error, me, group }: { data?: Overview; error?: ApiE
   );
 }
 
-/** The room of the last chapter: daylight, a bag, and blood that rises in it. `level` goes from 0 to 1. */
 export function Room({ room, near }: { room: React.RefObject<HTMLDivElement | null>; near: boolean }) {
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '', [wanted, setWanted] = useState(false);
-  // Its pictures are fetched when the story is on its way there, or when all has been quiet for a while
   useEffect(() => { if (near) { setWanted(true); return; } const t = setTimeout(() => setWanted(true), 9000); return () => clearTimeout(t); }, [near]);
   const pic = (name: string, className?: string) => <picture className={className}><source srcSet={`${base}/film/${name}.avif`} type="image/avif" /><img src={`${base}/film/${name}.webp`} alt="" decoding="async" /></picture>;
   return <div ref={room} className={styles.room} aria-hidden="true">{wanted && <>{pic('room', styles.walls)}<div className={styles.bag}>{pic('bag-empty', styles.empty)}{pic('bag-full', styles.full)}</div></>}<div className={styles.flood} /></div>;

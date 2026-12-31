@@ -10,12 +10,10 @@ interface RequestCardProps {
   urgency: 'critical' | 'urgent' | 'routine' | 'standard';
   hospital: string;
   location: string;
-  /** Kilometres. Only known between two cities. */
   distance?: number;
   postedAt: string;
   onAccept?: (id: string) => void;
   onViewDetails?: (id: string) => void;
-  /** Anything below the card's line, such as an offer that needs confirming. */
   children?: React.ReactNode;
   className?: string;
 }

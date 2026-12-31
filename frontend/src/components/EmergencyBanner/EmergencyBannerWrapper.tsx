@@ -7,15 +7,12 @@ import EmergencyBanner from './EmergencyBanner';
 
 const SECONDS = 8;
 const SEEN = 'bloodbridge.banner';
-/** Pages where a banner would be in the way: forms, the widget on other people's sites, and scanned cards. */
 const QUIET = ['/login', '/register', '/widget/embed', '/offline', '/verify'];
 
-/** Appears when a group really is critical, once per change rather than on every page. After that a dot remains. */
 export default function EmergencyBannerWrapper() {
   const { data } = useOverview();
   const { me } = useSession();
   const path = usePathname().replace(/(.)\/$/, '$1');
-  // A phone has no room for it beside the title, so there it starts as the dot
   const [seen, setSeen] = useState<string | null>(), [wanted, setWanted] = useState(false);
   useEffect(() => { setSeen(sessionStorage.getItem(SEEN)); setWanted(innerWidth >= 768); }, []);
 

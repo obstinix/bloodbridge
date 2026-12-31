@@ -3,7 +3,6 @@ import { One } from './one';
 import { Pass, target, type Uniforms } from './pass';
 
 const HOMES: [number, number, number, number][] = [[-0.03, 0.33, 0, 1], [0.13, -0.10, -0.18, 0.78], [-0.12, -0.45, 0.05, 0.86]];
-/** The small window in a donor card: three living cells in the donor's group. They lag behind when the card is tilted, because they float. */
 export class Chamber {
   private readonly gl: THREE.WebGLRenderer; private readonly scene = new THREE.Scene(); private readonly camera = new THREE.PerspectiveCamera(20, 0.62, 0.1, 40); private readonly cells: One[]; private readonly u: Uniforms; private readonly picture = target(1, 1, { depthBuffer: true, samples: 4 }); private readonly room: THREE.DataTexture; private readonly show: Pass;
   private time = 4; private readonly tilt = { x: 0, y: 0, vx: 0, vy: 0, dx: 0, dy: 0 };
@@ -24,7 +23,6 @@ export class Chamber {
     this.cells.forEach((c, i) => { const [x, y, z, s] = HOMES[i]; c.u.uPlace.value.set(x + 0.02 * Math.sin(t * 0.5 + i * 2) - k.dx * 0.10, y + 0.03 * Math.sin(t * 0.37 + i * 3) + k.dy * 0.10, z); c.u.uOneSize.value = s * 0.80; c.u.uOneSoft.value = 0.14 * Math.sin(t * 0.4 + i * 1.7); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 + i * 0.5 + 0.22 * Math.sin(t * 0.23 + i) + k.vy * 0.25, 0.3 - i * 0.55 + 0.25 * Math.sin(t * 0.19 + i * 2) + k.vx * 0.25, t * 0.08 * (i % 2 ? -1 : 1))); c.u.uSpin.value.set(q.x, q.y, q.z, q.w); c.step(dt); });
     this.gl.setRenderTarget(this.picture); this.gl.clear(); this.gl.render(this.scene, this.camera); this.show.draw(this.gl, null);
   }
-  /** Shaders first, without holding up the page. */
   async prepare() { this.gl.setRenderTarget(this.picture); const ready = this.gl.compileAsync(this.scene, this.camera).catch(() => {}); this.gl.setRenderTarget(null); await ready; }
   dispose() { this.cells.forEach((c) => c.dispose()); this.picture.dispose(); this.room.dispose(); this.show.dispose(); this.gl.dispose(); }
 }

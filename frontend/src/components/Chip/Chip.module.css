@@ -30,12 +30,9 @@
 
 .choices { display: flex; flex-wrap: wrap; }
 .textRow { gap: 0 var(--space-5); }
-/* One frame round all the answers, so it reads as a single control. */
 .boxRow { flex-wrap: nowrap; width: fit-content; max-width: 100%; border: 1px solid var(--hairline-strong); border-radius: 99px; background-color: color-mix(in srgb, var(--canvas) 72%, transparent); }
 .boxRow .chip { flex: 1; border-color: transparent; background: none; }
-/* Two rows of four, or one of eight where a page has the width. Never six and two. */
 .groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
-/* One frame round all the answers, so it reads as a single control. */
 .groups .chip { padding: 0; min-height: 44px; font-size: 16px; }
 
 @media (hover: hover) and (pointer: fine) {

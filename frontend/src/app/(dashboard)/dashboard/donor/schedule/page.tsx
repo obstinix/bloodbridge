@@ -12,7 +12,6 @@ import styles from './schedule.module.css';
 
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-/** A calendar file, so the visit lands in the donor's own calendar with a reminder the day before. */
 function saveCalendar(d: Donation) {
   const at = d.date.replace(/-/g, ''), [h, m] = (d.slot ?? '09:00').split(':');
   const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BloodBridge//EN', 'BEGIN:VEVENT', `UID:donation-${d.id}@bloodbridge`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
@@ -36,7 +35,6 @@ export default function SchedulePage() {
   const both = async () => { await Promise.all([reload(), refresh()]); };
 
   const strip = useMemo(() => Array.from({ length: 28 }, (_, i) => isoDay(i)), []);
-  // Three months, starting with the one that has the first possible day
   const months = [0, 1, 2].map((n) => { const [y, m] = first.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
 
   const label = (d: string) => `${day(d)}${d === booked?.date ? ', your visit' : open(d) ? '' : ', not available'}`;

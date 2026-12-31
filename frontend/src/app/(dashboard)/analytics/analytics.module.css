@@ -35,14 +35,12 @@
 }
 }
 
-/* Row 1: KPI Stats Grid */
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-4);
 }
 
-/* Row 2: Full-width forecast card */
 .chartSection {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -58,7 +56,6 @@
   margin-bottom: var(--space-4);
 }
 
-/* Row 3: Split Charts Layout */
 .rowSplit {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -82,8 +79,6 @@
   font-weight: var(--weight-semibold);
   margin-bottom: var(--space-4);
 }
-
-/* Row 4: Heatmap grid section */
 
 @media (max-width: 1024px) {
   .statsGrid {
@@ -121,5 +116,4 @@
 @media (max-width: 1024px) { .rowSplit { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .statsGrid { grid-template-columns: 1fr 1fr; gap: var(--space-3); } .statsGrid > * { padding: var(--space-4); } .chartSection, .gridCard { padding: var(--space-4); } }
 
-/* A chart learns its new width a moment after the page does. Until then it stays inside its box. */
 .title + p, .title + .subtitle { margin-top: var(--space-2); }

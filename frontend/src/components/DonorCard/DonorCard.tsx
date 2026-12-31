@@ -12,13 +12,12 @@ import Logo from '../Logo/Logo';
 import Window from './Window';
 import styles from './DonorCard.module.css';
 
-const LEAN = 8; // degrees, at most, towards the pointer
-const SLICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]; // the thickness of the glass, in pixels
+const LEAN = 8;
+const SLICES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 const SETTLE = { type: 'spring', stiffness: 120, damping: 17, mass: 1.1 } as const;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const serial = (code: string) => `BB-${code.replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase()}`;
 
-/** Without a card it is a blank one in the chosen group, for people who are not donors yet. */
 type Props = { card: Card; example?: undefined } | { card?: undefined; example: Group };
 
 function Front({ card, example, live, lean }: Props & { live: boolean; lean?: () => [number, number] }) {
@@ -57,10 +56,6 @@ function Back({ card, link }: { card?: Card; link: string }) {
   );
 }
 
-/**
- * The donor card, as a thing you can pick up. It leans towards the pointer, follows a sideways drag,
- * and settles on the nearest side. A press, Enter or Space turns it over.
- */
 export default function DonorCard({ download = false, className = '', ...props }: Props & { download?: boolean; className?: string }) {
   const { card, example } = props;
   const [flipped, setFlipped] = useState(false);
@@ -109,17 +104,15 @@ export default function DonorCard({ download = false, className = '', ...props }
     if (g?.id !== e.pointerId) return;
     grip.current = null;
     if (!g.moved) return;
-    // The click that follows a drag belongs to the drag
     dragged.current = true;
     const speed = turn.getVelocity();
     settle(Math.round((turn.get() + Math.max(-90, Math.min(90, speed * 0.12))) / 180) * 180, speed);
   };
   const press = () => {
     if (dragged.current) { dragged.current = false; return; }
-    settle(goal.current + 180); // from where it is heading, so a second press halfway turns it back
+    settle(goal.current + 180);
   };
 
-  // The picture is taken of a flat copy, because the tool that draws it knows nothing of depth.
   const save = () => run(async () => {
     flushSync(() => setFlat(true));
     try {

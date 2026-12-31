@@ -15,7 +15,6 @@ const card = (page: Page) => page.locator('[data-donor-card]');
 const side = (page: Page, name: 'front' | 'back') => expect(card(page)).toHaveAttribute('data-side', name);
 const button = (page: Page) => card(page).getByRole('button');
 
-/** What a phone's camera would read from the picture on screen. */
 async function scan(page: Page, area: Locator) {
   const picture = (await area.screenshot()).toString('base64');
   const { data, width, height } = await page.evaluate(async (b64) => {
@@ -48,14 +47,14 @@ for (const path of PLACES) {
       await page.mouse.move(box.x + box.width * from, y);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width * to, y, { steps: 12 });
-      await page.waitForTimeout(80); // held still, so only the distance counts
+      await page.waitForTimeout(80);
       await page.mouse.up();
     };
     await drag(0.1, 0.95);
     await side(page, 'back');
     await page.waitForTimeout(900);
-    await side(page, 'back'); // the drag did not also count as a press
-    await drag(0.5, 0.62); // too short: it springs back
+    await side(page, 'back');
+    await drag(0.5, 0.62);
     await page.waitForTimeout(900);
     await side(page, 'back');
     await drag(0.95, 0.1);

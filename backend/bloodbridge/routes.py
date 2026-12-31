@@ -22,15 +22,11 @@ DONATION = "Donation received"
 def need_database():
     if not current_app.config["DATABASE_READY"]:
         abort(503, "This server has no database yet.")
-    from .demo import refresh  # demo.py uses this file, so it cannot be imported at the top
+    from .demo import refresh
     refresh(current_app)
 
 
-# --- reading input ---------------------------------------------------------
-
 class Form:
-    """Collects every problem in a JSON body, so a person sees them all at once."""
-
     def __init__(self):
         self.data = request.get_json(silent=True)
         if not isinstance(self.data, dict):
@@ -51,7 +47,6 @@ class Form:
         return value
 
     def note(self, key, longest):
-        """Optional text."""
         return self.text(key, "some text", longest) if self.data.get(key) else None
 
     def yes_no(self, key):
@@ -108,8 +103,6 @@ class Form:
             abort(response)
 
 
-# --- what people may see ---------------------------------------------------
-
 def last_donation(donor):
     return db.session.query(func.max(Donation.on)).filter_by(donor_id=donor.id, status="completed").scalar()
 
@@ -148,7 +141,6 @@ def eligible(donor, on, last=...):
 
 
 def ready_donors():
-    """Everyone who could give today, found with two queries however many donors there are."""
     last = dict(db.session.query(Donation.donor_id, func.max(Donation.on)).filter_by(status="completed").group_by(Donation.donor_id).all())
     return [d for d in User.query.filter_by(role="donor", available=True) if eligible(d, date.today(), last.get(d.id))]
 
@@ -158,7 +150,6 @@ def within_reach(donor, city):
 
 
 def by_distance(donors, patient, city):
-    """How many of these donors suit a patient, by city, nearest first. Never who they are."""
     found = {}
     for d in donors:
         if can_give(d.blood_group, patient) and within_reach(d, city):
@@ -166,8 +157,6 @@ def by_distance(donors, patient, city):
     rows = [{"city": c, "donors": n, "distance_km": distance_km(c, city)} for c, n in found.items()]
     return sorted(rows, key=lambda x: (x["distance_km"], x["city"]))
 
-
-# --- public ----------------------------------------------------------------
 
 @api.get("/health")
 def health():
@@ -177,7 +166,6 @@ def health():
 
 @api.get("/summary")
 def summary():
-    """Totals only: no names, places or people."""
     stock = {s.blood_group: s.units for s in Stock.query}
     needed = dict(db.session.query(Request.blood_group, func.sum(Request.units)).filter_by(status="open").group_by(Request.blood_group).all())
     return jsonify(
@@ -186,8 +174,6 @@ def summary():
         open_requests=Request.query.filter_by(status="open").count(),
         cities=sorted(CITIES), rules={"min_age": MIN_AGE, "max_age": MAX_AGE, "first_time_max_age": FIRST_TIME_MAX_AGE, "interval_days": INTERVAL_DAYS}, demo=current_app.config["DEMO"])
 
-
-# --- accounts --------------------------------------------------------------
 
 @api.post("/register")
 def register():
@@ -263,7 +249,6 @@ def change_me():
         else:
             g.user.name = f.text("name", "a name", 100, 2)
     if "blood_group" in f.data and donor and f.data["blood_group"] != g.user.blood_group:
-        # After a donation the group is a laboratory result, and it decides who may receive the blood.
         if g.user.verified:
             f.errors["blood_group"] = "Staff recorded this group when you gave blood, so it cannot be changed here."
         else:
@@ -287,7 +272,6 @@ def change_me():
 
 
 def new_label():
-    """A made-up name for the leaderboard, with no letters that look alike."""
     return "Donor " + "".join(secrets.choice("ACDEFGHJKMNPQRTUVWXY34679") for _ in range(5))
 
 
@@ -303,19 +287,18 @@ def change_password():
         f.errors["new_password"] = f.errors.pop("password")
     f.done()
     try:
-        check_login(g.user.email, current if isinstance(current, str) else "")  # the same limit on guesses as signing in
+        check_login(g.user.email, current if isinstance(current, str) else "")
     except Unauthorized:
         f.errors["current_password"] = "This is not your current password."
     f.done()
     g.user.password_hash = hash_password(new)
-    Session.query.filter_by(user_id=g.user.id).delete()  # signs out every device
+    Session.query.filter_by(user_id=g.user.id).delete()
     return jsonify(token=start_session(g.user))
 
 
 @api.get("/me/export")
 @signed_in()
 def export_me():
-    """Everything kept about this person, for them to download."""
     out = {"account": {**me(g.user), "registered": g.user.created_at.isoformat() + "Z"}}
     if g.user.role == "donor":
         out["donations"] = [donation_out(d) for d in Donation.query.filter_by(donor_id=g.user.id).order_by(Donation.on)]
@@ -328,7 +311,6 @@ def export_me():
 @api.delete("/me")
 @signed_in("donor", "hospital")
 def delete_me():
-    """Removes the person and everything about them. Stock totals stay."""
     if g.user.demo:
         abort(403, "The shared demo account cannot be deleted.")
     ids = db.session.query(Request.id).filter_by(hospital_id=g.user.id)
@@ -340,8 +322,6 @@ def delete_me():
     db.session.commit()
     return "", 204
 
-
-# --- donors ----------------------------------------------------------------
 
 @api.get("/donations")
 @signed_in("donor")
@@ -363,7 +343,6 @@ def book_donation():
     f.done()
     if not MIN_AGE <= age_on(g.user.birth_date, on) <= MAX_AGE:
         abort(409, f"Donors must be {MIN_AGE} to {MAX_AGE} years old on the day.")
-    # Lock the donor's row, so two quick clicks cannot both book.
     db.session.execute(db.select(User.id).filter_by(id=g.user.id).with_for_update())
     if Donation.query.filter_by(donor_id=g.user.id, status="scheduled").first():
         abort(409, "You already have a donation booked. Cancel it first to change the date.")
@@ -376,7 +355,6 @@ def book_donation():
 @api.post("/donations/<int:donation_id>/cancel")
 @signed_in("donor", "admin")
 def cancel_donation(donation_id):
-    """A donor changes their mind, or an administrator records that nobody came."""
     mine = () if g.user.role == "admin" else (Donation.donor_id == g.user.id,)
     if not move(Donation, donation_id, "scheduled", "cancelled", *mine):
         abort(404, "There is no booked donation to cancel.")
@@ -394,7 +372,6 @@ def my_card():
 @api.get("/opportunities")
 @signed_in("donor")
 def opportunities():
-    """Open requests this donor's group can help, most urgent first."""
     offered = {o.request_id for o in Offer.query.filter_by(donor_id=g.user.id)}
     rows = [r for r in Request.query.filter_by(status="open") if can_give(g.user.blood_group, r.blood_group) and within_reach(g.user, r.hospital.city)]
     return jsonify([{**request_out(r), "distance_km": distance_km(g.user.city, r.hospital.city), "offered": r.id in offered} for r in by_urgency(rows)])
@@ -414,7 +391,7 @@ def offer(request_id):
     try:
         db.session.commit()
     except IntegrityError:
-        db.session.rollback()  # offering twice is harmless
+        db.session.rollback()
     return "", 204
 
 
@@ -425,8 +402,6 @@ def withdraw(request_id):
     db.session.commit()
     return "", 204
 
-
-# --- hospitals and administrators ------------------------------------------
 
 @api.get("/requests")
 @signed_in("hospital", "admin")
@@ -470,7 +445,6 @@ def cancel_request(request_id):
 @api.get("/requests/<int:request_id>/matches")
 @signed_in("hospital", "admin")
 def matches(request_id):
-    """How many donors could help, by distance. Contact details need the donor's own offer."""
     r = db.session.get(Request, request_id)
     if not r or (g.user.role == "hospital" and r.hospital_id != g.user.id):
         abort(404, "There is no such request.")
@@ -480,7 +454,6 @@ def matches(request_id):
 @api.get("/matches")
 @signed_in("hospital")
 def possible_matches():
-    """The same count before a request is sent."""
     group = request.args.get("group", "").replace(" ", "+")
     if group not in GROUPS:
         abort(422, "Choose a blood group.")
@@ -488,7 +461,6 @@ def possible_matches():
 
 
 def move(model, row_id, old, new, *where):
-    """Change a status only if it is still what we think it is. Safe when two people act at once."""
     values = {"status": new}
     if model is Request:
         values["closed_at"] = now()
@@ -509,7 +481,6 @@ def change_stock(group, change, reason, request_id=None):
 @api.post("/requests/<int:request_id>/fulfil")
 @signed_in("admin")
 def fulfil(request_id):
-    """Issue units: {"use": {"O-": 1, "A-": 2}}. All of it happens, or none of it."""
     use = Form().data.get("use")
     r = db.session.get(Request, request_id)
     if not r:
@@ -566,7 +537,7 @@ def complete(donation_id):
         abort(409, "This donation is booked for a later day.")
     if not move(Donation, d.id, "scheduled", "completed"):
         abort(409, "This donation was already recorded or cancelled.")
-    d.donor.verified = True  # staff met this person and tested the blood
+    d.donor.verified = True
     change_stock(d.donor.blood_group, 1, DONATION)
     db.session.commit()
     return "", 204
@@ -590,7 +561,6 @@ def adjust():
 @api.post("/stock/target")
 @signed_in("admin")
 def set_target():
-    """The level a group should be at, which decides when it counts as low."""
     f = Form()
     group, target = f.choice("blood_group", GROUPS, "a blood group"), f.whole("target", "Target", 1, 1000)
     f.done()

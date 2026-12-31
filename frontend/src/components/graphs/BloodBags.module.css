@@ -1,5 +1,4 @@
 .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-bottom: var(--space-5); font-size: var(--text-small); color: var(--ink-subtle); }
-/* The bags hang from one rail. */
 .rail { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(84px, 12.5% - 14px), 1fr)); gap: var(--space-5) 14px; }
 .rail[data-few] { grid-template-columns: repeat(auto-fill, minmax(96px, 128px)); }
 .item { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; border-radius: var(--radius-md); }

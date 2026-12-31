@@ -1,15 +1,12 @@
 import * as THREE from 'three';
 import { Pass, target } from './pass';
 
-/** What a real lens and film do: focus, a little spill from bright places, tone, darker corners and fine grain. */
 export class Lens {
   private half = target(1, 1); private blurred = target(1, 1); private readonly bright = Array.from({ length: 6 }, () => target(1, 1)); private readonly glow = Array.from({ length: 5 }, () => target(1, 1));
   readonly u = { uSharp: { value: null as THREE.Texture | null }, uHalf: { value: null as THREE.Texture | null }, uSoft: { value: null as THREE.Texture | null }, uIn: { value: null as THREE.Texture | null }, uAdd: { value: null as THREE.Texture | null }, uFocus: { value: 6.4 }, uOpen: { value: 0.085 }, uSize: { value: new THREE.Vector2() }, uPx: { value: new THREE.Vector2() }, uTime: { value: 0 }, uGlow: { value: 0.045 }, uExposure: { value: 1.32 }, uVeil: { value: new THREE.Vector4(0.2, 0.006, 0.008, 0) }, uVeilAt: { value: 0 }, uCool: { value: 0 }, uTaps: { value: new THREE.Vector2(44, 40) } };
-  // Alpha carries the distance. `uOpen` is the opening of the lens over the width of the view one unit away.
   private readonly shrink = new Pass(`uniform sampler2D uSharp; uniform vec2 uSize; uniform float uFocus, uOpen; out vec4 o; void main() { vec2 e = 0.5 / uSize; vec4 s = vec4(0.0); float far = 0.0;
     for (int i = 0; i < 4; i++) { vec4 c = texture(uSharp, uv + e * vec2(i % 2 == 0 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0)); float w = 1.0 / (1.0 + max(c.r, max(c.g, c.b)) * 0.25); s += vec4(c.rgb * w, w); far += c.a; } far *= 0.25;
     o = vec4(s.rgb / s.a, clamp(uOpen * (far - uFocus) / max(far, 0.2) / uFocus * uSize.x * 0.5, -26.0, 26.0)); }`, this.u);
-  // First the blur this place has itself, then what spills over it from things close to the lens
   private readonly gather = new Pass(`uniform sampler2D uHalf; uniform vec2 uSize; uniform ivec2 uTaps; out vec4 o; void main() { vec2 e = 2.0 / uSize; float A = float(uTaps.x), B = float(uTaps.y); vec4 mid = texture(uHalf, uv); float own = abs(mid.a), wide = max(own, 0.6), n = 1.0, near = 0.0; vec3 sum = mid.rgb, over = vec3(0.0);
     for (int i = 1; i < uTaps.x; i++) { float r = sqrt(float(i) / A) * wide, a = float(i) * 2.39996; vec4 s = texture(uHalf, uv + vec2(cos(a), sin(a)) * r * e); float m = smoothstep(r - 1.0, r + 1.0, s.a > mid.a ? min(abs(s.a), own * 1.5) : abs(s.a)); sum += s.rgb * m; n += m; }
     for (int i = 0; i < uTaps.y; i++) { float r = sqrt((float(i) + 0.5) / B) * 26.0, a = float(i) * 2.39996 + 1.0; vec4 s = texture(uHalf, uv + vec2(cos(a), sin(a)) * r * e); float m = s.a < min(mid.a, 0.0) - 1.0 ? smoothstep(r - 2.0, r + 2.0, -s.a) : 0.0; over += s.rgb * m; near += m; }

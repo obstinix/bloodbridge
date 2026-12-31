@@ -92,7 +92,6 @@
   box-shadow: 0 0 0 1px var(--ink-muted);
 }
 
-/* Tooltip overlay */
 .cellTooltip {
   position: absolute;
   bottom: 110%;
@@ -120,7 +119,6 @@
 }
 }
 
-/* Section B Styles */
 .finderCard {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -157,7 +155,6 @@
   cursor: pointer;
 }
 
-/* Section C Styles */
 .notesGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -188,10 +185,6 @@
   line-height: 1.5;
 }
 
-/* ============================================================
-   SELECTOR PANEL — Donor/Recipient Picker
-   ============================================================ */
-
 .selectorPanel {
   display: flex;
   flex-direction: column;
@@ -217,16 +210,6 @@
   min-width: 140px;
   flex-shrink: 0;
 }
-
-/* Pill buttons group */
-
-/* Mode toggle — segmented control */
-
-/* Clear button */
-
-/* ============================================================
-   MATRIX SELECTOR HIGHLIGHTS
-   ============================================================ */
 
 .selectorRowHighlight {
   background-color: rgba(196, 30, 58, 0.08);
@@ -269,11 +252,9 @@
 @media (max-width: 640px) { .pick { grid-template-columns: repeat(4, 1fr); width: 100%; } }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }
 
-/* The narrowest phones, and pages zoomed far in */
 .notesGrid { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 @media (max-width: 400px) { .selectorPanel { padding: var(--space-4) var(--space-3); } .selectorPanel [role='group'] button { padding-inline: 6px; font-size: 13px; white-space: normal; } }
 
-/* The cell of the chosen group, and what it means */
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 5%; align-items: center; margin-bottom: 40px; }
 .cell { position: relative; height: clamp(380px, 64svh, 620px); border-radius: 28px; overflow: hidden; background-color: #4a0b0c; }
 .reel.reel { position: absolute; inset: 0; background: none; }

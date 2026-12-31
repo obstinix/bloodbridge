@@ -29,7 +29,6 @@ export default function LoginPage() {
         <Field label="Password">{(p) => <input {...p} name="password" type="password" autoComplete="current-password" />}</Field>
         <Button size="lg" type="submit" loading={busy && using === 'form'} disabled={busy} fullWidth>Sign in</Button>
       </Form>
-      {/* Its room is kept while the server has not said whether this is a demonstration, so nothing jumps */}
       {(!data || data.demo) && (
         <section className={styles.demo} aria-labelledby="demo" style={data ? undefined : { visibility: 'hidden' }}>
           <h2 id="demo" className={styles.demoTitle}><span>Or look around as</span></h2>

@@ -26,10 +26,8 @@ const START: View = { groups: [], urgency: 'all', hospitals: true, centres: true
 const worst = (requests: Asked[]): Place['level'] => ORDER.find((u) => requests.some((r) => r.urgency === u)) ?? 'calm';
 const plain = (name: string) => name.replace(' (demo)', '');
 
-/** The view lives in the address, so it can be sent to someone else. */
 function read(): View {
   const q = new URLSearchParams(location.search), hide = q.get('hide')?.split(',') ?? [], urgency = q.get('urgency') as Urgency;
-  // A plus sign typed into an address arrives as a space
   const groups = (q.get('group') ?? '').split(',').map((g) => g.trimStart().replace(/\s$/, '+')) as Group[];
   return { city: q.get('city') ?? undefined, groups: GROUPS.filter((g) => groups.includes(g)), urgency: ORDER.includes(urgency) ? urgency : 'all', hospitals: !hide.includes('hospitals'), centres: !hide.includes('centres') };
 }
@@ -39,7 +37,6 @@ function write(v: View) {
   history.replaceState(history.state, '', parts.length ? `?${parts.join('&')}` : location.pathname);
 }
 
-/** What this person can do about it. */
 const ACTIONS: Record<Role | 'visitor', (c: City) => { label: string; href: string }[]> = {
   donor: (c) => [{ label: 'Requests you can answer', href: '/dashboard/donor#requests' }, ...(c.centres.length ? [{ label: 'Book a visit', href: '/dashboard/donor/schedule' }] : [])],
   hospital: () => [{ label: 'Ask for blood', href: '/dashboard/hospital/submit-request' }],
@@ -74,7 +71,7 @@ export default function MapPage() {
   const [view, setView] = useState<View>(START);
   const [over, setOver] = useState<string>();
   const [arcs, setArcs] = useState(false);
-  const [wide, setWide] = useState(false); // whether the details lie over the map or below it
+  const [wide, setWide] = useState(false);
   const change = (next: Partial<View>) => setView((old) => { const v = { ...old, ...next }; write(v); return v; });
   const choose = (city?: string) => { if (!city) setArcs(false); change({ city }); };
 

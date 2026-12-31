@@ -7,7 +7,6 @@ import { useAction } from '@/lib/useAction';
 import Button from '../Button/Button';
 import styles from './Offer.module.css';
 
-/** Offering shares a name and number, so it asks once more and can be taken back. */
 export default function Offer({ request, me, changed }: { request: Opportunity; me: Me; changed: () => Promise<void> }) {
   const [asking, setAsking] = useState(false);
   const { busy, error, run } = useAction();

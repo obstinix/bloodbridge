@@ -6,10 +6,8 @@ const camera = new THREE.Camera();
 
 export type Uniforms = Record<string, THREE.IUniform>;
 
-/** Every pass that is made while `made` is an array is noted in it, so a film can have all its shaders ready before it needs one. */
 export const making: { made?: Pass[] } = {};
 
-/** One shader that covers a whole target. */
 export class Pass {
   readonly material: THREE.RawShaderMaterial;
   private readonly scene = new THREE.Scene();
@@ -22,7 +20,6 @@ export class Pass {
   dispose() { this.material.dispose(); }
 }
 
-/** Two targets that take turns, so a pass can read what it wrote last time. */
 export class Pair {
   constructor(public now: THREE.WebGLRenderTarget, public next: THREE.WebGLRenderTarget) {}
   swap() { [this.now, this.next] = [this.next, this.now]; }

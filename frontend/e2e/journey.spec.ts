@@ -24,12 +24,10 @@ async function register(browser: Browser, kind: 'donor' | 'hospital', name: stri
 test('a new hospital and a new donor meet, and the blood is issued', async ({ browser, request }) => {
   test.setTimeout(90_000);
   const units = async (group: string) => (await (await request.get(`${API}/public/overview`)).json()).groups.find((g: { blood_group: string }) => g.blood_group === group).units as number;
-  // Its own two units, so the result does not depend on what earlier runs used
   const { token } = await (await request.post(`${API}/demo-login`, { data: { role: 'admin' } })).json();
   await request.post(`${API}/stock`, { headers: { Authorization: `Bearer ${token}` }, data: { blood_group: 'A-', change: 2, reason: 'Browser test' } });
   const before = { 'A-': await units('A-'), 'O-': await units('O-') };
 
-  // The hospital waits for an administrator
   const hospital = await register(browser, 'hospital', 'Orchard Hospital');
   await expect(hospital.getByText('An administrator is checking your hospital')).toBeVisible();
   await expect(hospital.getByRole('button', { name: 'Send request' })).toBeDisabled();
@@ -40,7 +38,6 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   await waiting.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(waiting).toHaveCount(0);
 
-  // It asks for blood
   await hospital.reload();
   await hospital.getByRole('group', { name: "Patient's Blood group" }).getByRole('button', { name: 'A negative' }).click();
   await expect(hospital.getByRole('group', { name: 'Units' })).toContainText('2');
@@ -48,7 +45,6 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   await hospital.getByRole('button', { name: 'Send request' }).click();
   await expect(hospital.getByText('Request sent for 2 units of A\u2212.')).toBeVisible();
 
-  // A donor offers, and only then does the hospital see who it is
   const donor = await register(browser, 'donor', 'Willing Person');
   await hospital.reload();
   const donors = hospital.getByRole('region', { name: 'Donors for open requests' });
@@ -67,7 +63,6 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   await expect(donors).toContainText('Willing Person');
   await expect(donors.getByRole('link', { name: '+919876501234' })).toBeVisible();
 
-  // The donor books, and staff record the donation
   await donor.goto('dashboard/donor/schedule/');
   const today = donor.getByRole('group', { name: 'Next four weeks' }).getByRole('button').first();
   await today.click();
@@ -88,7 +83,6 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   await expect(donor.getByText('You can give again from')).toBeVisible();
   await expect(donor.locator('main')).toContainText('Confirmed by staff');
 
-  // Staff issue the units, and the stock changes everywhere
   await admin.getByRole('tab', { name: /Requests/ }).click();
   const card = admin.getByRole('article').filter({ hasText: 'for Orchard Hospital' });
   await expect(card).toContainText('Willing Person');
@@ -101,7 +95,6 @@ test('a new hospital and a new donor meet, and the blood is issued', async ({ br
   await expect(donor.getByRole('region', { name: 'Shortages' })).toContainText(`${before['A-'] - 2} units in stock`);
   await check(hospital), await check(admin);
 
-  // The donor leaves, and the stock stays
   await donor.goto('dashboard/settings/');
   await check(donor);
   await donor.getByRole('button', { name: 'Delete account' }).click();
@@ -117,7 +110,6 @@ test('the matrix shows live figures and compatibility', async ({ page, request }
   await expect(page.getByRole('status').filter({ hasText: 'red cells suit' })).toContainText('AB+AB positive');
   await page.getByRole('button', { name: 'Who can give to me' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'patient can receive' }).locator('[class*=badge]')).toHaveCount(1);
-  // Every square agrees with the server's own rules
   const { groups } = await (await request.get(`${API}/summary`)).json();
   for (const g of groups) {
     const cells = await page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: g.blood_group.replace('-', ' negative').replace('+', ' positive'), exact: false }) }).filter({ has: page.locator('td') }).evaluateAll((rows, i) => [...rows].map((r) => [...r.querySelectorAll('td')].map((td) => td.textContent!.includes('Yes'))), 0);

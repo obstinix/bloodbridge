@@ -10,7 +10,6 @@
   color: var(--ink-muted);
 }
 
-/* Row 1: Platform Stats */
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -18,7 +17,6 @@
   margin-bottom: var(--space-6);
 }
 
-/* Row 2: Forecast Chart */
 .forecastSection {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);
@@ -35,7 +33,6 @@
   margin-bottom: var(--space-4);
 }
 
-/* Row 3: Split (Activity + System Alerts) */
 .rowSplit {
   display: grid;
   grid-template-columns: 3fr 2fr;
@@ -143,7 +140,6 @@
   color: var(--ink-body);
 }
 
-/* Row 4: Management Tables */
 .tabsSection {
   background-color: var(--canvas-raised);
   border: 1px solid var(--hairline);

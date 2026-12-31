@@ -14,7 +14,6 @@ const H = 270, TOP = 14, FOOT = 26, LEFT = 30;
 const short = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const round = (n: number) => +n.toFixed(1);
 
-/** Units issued each week, as a pulse. A plain average is drawn beside what it would have said in every past week, so its mistakes can be seen. */
 export default function Pulse({ data }: { data?: Forecast }) {
   const [type, setType] = useState<Group | 'all'>('all');
   const s = data?.groups[type];
@@ -35,7 +34,6 @@ export default function Pulse({ data }: { data?: Forecast }) {
           return (
             <svg width={w} height={H} role="group" aria-label={`Weekly units issued: ${s.actual.join(', ')}. Forecast for each of the next ${data.ahead} weeks: ${s.next}, give or take ${s.error}.`}>
               {steps.map((t) => <g key={t}><path className={graph.grid} d={`M${LEFT} ${y(t)}H${w}`} /><text className={graph.axis} x={LEFT - 8} y={y(t)} textAnchor="end" dominantBaseline="central">{t}</text></g>)}
-              {/* The band opens out of the last known week instead of floating */}
               <path className={`${styles.range} ${graph.show}`} d={`M${x(join)} ${y(points[join].said)}L${x(join + 1)} ${y(high)}H${x(points.length - 1)}V${y(low)}H${x(join + 1)}Z`} />
               <path className={`${styles.said} ${graph.show}`} d={`M${points.map((p, i) => `${x(i)} ${y(p.said)}`).join('L')}`} />
               <path className={`${styles.pulse} ${graph.draw}`} pathLength={1} d={`M${s.actual.map((v, i) => `${x(i)} ${y(v)}`).join('L')}`} />

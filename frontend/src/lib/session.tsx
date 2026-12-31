@@ -4,7 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api, ApiError, token, useApi, type Me, type Overview } from './api';
 
 interface Session {
-  /** undefined while we find out, null when signed out */
   me: Me | null | undefined;
   error?: ApiError;
   refresh: () => Promise<void>;
@@ -16,7 +15,6 @@ export const useSession = () => useContext(SessionContext);
 
 type Live = ReturnType<typeof useApi<Overview>>;
 const OverviewContext = createContext<Live>(null!);
-/** Stock, totals and open requests, shared by everything on the page so it is fetched once. */
 export const useOverview = () => useContext(OverviewContext);
 
 export function Providers({ children }: { children: ReactNode }) {

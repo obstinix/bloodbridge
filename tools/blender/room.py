@@ -1,10 +1,3 @@
-"""The room of chapter 7: a real blood bag, simulated as cloth under pressure, in daylight from a window.
-
-    blender --background --factory-startup --python tools/blender/room.py -- <room|full|empty> <file.png> [width] [height] [samples]
-
-`room` is the wall and the table with the shadow of the bag. `full` and `empty` are the bag alone, on nothing, so the page can
-move it by itself and let the blood rise. One unit is 10 centimetres.
-"""
 import math
 import sys
 
@@ -55,7 +48,6 @@ def bumps(m, scale, strength, distance=0.05, detail=4.0):
 
 
 def film():
-    """Thin clear plastic: mostly lets light straight through, with soft reflections. No bending, because it is only a skin."""
     m = bpy.data.materials.new("film")
     m.use_nodes = True
     t = m.node_tree
@@ -102,12 +94,10 @@ def tube(name, points, r, mat, around=24):
     return o
 
 
-# ── the bag: two sheets welded along their edge, filled, and let go ──
 WIDE, TALL, NX, NZ = 1.28, 1.72, 84, 112
 
 
 def corner(x, z, r=0.30):
-    """Pulls the corner points of a grid onto round corners."""
     dx, dz = abs(x) - (WIDE - r), abs(z) - (TALL - r)
     if dx > 0 and dz > 0:
         dx, dz = dx * math.sqrt(1 - dz * dz / (2 * r * r)), dz * math.sqrt(1 - dx * dx / (2 * r * r))
@@ -149,7 +139,7 @@ def bag():
     o.data = done
     b = bmesh.new()
     b.from_mesh(done)
-    for _ in range(14):  # the weld holds the corners flat, which this cloth does not know
+    for _ in range(14):
         bmesh.ops.smooth_vert(b, verts=[v for v in b.verts if abs(v.co.x) > 0.78 and (v.co.z > 1.15 or v.co.z < -1.15)], factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     b.to_mesh(done)
     b.free()
@@ -179,7 +169,6 @@ def blood(skin, level):
 
 
 def label():
-    """A paper label, bent over the front of the bag where the simulation left it."""
     paper = shader("paper", Base_Color=(0.90, 0.88, 0.85), Roughness=0.6)
     n, pts = 30, []
     dep = bpy.context.evaluated_depsgraph_get()
@@ -189,7 +178,6 @@ def label():
             x, z = -0.74 + 1.48 * i / n, -0.50 + 1.0 * j / n
             hit, at, normal, _ = skin.ray_cast((x, -4, z), (0, 1, 0))
             pts.append((x, (at.y if hit else -0.6) - 0.012, z))
-    # Paper is stiffer than the bag, so it spans the small creases
     for _ in range(26):
         q = [p[1] for p in pts]
         for j in range(n + 1):
@@ -209,12 +197,11 @@ def label():
         bpy.context.collection.objects.link(o)
         d = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         bpy.data.objects.remove(o)
-        for v in d.vertices:  # printed on the paper, wherever it bends
+        for v in d.vertices:
             hit, at, *_ = bpy.data.objects["label"].ray_cast((x + v.co.x, -4, z + v.co.y), (0, 1, 0))
             v.co = (x + v.co.x, (at.y if hit else front) - 0.003, z + v.co.y)
         o = bpy.data.objects.new("words", d)
         bpy.context.collection.objects.link(o)
-    # Bars, as on every real bag. They say nothing here
     import random
     rnd, x, faces, v = random.Random(4), -0.62, [], []
     while x < 0.60:
@@ -236,7 +223,6 @@ level = low + (high - low) * (0.80 if WHAT != "empty" else 0.10)
 blood(skin, level)
 label()
 clear = film()
-# The flat welded border, with a slot at the top for the hook
 b = bmesh.new()
 ring, grow = [], 0.13
 pts = [v.co.copy() for v in skin.data.vertices]
@@ -276,12 +262,10 @@ for o in things:
     o.parent = hang
 hang.location, hang.rotation_euler = (0, 0, 1.25), (0, 0, math.radians(-14))
 
-# ── the room ──
 plaster = bumps(shader("plaster", Base_Color=(0.87, 0.75, 0.62), Roughness=0.92), 3.2, 0.10, 0.10, 8.0)
 wood = bumps(shader("table", Base_Color=(0.70, 0.60, 0.50), Roughness=0.42, Coat_Weight=0.12, Coat_Roughness=0.3), 1.4, 0.05, 0.05, 6.0)
 wall = mesh("wall", [(-40, 4.6, -6), (40, 4.6, -6), (40, 4.6, 34), (-40, 4.6, 34)], [(0, 1, 2, 3)], plaster, False)
 table = mesh("table", [(-40, -30, -2.35), (40, -30, -2.35), (40, 4.6, -2.35), (-40, 4.6, -2.35)], [(0, 1, 2, 3)], wood, False)
-# A window out of the picture on the left: the sun comes through its panes and lies on the wall and on the table
 sun = bpy.data.lights.new("sun", "SUN")
 sun.energy, sun.angle, sun.color = 9.0, math.radians(1.3), (1.0, 0.83, 0.62)
 o = bpy.data.objects.new("sun", sun)
@@ -319,13 +303,12 @@ def soft(at, to, size, power, color):
 
 soft((-9, -6, 6), (0, 0, 0.5), 5, 520, (1.0, 0.93, 0.84))
 soft((8, -9, 5), (0, 0, 0.5), 7, 260, (0.90, 0.94, 1.0))
-back = soft((1.4, 4.2, 1.6), (0, 0, 1.0), 2.4, 130, (1.0, 0.86, 0.74))  # light off the wall behind the bag, so the blood glows a little
+back = soft((1.4, 4.2, 1.6), (0, 0, 1.0), 2.4, 130, (1.0, 0.86, 0.74))
 cam = bpy.data.cameras.new("camera")
 c = bpy.data.objects.new("camera", cam)
 bpy.context.collection.objects.link(c)
 S.camera = c
 if WHAT == "room":
-    # The bag stands where the page will put it: its shadow is in the picture, and the bag itself is not
     for x in things:
         x.visible_camera = False
     hang.location.x = 3.0

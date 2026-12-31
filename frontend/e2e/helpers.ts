@@ -4,7 +4,6 @@ import { expect, type APIRequestContext, type Browser, type Page } from '@playwr
 export const API = 'http://localhost:5055/api';
 export const PASSWORD = 'made up password';
 
-/** No accessibility faults, and nothing wider than the screen, on a phone, a tablet and a desktop. */
 export async function check(page: Page) {
   for (const width of [390, 820, 1440]) {
     await page.setViewportSize({ width, height: 850 });
@@ -23,7 +22,6 @@ export async function demo(browser: Browser, role: 'Donor' | 'Hospital' | 'Admin
   return page;
 }
 
-/** A fresh account made through the API, already signed in. */
 export async function account(browser: Browser, request: APIRequestContext, role: 'donor' | 'hospital', over = {}) {
   const email = `${role}${Date.now()}${Math.floor(Math.random() * 1e6)}@example.com`;
   const body = { role, name: role === 'donor' ? 'Test Person' : 'Test Hospital', email, phone: '9876501234', city: 'Nagpur', password: PASSWORD, ...(role === 'donor' ? { blood_group: 'O-', sex: 'female', birth_date: '1995-03-04', consent: true } : {}), ...over };

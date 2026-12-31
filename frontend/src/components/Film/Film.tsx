@@ -19,7 +19,6 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '', KEPT = 'bloodbridge.group'
 const CHAPTERS = [['Inside', 0], ['One cell', 1.45], ['Eight streams', 2.55], ['The touch', 3.42], ['The test', 4.5], ['The bridge', 5.45], ['Give', 7]] as const;
 const step = (x: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** One picture for each chapter, drawn in Cycles. They are the film for everyone who can not or does not want to see it move. */
 const Still = ({ n, alt, first = false }: { n: number; alt: string; first?: boolean }) => (
   <picture className={styles.still} data-still={n}>
     <source media="(max-aspect-ratio: 9/10)" srcSet={`${base}/film/chapter-${n}-tall.avif`} type="image/avif" />
@@ -28,14 +27,12 @@ const Still = ({ n, alt, first = false }: { n: number; alt: string; first?: bool
   </picture>
 );
 
-/** The landing page: seven chapters in one shot, and then what is real and open now. */
 export default function Film() {
   const { data, error, reload } = useOverview(), { me } = useSession();
   const [mode, setMode] = useMode(), [group, setGroup] = useState<Group>('O+'), [over, setOver] = useState<Group>(), [touched, setTouched] = useState(false), [picked, setPicked] = useState<number>(), [chapter, setChapter] = useState(0);
   const room = useRef<HTMLDivElement>(null), lanes = useRef<HTMLElement[]>([]), tests = useRef<HTMLElement[]>([]), seen = useRef({ chapter: 0, touched: false });
   const fail = useCallback(() => setMode('still'), [setMode]);
 
-  // Read in every frame, in the same call as the words: names stay on their vessels, and the room opens
   const each = useCallback((p: number, film: Engine | null) => {
     const now = Math.max(0, CHAPTERS.findLastIndex((_, i) => p >= (i === 6 ? 6.3 : i - 0.06))); if (now !== seen.current.chapter) { seen.current.chapter = now; setChapter(now); }
     if (film) {
@@ -44,11 +41,10 @@ export default function Film() {
       if (p > 4.1 && p < 5) tests.current.forEach((el, i) => { const [x, y] = film.onSeal(0.06 + i * 0.22, i % 2 ? -3.9 : 3.9); el.style.setProperty('--x', `${(x * 100).toFixed(2)}%`); el.style.setProperty('--y', `${(y * 100).toFixed(2)}%`); });
     }
     const r = room.current; if (r) {
-      const open = step(p, 6.02, 6.12), away = 1 - (1 - Math.min(1, Math.max(0, (p - 6.06) / 0.84))) ** 1.5, on = Math.max(0, p - 6.5) / 0.5; r.style.visibility = p > 5.55 ? 'visible' : 'hidden'; r.style.opacity = p > 5.55 ? Math.max(open, 0.002).toFixed(3) : '0'; // a little early and unseen, so its pictures are unpacked in time
+      const open = step(p, 6.02, 6.12), away = 1 - (1 - Math.min(1, Math.max(0, (p - 6.06) / 0.84))) ** 1.5, on = Math.max(0, p - 6.5) / 0.5; r.style.visibility = p > 5.55 ? 'visible' : 'hidden'; r.style.opacity = p > 5.55 ? Math.max(open, 0.002).toFixed(3) : '0';
       r.style.setProperty('--zoom', String((1 + 0.10 * (1 - on)) * Math.exp(2.1 * (1 - away) ** 1.5))); r.style.setProperty('--wall', String(1.14 + 0.5 * (1 - away) ** 1.6 - 0.09 * on)); r.style.setProperty('--level', String(0.40 + 0.60 * Math.min(1, Math.max(0, (p - 6.2) / 0.8)))); r.style.setProperty('--flood', String(1 - step(p, 6.08, 6.6)));
     }
   }, []);
-  // It opens on a request the chosen group can answer, if there is one
   const request = picked ?? Math.max(0, data?.requests.slice(0, 6).findIndex((r) => canGive(group, r.blood_group)) ?? 0);
   const { track, stage, canvas, film, live, warm, height } = useStage(mode, fail, each);
 
@@ -56,7 +52,6 @@ export default function Film() {
   useEffect(() => { if (me?.role === 'donor' && !localStorage.getItem(KEPT)) setGroup(me.blood_group); }, [me]);
   const choose = (g: Group) => { setGroup(g); localStorage.setItem(KEPT, g); };
   useEffect(() => { lanes.current = [...stage.current!.querySelectorAll<HTMLElement>('[data-lane]')]; tests.current = [...stage.current!.querySelectorAll<HTMLElement>('[data-test]')]; }, [stage]);
-  // What the film has to know. It reads these numbers by itself, so nothing here waits for a frame
   useEffect(() => {
     story.group = GROUPS.indexOf(group); story.over = over ? GROUPS.indexOf(over) : -1; story.lit = GROUPS.map((g) => !over || canGive(over, g)); story.crossing = !data || data.requests.length > 0;
     if (data) story.shares = GROUPS.map((g) => { const x = data.groups.find((k) => k.blood_group === g)!; return Math.min(1, x.units / x.target); });

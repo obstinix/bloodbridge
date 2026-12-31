@@ -1,13 +1,11 @@
 :root {
-  /* --- BRAND ACCENT --- */
   --crimson: #C41E3A;
   --crimson-deep: #9B1530;
   --crimson-soft: #E8304C;
-  --crimson-text: #FF7A86;     /* small crimson text, readable on every dark surface */
+  --crimson-text: #FF7A86;
   --crimson-ghost: rgba(196, 30, 58, 0.12);
   --crimson-ghost-strong: rgba(196, 30, 58, 0.25);
 
-  /* --- SURFACES. Warm and dark, like the film with its light turned down --- */
   --canvas: #150607;
   --canvas-raised: #210C0E;
   --canvas-high: #2D1315;
@@ -16,24 +14,20 @@
   --canvas-light: #FFFFFF;
   --surface-soft-light: #F8F6F4;
 
-  /* --- HAIRLINES & BORDERS --- */
   --hairline: rgba(255, 214, 200, 0.085);
   --hairline-mid: rgba(255, 214, 200, 0.14);
   --hairline-strong: rgba(255, 214, 200, 0.24);
   --hairline-light: #E2DDD9;
 
-  /* --- TEXT HIERARCHY (dark surfaces) --- */
   --ink: #FFF1EA;
   --ink-body: #E6CEC5;
   --ink-muted: #D3BAB1;
   --ink-subtle: #BFA29A;
   --ink-on-crimson: #FFFFFF;
 
-  /* --- TEXT (light surfaces) --- */
   --ink-on-light: #1A1610;    
   --ink-muted-on-light: #6B6560; 
 
-  /* --- BLOOD TYPE SEMANTIC COLORS --- */
   --blood-a: #E8A838;         
   --blood-b: #38A8E8;         
   --blood-ab: #AA68EF;        
@@ -41,23 +35,20 @@
   --blood-positive: rgba(255,255,255,0.9);
   --blood-negative: rgba(255,255,255,0.55);
 
-  /* --- SEMANTIC FEEDBACK --- */
   --status-critical: #C41E3A;    
   --status-low: #E8821A;         
   --status-adequate: #27AE60;    
   --status-surplus: #2980B9;     
   --status-info: #3B8BEB;        
 
-  /* --- TYPOGRAPHY SCALE --- */
   --font-display: var(--face-serif), Georgia, serif;
   --font-ui: var(--face-sans), system-ui, sans-serif;
   --font-mono: var(--face-mono), monospace;
 
-  /* Font sizes */
   --text-mega: 72px;       
   --text-display: 48px;    
   --text-headline: 32px;   
-  --text-page: clamp(40px, 3.4vw + 8px, 68px); /* the title of every page */
+  --text-page: clamp(40px, 3.4vw + 8px, 68px);
   --text-title: 22px;      
   --text-subtitle: 18px;   
   --text-body: 16px;       
@@ -65,26 +56,22 @@
   --text-caption: 13.5px;    
   --text-micro: 13px;      
 
-  /* Font weights */
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
 
-  /* Letter spacing */
   --tracking-tight: -0.03em;   
   --tracking-normal: 0;
   --tracking-wide: 0.04em;     
   --tracking-wider: 0.08em;    
   --tracking-widest: 0.12em;   
 
-  /* Line heights */
   --leading-tight: 1.1;
   --leading-snug: 1.25;
   --leading-normal: 1.5;
   --leading-relaxed: 1.7;
 
-  /* --- SPACING (8px base grid) --- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -96,7 +83,6 @@
   --space-9: 96px;
   --space-10: 128px;
 
-  /* --- BORDER RADIUS --- */
   --radius-none: 0px;
   --radius-xs: 6px;
   --radius-sm: 12px;    
@@ -105,23 +91,19 @@
   --radius-xl: 28px;   
   --radius-pill: 9999px; 
 
-  /* --- SHADOWS --- */
   --shadow-card: 0 1px 0 var(--hairline), 0 2px 8px rgba(0,0,0,0.4);
   --shadow-elevated: 0 0 0 1px var(--hairline-mid), 0 8px 32px rgba(0,0,0,0.6);
   --shadow-modal: 0 0 0 1px var(--hairline-strong), 0 24px 64px rgba(0,0,0,0.8);
   --shadow-crimson-glow: 0 0 20px rgba(196, 30, 58, 0.35);
 
-  /* --- MOTION --- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Springs, written out so that plain transitions can use them */
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   --spring-soft: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
   --duration-fast: 120ms;
   --duration-base: 220ms;
   --duration-slow: 400ms;
 
-  /* Shared animations, for use in component styles. Written there by name they would be renamed by the build and never run. */
   --kf-fadeSlideUp: fadeSlideUp;
   --kf-fillBar: fillBar;
   --kf-flashUpdate: flashUpdate;
@@ -130,23 +112,21 @@
   --kf-shimmer: shimmer;
   --kf-slideDown: slideDown;
 
-  /* --- LAYOUT --- */
   --nav-height: 84px;
-  --banner-height: 0px;       /* set by the emergency banner while it is open */
+  --banner-height: 0px;
   --top: calc(var(--nav-height) + var(--banner-height));
-  --rail: 268px;              /* the room the sidebar takes, with the air round it */
+  --rail: 268px;
   --content-max: 1280px;
   --content-narrow: 860px;
 }
 
 html[data-rail='narrow'] { --rail: 92px; }
 
-/* Reduced motion: suppress all transitions */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition: none !important; /* a tiny duration would still animate every property for a frame */
+    transition: none !important;
   }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
@@ -159,7 +139,7 @@ html[data-rail='narrow'] { --rail: 92px; }
 
 html {
   font-size: 16px;
-  font-synthesis-weight: none; /* Instrument Serif has one weight. An imitated bold looks smeared. */
+  font-synthesis-weight: none;
   background-color: var(--canvas);
   caret-color: var(--crimson-text);
   -webkit-font-smoothing: antialiased;
@@ -176,13 +156,11 @@ body {
   padding-top: var(--banner-height);
 }
 
-/* Selection */
 ::selection {
   background: var(--crimson-ghost-strong);
   color: var(--ink);
 }
 
-/* Scrollbar (dark, thin) */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 3px; }
@@ -192,44 +170,32 @@ a { color: inherit; text-decoration: none; }
 button { cursor: pointer; border: none; background: none; color: inherit; font-family: var(--font-ui); }
 img { max-width: 100%; display: block; }
 
-/* KEYFRAME ANIMATIONS */
-
-/* Emergency banner slide in */
 @keyframes slideDown {
   from { transform: translateY(-100%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Cards stagger in */
 @keyframes fadeSlideUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Inventory bar fill */
 @keyframes fillBar {
   from { width: 0%; }
   to { width: var(--target-width); }
 }
 
-/* Shimmer skeleton */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-/* ============================================================
-   PHASE 2 — SCROLL REVEAL SYSTEM
-   ============================================================ */
-
-/* Set by components/Reveal on elements that start below the screen. */
 .reveal[data-reveal] {
   transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
 }
 .reveal[data-reveal='wait'] { opacity: 0.3; transform: translateY(28px); }
 .reveal-scale[data-reveal='wait'] { transform: scale(0.94); }
 
-/* Cards in a row follow each other. The delay goes away afterwards, so hover stays instant. */
 .stagger > [data-reveal='play']:nth-child(2) { transition-delay: 60ms; }
 .stagger > [data-reveal='play']:nth-child(3) { transition-delay: 120ms; }
 .stagger > [data-reveal='play']:nth-child(4) { transition-delay: 180ms; }
@@ -238,10 +204,6 @@ img { max-width: 100%; display: block; }
 .stagger > [data-reveal='play']:nth-child(7) { transition-delay: 360ms; }
 .stagger > [data-reveal='play']:nth-child(8) { transition-delay: 420ms; }
 
-
-/* ============================================================
-   PHASE 2 — ADDITIONAL KEYFRAMES
-   ============================================================ */
 
 @keyframes countUp {
   from { opacity: 0; transform: translateY(8px); }
@@ -264,14 +226,12 @@ img { max-width: 100%; display: block; }
   animation: flashUpdate 600ms var(--ease-out);
 }
 
-/* holographic sheen — used on donor card only */
 @keyframes holoSheen {
   0%   { background-position: 0% 50%; }
   50%  { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
 
-/* Floating card ambient animation */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50%       { transform: translateY(-8px); }
@@ -282,7 +242,6 @@ img { max-width: 100%; display: block; }
   50%       { transform: translateY(4px); }
 }
 
-/* Flowing network line animation */
 @keyframes lineFlow {
   0%   { stroke-dashoffset: 1000; opacity: 0; }
   5%   { opacity: 1; }
@@ -302,14 +261,11 @@ img { max-width: 100%; display: block; }
   100% { stroke-dashoffset: 0; opacity: 0; }
 }
 
-/* Vertical scroll feed animation */
 @keyframes scrollUp {
   0%   { transform: translateY(0); }
   100% { transform: translateY(-33.33%); }
 }
 
-/* ── VIEW TRANSITIONS ── */
-/* The bars stay still, on top, while the page beneath them changes. */
 ::view-transition-group(top-bar), ::view-transition-group(side-bar), ::view-transition-group(tab-bar) { animation: none; z-index: 2; }
 ::view-transition-old(top-bar), ::view-transition-old(side-bar), ::view-transition-old(tab-bar) { display: none; }
 ::view-transition-new(top-bar), ::view-transition-new(side-bar), ::view-transition-new(tab-bar) { animation: none; }
@@ -336,12 +292,11 @@ img { max-width: 100%; display: block; }
 [id] { scroll-margin-top: calc(var(--top) + var(--space-5)); }
 
 h1, h2, h3, blockquote { text-wrap: balance; }
-h1, h2, h3, dd { overflow-wrap: anywhere; } /* a very long name breaks rather than widening the page */
+h1, h2, h3, dd { overflow-wrap: anywhere; }
 p { text-wrap: pretty; }
 time, dd, td { font-variant-numeric: tabular-nums; }
 ::placeholder { color: var(--ink-subtle); opacity: 1; }
 
-/* For screen readers only */
 .sr {
   position: absolute;
   width: 1px;
@@ -363,8 +318,6 @@ time, dd, td { font-variant-numeric: tabular-nums; }
 }
 .skip:focus { transform: none; }
 
-/* ── LIQUID GLASS ──
-   For what floats above the page: navigation, menus, sheets, notices, the card. Content sits on solid ground, and glass never lies on glass. */
 :root { --mark-a: #F0A62E; --mark-b: #46ACF0; --mark-d: #E4F7E2; }
 .glass {
   --gx: 50%; --gy: -20%;
@@ -373,17 +326,14 @@ time, dd, td { font-variant-numeric: tabular-nums; }
   backdrop-filter: blur(24px) saturate(160%);
   box-shadow: inset 0 1px 0 rgb(255 240 232 / 0.34), inset 0 0 0 1px rgb(255 226 214 / 0.10), inset 0 -14px 22px -16px rgb(0 0 0 / 0.45), 0 22px 60px -18px rgb(12 0 0 / 0.62);
 }
-/* Chromium can bend what lies behind it as well */
 @supports (backdrop-filter: url('#bend') blur(1px)) and (font-tech(variations)) { .glass[data-bend] { backdrop-filter: url('#bend') blur(20px) saturate(160%); } }
 @supports not (backdrop-filter: blur(1px)) { .glass { background: #2A0D0F; } }
 @media (prefers-reduced-transparency: reduce) { .glass, .glass[data-bend] { background: #2A0D0F; backdrop-filter: none; } }
 
-/* The page's own ground: blood far out of focus, dark, and always moving a little */
 .flow { position: fixed; inset: 0; z-index: -1; overflow: hidden; background-color: var(--canvas); pointer-events: none; }
 .flow i { position: absolute; inset: -22%; background: center / cover no-repeat; animation: drift 46s ease-in-out infinite alternate; will-change: transform; }
 .flow i { opacity: 0.8; }
 .flow i + i { opacity: 0.35; animation: drift 71s ease-in-out infinite alternate-reverse; mix-blend-mode: screen; scale: -1.25 1.25; }
 @keyframes drift { from { transform: translate3d(-5%, 3%, 0) scale(1.02); } to { transform: translate3d(6%, -4%, 0) scale(1.14) rotate(3deg); } }
 
-/* Words on warm daylight: the last chapter and what follows it */
 [data-light] { --ink: #2A120E; --ink-body: #4C2A22; --ink-muted: #6B4A41; --ink-subtle: #6B4A41; --crimson-text: #97132E; --hairline-strong: rgb(80 40 30 / 0.3); --hairline-mid: rgb(80 40 30 / 0.2); }
