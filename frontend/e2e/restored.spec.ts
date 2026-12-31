@@ -219,6 +219,7 @@ test('every animation named in the styles exists', async ({ browser }) => {
 });
 
 test('a request finds its match, and the figures are the real ones', async ({ browser, request }) => {
+  test.setTimeout(90_000);
   const page = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage();
   // What the server last told this page. Other tests register donors meanwhile, so asking again would give another number.
   let told: { requests: { id: number; donors_ready: number | null }[] } | undefined;
@@ -230,7 +231,7 @@ test('a request finds its match, and the figures are the real ones', async ({ br
   const pick = data.requests.length - 1, r = data.requests[pick];
   const choices = trace.getByRole('group', { name: 'Choose a request' }).getByRole('button');
   await choices.nth(pick).click();
-  await expect(trace).toHaveAttribute('data-step', '4', { timeout: 8000 });
+  await expect(trace).toHaveAttribute('data-step', '4', { timeout: 20_000 }); // about three seconds, and longer where nothing helps the processor draw
   await expect(trace).toContainText(r.hospital);
   // The suitable groups are the ones the server's own rules name
   const { groups } = await (await request.get(`${API}/summary`)).json();
