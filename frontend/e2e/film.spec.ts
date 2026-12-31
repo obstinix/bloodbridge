@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { AREAS, INSIDE, isPhone, outside, view, type Box } from '../src/film/shots';
 import { check } from './helpers';
 
-const LENGTHS = [1.4, 1.4, 1.7, 1.5, 1.6, 1.5, 1.2], TOTAL = LENGTHS.reduce((a, b) => a + b, 0);
+const LENGTHS = [1.3, 1.7, 1.8, 1.5, 1.6, 1.5, 1.5], TOTAL = LENGTHS.reduce((a, b) => a + b, 0);
 const SIZES = [[1920, 1080], [1440, 700], [1200, 800], [820, 1180], [390, 844]] as const;
 const story = (screens: number) => { let i = 0, left = screens; while (i < 6 && left > LENGTHS[i]) left -= LENGTHS[i++]; return i + Math.min(1, left / LENGTHS[i]); };
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); return errors; };

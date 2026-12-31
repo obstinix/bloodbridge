@@ -36,7 +36,7 @@ export default function Vessels({ groups }: { groups?: readonly StockGroup[] }) 
                 label={`${spoken(g!.blood_group)}: ${plural(g!.units, 'unit')}, ${share(g!)}% of the target of ${g!.target}, ${LEVEL[g!.level].toLowerCase()}`}
                 tip={<Tip title={`${nice(g!.blood_group)}, ${LEVEL[g!.level].toLowerCase()}`} rows={[[`${g!.units} of ${g!.target}`, 'units'], [g!.requested, 'asked for'], [g!.changed_at ? ago(g!.changed_at) : 'Not yet', g!.changed_at ? 'last moved' : 'moved']]} />}>
                 {!live && <i aria-hidden="true" />}
-                <strong style={{ color: hue(g!.blood_group) }}>{nice(g!.blood_group)}</strong><b>{plural(g!.units, 'unit')}</b><small data-level={g!.level}>{LEVEL[g!.level]}</small>
+                <strong style={{ color: hue(g!.blood_group) }}>{nice(g!.blood_group)}</strong><b>{g!.units}<span> {g!.units === 1 ? 'unit' : 'units'}</span></b><small data-level={g!.level}>{LEVEL[g!.level]}</small>
               </Point>
             ))}
           </div>

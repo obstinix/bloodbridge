@@ -99,3 +99,6 @@
 
 .statCard { align-items: flex-start; text-align: left; }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }
+
+.statsSection .statCard { padding: 14px 0; border: 0; border-radius: 0; border-top: 1px solid var(--hairline-mid); background: none; }
+.statsSection .statCard:first-child { border-top: 0; } .statsSection .statsRow { gap: 0; } .statsSection .statValue { font-size: 20px; }

@@ -161,3 +161,15 @@
   .landing[data-mode='still'] .chapter[data-chapter='7'] { background-color: #D9C6B1; } .landing[data-mode='still'] .chapter[data-chapter='3'] .lanes, .landing[data-mode='still'] .chapter[data-chapter='5'] .tests, .landing[data-mode='still'] .card { position: relative; inset: auto; width: auto; margin: 0 6% 48px; } .landing[data-mode='still'] .lanes ul { grid-template-columns: repeat(4, 1fr); padding: 0; }
   .know ul { grid-template-columns: 1fr; gap: 22px; } .request { grid-template-columns: 64px 1fr; } .request > a { grid-column: 2; justify-self: start; } .requestGroup { font-size: 36px; }
 }
+
+/* ── After the second look: calmer ground for words, tags that hold on to their vessel, a card that stands ── */
+@media (min-aspect-ratio: 9/10) {
+  .chapter[data-chapter='2'] .haze { display: block; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 50%, rgb(84 5 6 / 0.66) 70%, rgb(70 4 5 / 0.72)); }
+}
+.markers { padding: 9px 16px; border-radius: 99px; background-color: rgb(30 4 4 / 0.62); } .markers li { opacity: 0.75; }
+.landing[data-mode='film'] .tests li::after { content: ''; position: absolute; left: 50%; width: 1px; height: clamp(12px, 2.6vh, 30px); background-color: rgb(243 247 255 / 0.55); }
+.landing[data-mode='film'] .tests li:nth-child(odd)::after { top: 100%; } .landing[data-mode='film'] .tests li:nth-child(even)::after { bottom: 100%; }
+.side .big { font-size: clamp(26px, 2.2vw, 42px); line-height: 1.05; }
+.bag { filter: saturate(1.22) drop-shadow(26px 30px 34px rgb(90 50 30 / 0.28)); transform-origin: 50% 74%; }
+.landing[data-mode='film'] .card::before { content: ''; position: absolute; left: -2%; right: -6%; bottom: -5%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgb(70 34 20 / 0.55), transparent); filter: blur(6px); }
+@media (min-aspect-ratio: 9/10) { .bag { left: 80%; top: 2svh; height: 82svh; } .landing[data-mode='film'] .card { left: 47%; bottom: 6svh; width: min(25vw, 400px, 54svh); } }

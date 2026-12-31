@@ -131,10 +131,9 @@
 
 .disclaimer {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-muted);
   line-height: 1.4;
-  border-left: 2px solid var(--crimson);
   padding-left: var(--space-3);
 }
 
@@ -178,7 +177,7 @@
 
 .resultMeta {
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 

@@ -7,7 +7,7 @@ import { One } from './one';
 import { target, type Uniforms } from './pass';
 import { INSIDE, isPhone, outside, view, WORLD, type Shot, type View } from './shots';
 import { Stir } from './stir';
-import { tissue, tubes } from './tubes';
+import { plane, tissue, tubes } from './tubes';
 import { vessel, vesselUniforms } from './vessel';
 import { wall } from './wall';
 
@@ -60,7 +60,7 @@ export class Film {
     u.uLamp.value.copy(path.place(0.74)); u.uLamp2.value.copy(path.place(0.48).add(v3(3.2, 3, 0))); u.uKey.value.copy(v(-3.2, 3.4, -3)); mood.uBloom.value = this.stir.map;
     const crowd = new Crowd([{ from: -18, to: path.length - 17, count: Math.round(1900 * this.scale.inside) }], ves, 5.6), cells = new Cells(crowd, u, path), one = new One(u);
     const scene = new THREE.Scene(), rear = new THREE.Scene(); scene.add(wall(u), cells.group, one.group); rear.add(wall(u, 140, 72));
-    crowd.u.uKeep.value.set(0, 0, -11, 0.95); return { u, crowd, cells, scene, rear, one };
+    crowd.u.uKeep.value.set(0, 0, -11, 1.25); return { u, crowd, cells, scene, rear, one };
   }
 
   /** The second world: eight vessels side by side, one of which bends away below, is touched, tested, sealed and crossed. */
@@ -70,9 +70,9 @@ export class Film {
     const path = vessel(pts, v3(0, 0, 1), 768), ves = vesselUniforms(path, 0, new Array<number>(8).fill(1)); ves.uHero.value = story.group; ves.uSeal.value.set(SEAL[0], SEAL[1], 0, 0);
     const mood = moods(), bloom = new Bloom(ves, HALF - 34, SEAL[1] + 8, 3.2); mood.uBloomAt.value.set(bloom.from, bloom.to, bloom.half, 0);
     const u: Uniforms = { ...this.light_(), ...ves, ...mood, uMilk: { value: 1 }, uLow: { value: v3() }, uHigh: { value: v3() }, uVeins: { value: 1 } };
-    const crowd = new Crowd(Array.from({ length: 8 }, () => ({ from: 6, to: 74, count: Math.round((8600 * this.scale.row) / 8) })), ves, OPEN + 0.4, { from: HALF - 34, to: END, count: Math.round(5400 * this.scale.open) }, 340);
+    const crowd = new Crowd(Array.from({ length: 8 }, () => ({ from: 6, to: 74, count: Math.round((8600 * this.scale.row) / 8) })), ves, OPEN + 0.4, { from: HALF - 34, to: END, count: Math.round(5400 * this.scale.open) }, 620);
     u.uSpans = crowd.u.uSpans; u.uExtra = crowd.u.uExtra; crowd.u.uGap.value = 0.5; crowd.u.uTouch = u.uTouch; u.uEnds = crowd.u.uEnds;
-    const cells = new Cells(crowd, u, path); cells.lights = u.uLight.value as number[]; const back = tissue(u), scene = new THREE.Scene(), rear = new THREE.Scene(); scene.add(back, tubes(u), cells.group); rear.add(back.clone());
+    const cells = new Cells(crowd, u, path); cells.lights = u.uLight.value as number[]; const back = tissue(u), scene = new THREE.Scene(), rear = new THREE.Scene(); scene.add(back, tubes(u), cells.group, plane(u)); rear.add(back.clone());
     crowd.u.uBody.value = 0; return { u, crowd, cells, scene, rear, bloom };
   }
 
@@ -104,27 +104,29 @@ export class Film {
   touchAt(x?: number, y?: number) {
     if (this.touch >= 0) return; const u = this.b.u, hx = this.shapes.x[story.group];
     let wx = hx + 0.4, wy = -4.2 + 0; if (x !== undefined && y !== undefined) { const o = this.camera.position, d = v3(x * 2 - 1, 1 - y * 2, 0.5).unproject(this.camera).sub(o), t = (WORLD.forward - o.z) / d.z; wx = o.x + d.x * t; wy = o.y + d.y * t; }
-    const s = WORLD.top - wy, lat = clamp(-(wx - hx), -OPEN * 0.8, OPEN * 0.8); this.spot.s = s; this.spot.x = lat; this.touch = 0; this.dent = 1; story.touched = true; u.uDent.value.set(s, Math.asin(clamp(lat / OPEN, -1, 1)), 0, 1.15);
+    const s = WORLD.top - wy, lat = clamp(-(wx - hx - this.sway(story.group, wy)), -OPEN * 0.8, OPEN * 0.8); this.spot.s = s; this.spot.x = lat; this.touch = 0; this.dent = 1; story.touched = true; u.uDent.value.set(s, Math.asin(clamp(lat / OPEN, -1, 1)), 0, 1.15);
   }
   /** Is this place in the window on the vessel that can be touched? */
-  onVessel(x: number, y: number) { const c = this.camera, o = c.position, d = v3(x * 2 - 1, 1 - y * 2, 0.5).unproject(c).sub(o), t = (WORLD.forward - o.z) / d.z, wx = o.x + d.x * t; return Math.abs(wx - this.shapes.x[story.group]) < OPEN * 1.15; }
+  onVessel(x: number, y: number) { const c = this.camera, o = c.position, d = v3(x * 2 - 1, 1 - y * 2, 0.5).unproject(c).sub(o), t = (WORLD.forward - o.z) / d.z, wx = o.x + d.x * t; const wy = o.y + d.y * t; return Math.abs(wx - this.shapes.x[story.group] - this.sway(story.group, wy)) < OPEN * 1.15; }
   restore() { this.touch = -1; story.touched = false; this.b.bloom.u.uKeep.value = 0; }
 
   /** Where a place in the world is in the window, from 0 to 1. */
   at(x: number, y: number, z: number): [number, number] { const q = v3(x, y, z).project(this.camera); return [q.x * 0.5 + 0.5, 0.5 - q.y * 0.5]; }
+  /** How far the bend of the row moves a vessel sideways at a height. The same lines as in `frame` in glsl.ts. */
+  private sway(i: number, y: number) { const s = WORLD.top - y; return -(1.9 * Math.sin(s * 0.075 + 0.4) + 0.12 * Math.sin(s * 0.17 + i * 2.1)) * (1 - step(s, 52, 84)); }
   /** The eight vessels in the window: the middle and half the width of each, at one height. */
-  lanes(y = 0): Lane[] { return this.shapes.x.map((x, i) => { const z = this.forward[i], a = this.at(x, y, z)[0], b = this.at(x + this.shapes.r[i], y, z)[0]; return { x: a, w: Math.abs(b - a) }; }); }
+  lanes(y = 0): Lane[] { return this.shapes.x.map((x0, i) => { const x = x0 + this.sway(i, y), z = this.forward[i], a = this.at(x, y, z)[0], b = this.at(x + this.shapes.r[i], y, z)[0]; return { x: a, w: Math.abs(b - a) }; }); }
   /** A place on the sealed stretch, from 0 at its start to 1 at its end, and above or below the vessel. */
   onSeal(k: number, up = 0): [number, number] { return this.at(this.shapes.x[story.group] + WORLD.bend + mix(WORLD.sealFrom, WORLD.sealTo, k), FLOOR + up, WORLD.forward); }
 
   private drive(p: number, dt: number) {
     const t = this.time;
     if (p < 2) {
-      const { u, crowd, one } = this.a; crowd.u.uDrift.value = line(p, [0, 1.05], [0.9, 1.25], [1.3, 1.5], [1.8, 1.4], [2, 0.6]); u.uGoneBy.value += dt * crowd.u.uDrift.value; crowd.u.uClear.value = 1 - step(p, 0.5, 0.95); crowd.u.uBody.value = line(p, [0, 2.3], [0.9, 2.3], [1.2, 3.7], [1.75, 3.7], [1.95, 0.7]); crowd.u.uSpeed.value = 2.3; crowd.u.uStirK.value = mix(1, 0.6, step(p, 1, 1.3));
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.62 + 0.20 * Math.sin(t * 0.21) + (p - 1.5) * 0.4, -0.30 + 0.24 * Math.sin(t * 0.17 + 1) + (p - 1.5) * 0.6, t * 0.06)); one.u.uSpin.value.set(q.x, q.y, q.z, q.w); one.u.uOneSoft.value = 0.12 + 0.10 * Math.sin(t * 0.55); one.u.uPlace.value.set(0.10 * Math.sin(t * 0.4), 0.08 * Math.sin(t * 0.53 + 1), -11); const g = ['O', 'O', 'A', 'A', 'B', 'B', 'AB', 'AB'][story.group];
+      const { u, crowd, one } = this.a; crowd.u.uDrift.value = line(p, [0, 1.05], [0.9, 1.25], [1.3, 1.5], [1.8, 1.4], [2, 0.6]); u.uGoneBy.value += dt * crowd.u.uDrift.value; crowd.u.uClear.value = 1 - step(p, 0.5, 0.95); crowd.u.uBody.value = line(p, [0, 2.3], [0.9, 2.3], [1.2, 3.7], [1.75, 3.7], [1.9, 3.4], [1.96, 1.2]); crowd.u.uSpeed.value = 2.3; crowd.u.uStirK.value = mix(1, 0.6, step(p, 1, 1.3));
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.86 + 0.18 * Math.sin(t * 0.21) + (p - 1.5) * 0.4, -0.30 + 0.24 * Math.sin(t * 0.17 + 1) + (p - 1.5) * 0.6, t * 0.06)); one.u.uSpin.value.set(q.x, q.y, q.z, q.w); one.u.uOneSoft.value = 0.12 + 0.10 * Math.sin(t * 0.55); one.u.uPlace.value.set(0.10 * Math.sin(t * 0.4), 0.08 * Math.sin(t * 0.53 + 1), -11); const g = ['O', 'O', 'A', 'A', 'B', 'B', 'AB', 'AB'][story.group];
       const up = step(p, 0.9, 1.12) > 0.5; one.want[0] = up && g.includes('A') ? 1 : 0; one.want[1] = up && g.includes('B') ? 1 : 0; one.want[2] = up && story.group % 2 ? 1 : 0; one.step(dt); const w = step(p, 0.6, 1.15);
       u.uPower.value.set(1, mix(1, 1.7, w), mix(1, 2.6, w)); u.uLamp2.value.set(mix(this.near.x, 2.6, w), mix(this.near.y, 2.4, w), mix(this.near.z, -14.5, w)); u.uKey.value.set(mix(-3.2, -3.0, w), mix(3.4, 2.4, w), mix(3, -7.6, w));
-      this.lens.u.uVeil.value.set(0.20, 0.007, 0.008, step(p, 1.90, 2.0)); this.lens.u.uCool.value = 0; return;
+      this.lens.u.uVeil.value.set(0.20, 0.007, 0.008, step(p, 1.90, 2.0) * 0.96); this.lens.u.uCool.value = 0; return;
     }
     const { u, crowd, bloom } = this.b, hero = story.group, near = step(p, 2.84, 3.22), others = 1 - step(p, 3.0, 3.24) * 0.72 - step(p, 3.4, 3.95) * 0.28, picking = step(p, 2.1, 2.3) * (1 - step(p, 2.8, 2.95));
     for (let i = 0; i < 8; i++) {
@@ -134,19 +136,20 @@ export class Film {
     }
     u.uExtra.value.w = step(p, 2.98, 3.3); const slow = line(p, [3, 2.2], [3.9, 2.0], [4.2, 0.95], [4.9, 0.8], [5.2, 1.9], [6, 2.6]); crowd.u.uSpeed.value = slow; crowd.u.uGap.value = mix(0.56, 0.64, near); crowd.u.uStirK.value = 1;
     // The touch: a dent that springs back, a cloud, and bacteria. It happens by itself if the story goes on without it
-    if (p > 3.86 && this.touch < 0) this.touchAt(); if (p < 2.7 && this.touch >= 0) this.restore();
-    if (this.touch >= 0) this.touch += dt; u.uTouch.value.set(this.spot.s, this.spot.x, this.touch, OPEN * 0.55); this.dent *= Math.exp(-dt * 1.5); (u.uDent.value as THREE.Vector4).z = this.touch < 0 ? 0 : 0.95 * Math.exp(-this.touch * 1.3) * (1 - Math.exp(-this.touch * 14)) * (1 + 0.35 * Math.cos(this.touch * 9)) + 0.10;
-    bloom.u.uSpeed.value = slow; bloom.u.uSource.value.set(this.spot.s, this.spot.x, this.touch < 0 ? 0 : 2.6 * Math.exp(-this.touch * 0.55) + 0.16, 0.62); if (this.touch >= 0) bloom.u.uKeep.value = 1; else bloom.u.uKeep.value = Math.exp(-dt * 3); bloom.step(this.gl, dt); u.uBloom.value = bloom.map;
+    if (p > 3.66 && this.touch < 0) this.touchAt(); if (p < 2.7 && this.touch >= 0) this.restore();
+    if (this.touch >= 0) this.touch += dt; // It spreads with time, and further with every bit of scrolling, so it can be watched or passed by
+    const reach = this.touch < 0 ? 0 : Math.min(60, this.touch * 2.6 + 34 * clamp((p - 3.62) / 0.5)); u.uSick.value.set(this.spot.s, this.spot.s + reach, this.touch < 0 ? 0 : Math.min(1, this.touch * 1.4) * (1 - step(p, 4.16, 4.3))); u.uTouch.value.set(this.spot.s, this.spot.x, this.touch, OPEN * 0.55); this.dent *= Math.exp(-dt * 1.5); (u.uDent.value as THREE.Vector4).z = this.touch < 0 ? 0 : 0.95 * Math.exp(-this.touch * 1.3) * (1 - Math.exp(-this.touch * 14)) * (1 + 0.35 * Math.cos(this.touch * 9)) + 0.10;
+    bloom.u.uSpeed.value = slow; bloom.u.uSource.value.set(this.spot.s, this.spot.x, this.touch < 0 ? 0 : 4.2 * Math.exp(-this.touch * 0.45) + 0.5, 0.85); if (this.touch >= 0) bloom.u.uKeep.value = 1; else bloom.u.uKeep.value = Math.exp(-dt * 3); bloom.step(this.gl, dt); u.uBloom.value = bloom.map;
     // The test, the seal, and the gap that is left. All of it follows the scroll, so it runs backwards too
     const scan = line(p, [4.22, SEAL[0] - 7], [4.72, SEAL[1] + 5]); u.uScan.value.set(p < 4.22 ? SEAL[0] - 7 : SEAL[0] - 7 + (SEAL[1] - SEAL[0] + 12) * clamp((p - 4.22) / 0.46), step(p, 4.14, 4.24) * (1 - step(p, 4.66, 4.74))); void scan;
-    u.uSpoiled.value = step(p, 4.2, 4.62) * 0.55 + step(p, 4.66, 4.8) * 0.45; u.uSeal.value.z = 0.96 * step(p, 4.66, 4.8) * (1 - step(p, 5.02, 5.2)); const away = step(p, 4.8, 5.0), gone = p >= 5; u.uAway.value.set(0, gone ? 0 : -7.5 * away, gone ? 0 : -13 * away); u.uAwayFade.value = step(p, 4.88, 5.0); u.uGone.value = gone ? 1 : 0; u.uArch.value = gone ? 5.4 : 0;
+    u.uSpoiled.value = step(p, 4.2, 4.62) * 0.55 + step(p, 4.66, 4.8) * 0.45; u.uSeal.value.z = 0.96 * step(p, 4.66, 4.8) * (1 - 0.625 * step(p, 5.02, 5.2)); const away = step(p, 4.8, 5.0), gone = p >= 5; u.uAway.value.set(0, gone ? 0 : -7.5 * away, gone ? 0 : -13 * away); u.uAwayFade.value = step(p, 4.88, 5.0); u.uGone.value = gone ? 1 : 0; u.uArch.value = gone ? 5.8 : 0;
     u.uFront.value = SEAL[0] + (SEAL[1] - SEAL[0] + 6) * (story.crossing ? step(p, 5.06, 5.46) : 0.12);
     // The lamps go with the camera. Each chapter has its own light: warm, then cool, then nearly none
-    const at = view(this.own ?? this.shots, p, this.w, this.h).at; u.uLamp.value.set(at[0] + 28, at[1] + 26, -40); u.uLamp2.value.set(at[0] - 30, at[1] + 9, 16); u.uKey.value.set(at[0] + 6, at[1] + 22, 34); const cool = step(p, 3.5, 4.3) * (1 - step(p, 4.95, 5.2)), dark = step(p, 4.95, 5.25), touchCool = this.touch < 0 ? 0 : Math.min(1, this.touch / 2) * 0.35 * step(p, 3.1, 3.3);
-    u.uPower.value.set(line(p, [2, 17], [2.8, 16], [3.2, 9], [4.2, 8], [5.2, 9]), line(p, [2, 25], [2.8, 24], [3.2, 17], [4.2, 20], [5.2, 17]), line(p, [2, 22], [3.2, 34], [4.2, 70], [5.2, 26])); u.uAir.value = 0; u.uMilk.value = line(p, [2, 0.92], [3.2, 0.82], [5, 0.86]);
-    u.uLow.value.set(mix(mix(0.040, 0.013, cool), 0.010, dark), mix(mix(0.0016, 0.0052, cool), 0.0016, dark), mix(mix(0.0024, 0.0066, cool), 0.0032, dark)); u.uHigh.value.set(mix(mix(0.25, 0.066, cool), 0.105, dark), mix(mix(0.0085, 0.028, cool), 0.0070, dark), mix(mix(0.0070, 0.030, cool), 0.0066, dark)); u.uVeins.value = 1 - near * 0.5;
+    const at = view(this.own ?? this.shots, p, this.w, this.h).at; u.uLamp.value.set(at[0] + 28, at[1] + 26, -40); u.uLamp2.value.set(at[0] - 30, at[1] + 9, 16); u.uKey.value.set(at[0] + 6, at[1] + 22, 34); const cool = Math.max(step(p, 3.7, 4.3) * (1 - step(p, 4.95, 5.2)), (this.touch < 0 ? 0 : Math.min(1, this.touch / 2.2)) * 0.85 * step(p, 3.1, 3.3) * (1 - step(p, 4.9, 5.2))), dark = step(p, 4.95, 5.25), touchCool = this.touch < 0 ? 0 : Math.min(1, this.touch / 1.6) * step(p, 3.1, 3.3) * (1 - step(p, 4.9, 5.2));
+    u.uPower.value.set(line(p, [2, 17], [2.8, 16], [3.2, 9], [4.2, 8], [5.2, 9]), line(p, [2, 25], [2.8, 24], [3.2, 17], [4.2, 20], [5.2, 17]), line(p, [2, 22], [3.2, 34], [4.2, 70], [5.2, 26])); u.uAir.value = 0; u.uMilk.value = line(p, [2.0, 9], [2.08, 4], [2.3, 0.92], [3.2, 0.82], [5, 0.86]);
+    u.uLow.value.set(mix(mix(0.040, 0.013, cool), 0.010, dark), mix(mix(0.0016, 0.0052, cool), 0.0016, dark), mix(mix(0.0024, 0.0066, cool), 0.0032, dark)); u.uHigh.value.set(mix(mix(0.25, 0.066, cool), 0.105, dark), mix(mix(0.0085, 0.028, cool), 0.0070, dark), mix(mix(0.0070, 0.030, cool), 0.0066, dark)); u.uVeins.value = 1.7 - near * 0.7;
     const far = this.camera.position.distanceTo(v3(...at)); u.uMist.value.set(far + 3, far + 70, 0.55, 0); u.uHaze.value.copy(u.uLow.value).multiplyScalar(3).add(u.uHigh.value.clone().multiplyScalar(0.12));
-    this.lens.u.uCool.value = Math.max(cool, touchCool) * 0.55; this.lens.u.uVeil.value.set(0.20, 0.007, 0.008, p < 3 ? 1 - step(p, 2.0, 2.12) : step(p, 6.0, 6.08));
+    this.lens.u.uCool.value = Math.max(cool, touchCool) * 0.55; this.lens.u.uVeil.value.set(0.20, 0.007, 0.008, p < 3 ? 0.96 * (1 - step(p, 1.99, 2.13)) : step(p, 6.0, 6.08));
   }
   private readonly near = v3();
 

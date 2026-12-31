@@ -44,7 +44,7 @@ export default function LeaderboardPage() {
         {top.length === 3 && (
           <div className={styles.podium}>
             {podium.map(([d, place]) => (
-              <div key={d.label} className={`${styles.podiumCard} ${place}`}>
+              <div key={d.label} className={`${styles.podiumCard} ${[styles.rank1, styles.rank2, styles.rank3][Math.min(2, d.rank - 1)] ?? place}`}>
                 <span className={styles.podiumNumber}>#{d.rank}</span>
                 <div className={styles.avatar} aria-hidden="true">{d.label.split(' ')[1]?.[0]}</div>
                 <span className={styles.donorName}>{d.label}</span>

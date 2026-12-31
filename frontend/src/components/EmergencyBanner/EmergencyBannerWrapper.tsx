@@ -15,13 +15,13 @@ export default function EmergencyBannerWrapper() {
   const { data } = useOverview();
   const { me } = useSession();
   const path = usePathname().replace(/(.)\/$/, '$1');
-  // On a phone's first screen there is no room for it beside the words, so there it starts as the dot
+  // A phone has no room for it beside the title, so there it starts as the dot
   const [seen, setSeen] = useState<string | null>(), [wanted, setWanted] = useState(false);
-  useEffect(() => { setSeen(sessionStorage.getItem(SEEN)); setWanted(innerWidth >= 1000); }, []);
+  useEffect(() => { setSeen(sessionStorage.getItem(SEEN)); setWanted(innerWidth >= 768); }, []);
 
   const worst = data?.groups.filter((g) => g.level === 'critical').sort((a, b) => a.units / a.target - b.units / b.target)[0];
   const id = worst && `${worst.blood_group}:${worst.units}`;
   if (!worst || !id || me?.show_banner === false || seen === undefined || QUIET.includes(path)) return null;
   const dismiss = () => { sessionStorage.setItem(SEEN, id); setSeen(id); };
-  return <EmergencyBanner key={id} stock={worst} seconds={SECONDS} folded={seen === id || (path === '/' && !wanted)} onDismiss={dismiss} onOpen={() => { setWanted(true); setSeen(null); }} respond={me?.role === 'donor' ? '/dashboard/donor#requests' : '/emergency'} />;
+  return <EmergencyBanner key={id} stock={worst} seconds={SECONDS} folded={seen === id || !wanted} onDismiss={dismiss} onOpen={() => { setWanted(true); setSeen(null); }} respond={me?.role === 'donor' ? '/dashboard/donor#requests' : '/emergency'} />;
 }

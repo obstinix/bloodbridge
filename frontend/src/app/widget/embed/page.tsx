@@ -34,7 +34,7 @@ export default function WidgetEmbedPage() {
           return (
             <div key={g.blood_group} className={styles.miniBar}>
               <div className={styles.barHeader}><span className={styles.barLabel}><span aria-hidden="true">{nice(g.blood_group)}</span><span className="sr">{spoken(g.blood_group)}</span></span><span className={styles.barValue} style={{ color: light ? '#555' : 'var(--ink-muted)' }}>{g.units} units, {percent}% of target</span></div>
-              <div className={`${styles.track} ${light ? styles.trackLight : ''}`}><div className={styles.fill} style={{ width: `${percent}%`, backgroundColor: `var(--status-${g.level})` }} /></div>
+              <div className={`${styles.track} ${light ? styles.trackLight : ''}`}><div className={styles.fill} style={{ width: `${percent}%`, backgroundColor: 'var(--crimson)' }} /></div>
             </div>
           );
         })}

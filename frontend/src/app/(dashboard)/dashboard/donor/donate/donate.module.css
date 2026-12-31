@@ -78,7 +78,7 @@
 
 .requestMeta {
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -118,3 +118,10 @@
 .formSection { height: auto; align-self: start; }
 .successBox { margin: 0; }
 .title + p, .title + .subtitle { margin-top: var(--space-2); }
+
+.requestsList { gap: 0; }
+.requestItem { padding: 18px 0; border: 0; border-radius: 0; border-top: 1px solid var(--hairline-mid); background: none; }
+.requestItem:first-child { border-top: 0; padding-top: 4px; }
+.requestMeta { font-size: 15px; } .requestHospital { font-size: 17px; }
+.requestsSection, .formSection { padding: 28px; border-radius: 28px; }
+@media (max-width: 600px) { .requestsSection, .formSection { padding: 20px; border-radius: 24px; } }

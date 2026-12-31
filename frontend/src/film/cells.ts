@@ -20,7 +20,7 @@ vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w 
 float kind = 0.0, seed = 0.0, soft = 0.0;
 void base(vec2 at, out vec3 p, out vec3 n) {
   float m = at.x * 3.14159265, f = at.y * 6.2831853, q = sin(m) * sin(m), z = 0.05 * cos(m) * (0.81 + 7.83 * q - 4.39 * q * q), dz = -0.05 * sin(m) * (0.81 + 7.83 * q - 4.39 * q * q) + 0.05 * cos(m) * (15.66 * sin(m) * cos(m) - 17.56 * q * sin(m) * cos(m)); vec2 k = vec2(cos(f), sin(f));
-  if (kind > 2.5) { bool rod = fract(seed * 5.7) > 0.45; n = vec3(k * sin(m), cos(m)); p = n * (rod ? 0.055 : 0.075); if (rod) p.z += sign(p.z) * 0.10; }
+  if (kind > 2.5) { bool rod = fract(seed * 5.7) > 0.45; n = vec3(k * sin(m), cos(m)); p = n * (rod ? 0.066 : 0.090); if (rod) p.z += sign(p.z) * 0.13; }
   else if (kind > 1.5) { n = vec3(k * sin(m), cos(m)); p = n * 0.66; } else if (kind > 0.5) { p = vec3(k * sin(m) * 0.125, cos(m) * 0.05); n = normalize(vec3(k * sin(m) * 0.05, cos(m) * 0.125)); }
   else { p = vec3(k * 0.391 * sin(m), z); n = normalize(vec3(k * -dz, 0.391 * cos(m)) + vec3(0.0, 0.0, 1e-5)); }
 }
@@ -40,7 +40,7 @@ void surface(vec2 at, out vec3 flat_, out vec3 p, out vec3 n) {
 const OUT = `out vec3 vAt, vSee, vWorld, vNormal; flat out vec4 vKind, vTurn, vMood; out float vDeep;`;
 
 const vertex = (n: number) => `${HEAD}${NOISE}${VESSEL}
-in vec3 position; in float id; uniform sampler2D uPos, uVel, uTurn, uBloom; uniform mat4 uView, uProj; uniform vec3 uEye; uniform float uTime, uEnds[8], uFront, uAwayFade, uSpoiled, uLight[8]; uniform vec4 uExtra, uTouch, uBloomAt; uniform vec2 uScan; ${OUT}
+in vec3 position; in float id; uniform sampler2D uPos, uVel, uTurn, uBloom; uniform mat4 uView, uProj; uniform vec3 uEye; uniform float uTime, uEnds[8], uFront, uAwayFade, uSpoiled, uLight[8]; uniform vec3 uSick; uniform vec4 uExtra, uTouch, uBloomAt; uniform vec2 uScan; ${OUT}
 ${SHAPE}
 void main() {
   ivec2 t = ivec2(int(id) % ${n}, int(id) / ${n}); vec4 P = texelFetch(uPos, t, 0), V = texelFetch(uVel, t, 0), Q = texelFetch(uTurn, t, 0); int code = int(V.w + 0.5), lane = code / 8;
@@ -48,12 +48,12 @@ void main() {
   // Who is there: the extra cells come as the vessel opens, bacteria after the touch, and in the gap only those who have set out to cross
   if (id >= uEnds[7]) { float f = fract(seed * 91.7) * 0.8; size *= kind > 2.5 ? smoothstep(0.0, 0.7, uTouch.z - hash(id * 7.7) * 2.6) : smoothstep(f, f + 0.2, uExtra.w); }
   if (lane == uHero) { size *= mix(1.0, uGone > 0.5 ? 1.0 - smoothstep(uFront - 1.5, uFront, P.x) : 1.0 - uAwayFade, g); if (uSeal.z > 0.01) size *= smoothstep(0.10, 0.42, radius(lane, P.x) / uRad[lane]);
-    dull = max(texture(uBloom, vec2((P.x - uBloomAt.x) / (uBloomAt.y - uBloomAt.x), P.z / uBloomAt.z * 0.5 + 0.5)).r * (kind > 2.5 ? 0.0 : 1.0), g * uSpoiled * (1.0 - uGone)); if (kind > 2.5) size *= 1.0 - max(uGone, uAwayFade); }
+    dull = max(texture(uBloom, vec2((P.x - uBloomAt.x) / (uBloomAt.y - uBloomAt.x), P.z / uBloomAt.z * 0.5 + 0.5)).r * (kind > 2.5 ? 0.0 : 1.0), g * uSpoiled * (1.0 - uGone)); if (kind < 2.5 && uSick.z > 0.0) dull = max(dull, uSick.z * smoothstep(uSick.x - 1.6, uSick.x + 0.4, P.x) * (1.0 - smoothstep(uSick.y - 4.0, uSick.y, P.x)) * (1.0 - uGone) * smoothstep(0.16, 0.42, 0.62 - 0.42 * length(P.yz) / uRad[lane] + 0.5 * noise(vec3(P.x * 0.45 - uTime * 0.5, P.yz * 0.6)) + 0.25 * hash(id))); if (kind > 2.5) size *= 1.0 - max(uGone, uAwayFade); }
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0); if (size < 0.02) return;
   soft = mix(-0.30, 0.55, fract(seed * 7.3)) * (0.5 + 0.5 * fract(seed * 13.7)) + 0.10 * sin(uTime * 0.8 + seed * 40.0) + clamp(length(V.yz) * 0.14, 0.0, 0.30);
   vec3 p, n, D; surface(position.xy, p, D, n); vec3 l = turn(Q, D) * size;
   vWorld = w + l; vNormal = turn(Q, n); vAt = p; vSee = turn(vec4(-Q.xyz, Q.w), normalize(vWorld - uEye)); vKind = vec4(kind, seed, soft, size); vTurn = Q;
-  vMood = vec4(clamp(dull, 0.0, 1.0), uLight[lane], lane == uHero ? uScan.y * exp(-(P.x - uScan.x) * (P.x - uScan.x) * 1.4) : 0.0, 0.0);
+  vMood = vec4(clamp(dull, 0.0, 1.0), uLight[lane] * (uHero < 0 ? 1.0 : mix(0.42, 1.0, smoothstep(-1.0, 0.75, P.y / uRad[lane]))), lane == uHero ? uScan.y * exp(-(P.x - uScan.x) * (P.x - uScan.x) * 1.4) : 0.0, 0.0);
   vec4 e = uView * vec4(vWorld, 1.0); vDeep = -e.z; gl_Position = uProj * e;
 }`;
 
@@ -79,22 +79,22 @@ void main() {
   } else {
     vec3 into = refract(normalize(vSee), back(n), 1.0 / 1.10); if (dot(into, into) < 0.1) into = normalize(vSee); vec3 p = vAt - back(n) * 0.004; float see = cross_(p, into);
     float t1 = cross_(p, back(L1)), t2 = cross_(p, back(L2));
-    vec3 soak = ${fine ? 'vec3(4.2, 15.0, 21.0)' : 'vec3(2.0, 11.0, 15.0)'}, T = exp(-soak * see * vKind.w);
+    vec3 soak = ${fine ? 'vec3(2.9, 13.0, 18.0)' : 'vec3(2.0, 11.0, 15.0)'}, T = exp(-soak * see * vKind.w);
     vec3 behind = textureLod(uBehind, clamp(at - lean * 0.09, 0.01, 0.99), 2.2).rgb * 1.05 + WARM * I1 * 0.11 * pow(max(dot(-v, L1), 0.0), 4.0);
     // Light that wandered about inside: strongest where the lamp is behind and the cell is thin
     vec3 flesh = vec3(0.74, 0.012, 0.010), inside = WARM * I1 * (0.42 * exp(-t1 * vec3(2.2, 9.0, 13.0)) * (0.15 + 0.85 * pow(max(dot(-v, L1), 0.0), 2.0)) + 0.05 * max(dot(n, L1), 0.0)) + SOFT * I2 * (0.26 * exp(-t2 * vec3(2.2, 9.0, 13.0)) + 0.16 * max(dot(n, L2), 0.0)) + WHITE * I3 * 0.11 * max(0.0, 0.2 + 0.8 * dot(n, L3)) + 0.040;
     // The rim is where light has furthest to go
-    col = behind * T * 0.62 + inside * flesh * mix(1.0, 0.50, smoothstep(0.08, 0.32, see)); col += room * F * 0.30 * (0.25 + 0.75 * max(dot(n, L1), 0.0)) + (vec3(1.0, 0.62, 0.42) * I1 * 1.5 * pow(max(dot(n, L1), 0.0), 1.5) + SOFT * I2 * 1.0 * pow(max(dot(n, L2), 0.0), 1.5)) * pow(1.0 - nv, 3.5) * exp(-vDeep * 0.05 * uAir) * mix(0.42, 1.0, uAir);
+    col = behind * T * 0.62 + inside * flesh * mix(1.0, 0.50, smoothstep(0.08, 0.32, see)); col += room * F * 0.30 * (0.25 + 0.75 * max(dot(n, L1), 0.0)) + (vec3(1.0, 0.62, 0.42) * I1 * 1.5 * pow(max(dot(n, L1), 0.0), 1.5) + SOFT * I2 * 1.0 * pow(max(dot(n, L2), 0.0), 1.5)) * pow(1.0 - nv, 3.5) * exp(-vDeep * 0.05 * uAir) * mix(0.24, 1.0, uAir);
     ${fine ? 'col += WARM * I1 * 0.10 * exp(-see * vec3(4.0, 13.0, 19.0)) * vec3(1.0, 0.55, 0.30);' : ''}
     // Spoiled blood goes dull and brown
-    float g = dot(col, vec3(0.5, 0.35, 0.15)); col = mix(col, vec3(0.62, 0.40, 0.33) * g * 1.15 + vec3(0.012, 0.007, 0.006), vMood.x * 0.72); shine *= 1.0 - 0.6 * vMood.x;
+    float g = dot(col, vec3(0.5, 0.35, 0.15)); col = mix(col, vec3(0.72, 0.40, 0.33) * g * 0.92 + vec3(0.014, 0.007, 0.007), vMood.x * 0.86); shine *= 1.0 - 0.6 * vMood.x;
   }
   col += shine; col = mix(uHaze * 0.8, col, vMood.y); col += (vec3(0.55, 0.80, 1.0) * (0.10 + 0.9 * pow(1.0 - nv, 2.0)) + col * 1.6) * vMood.z; col = air(col, -v, uEye, vDeep); o = sound(col, vDeep);
 }`;
 
 const LEVELS = [{ upTo: 3.4, rows: 26, around: 40, steps: 14 }, { upTo: 9, rows: 14, around: 20, steps: 10 }, { upTo: 1e9, rows: 7, around: 10, steps: 7 }];
 /** What the cells and the vessels are told about the story. The same object goes to every shader of a world. */
-export const moods = () => ({ uFront: { value: 0 }, uAwayFade: { value: 0 }, uSpoiled: { value: 0 }, uLight: { value: new Array<number>(8).fill(1) }, uBloom: { value: null as THREE.Texture | null }, uBloomAt: { value: new THREE.Vector4(0, 1, 1, 0) }, uScan: { value: new THREE.Vector2(0, 0) }, uTouch: { value: new THREE.Vector4(0, 0, -1, 0) } });
+export const moods = () => ({ uFront: { value: 0 }, uAwayFade: { value: 0 }, uSpoiled: { value: 0 }, uLight: { value: new Array<number>(8).fill(1) }, uBloom: { value: null as THREE.Texture | null }, uBloomAt: { value: new THREE.Vector4(0, 1, 1, 0) }, uScan: { value: new THREE.Vector2(0, 0) }, uTouch: { value: new THREE.Vector4(0, 0, -1, 0) }, uSick: { value: new THREE.Vector3(0, 0, 0) } });
 
 /**
  * The crowd drawn as soft bags. The places of the cells are read back a frame or two late, without waiting, only to decide
@@ -127,7 +127,7 @@ export class Cells {
       if (lights && lights[lane] < 0.01) continue;
       const s = read[id * 4], y = read[id * 4 + 1], z = read[id * 4 + 2], k = Math.min(samples - 1, Math.max(0, Math.round(((s - start) / length) * (samples - 1)))) * 4, d = samples * 4 + k, a = samples * 8 + k;
       const dx = data[d], dy = data[d + 1], dz = data[d + 2], ax = data[a], ay = data[a + 1], az = data[a + 2], o = off[lane];
-      const X = data[k] + o.x + ax * y + (dy * az - dz * ay) * z, Y = data[k + 1] + o.y + ay * y + (dz * ax - dx * az) * z + (lane === hero && s > seal.x && s < seal.y ? arch * Math.sin(Math.PI * (s - seal.x) / (seal.y - seal.x)) : 0), Zz = data[k + 2] + o.z + az * y + (dx * ay - dy * ax) * z;
+      const X = data[k] + o.x + ax * y + (dy * az - dz * ay) * z, Y = data[k + 1] + o.y + ay * y + (dz * ax - dx * az) * z + (lane === hero && s > seal.x && s < seal.y ? arch * Math.sin(Math.PI * (s - seal.x) / (seal.y - seal.x)) ** 2 : 0), Zz = data[k + 2] + o.z + az * y + (dx * ay - dy * ax) * z;
       const ex = m[0] * X + m[4] * Y + m[8] * Zz + m[12], ey = m[1] * X + m[5] * Y + m[9] * Zz + m[13], deep = -(m[2] * X + m[6] * Y + m[10] * Zz + m[14]);
       if (deep < -0.9) continue; const room = 1.2 + 2.2 / Math.max(0.6, deep) ;
       if (deep > 1.5 && (Math.abs((q[0] * ex - q[8] * deep) / deep) > room || Math.abs((q[5] * ey - q[9] * deep) / deep) > room)) continue;

@@ -61,7 +61,7 @@ export default function RareBloodPage() {
           </div>
           <div className={`${styles.cardsGrid} stagger`}>
             {TYPES.map((t) => (
-              <article key={t.type} className={`${styles.rareCard} reveal`} style={{ borderTop: `3px solid ${t.color}` }}>
+              <article key={t.type} className={`${styles.rareCard} reveal`}>
                 <h2 className={styles.cardName}>{t.name}</h2>
                 <span className={styles.cardFreq}>{t.freq}</span>
                 <p className={styles.cardDesc}>{t.desc}</p>

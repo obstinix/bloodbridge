@@ -44,7 +44,7 @@
   color: #161A1D;
 }
 
-.checked { font-size: 11px; color: var(--ink-muted); }
+.checked { font-size: 13px; color: var(--ink-muted); }
 
 .checkedLight { color: #555555; }
 
@@ -67,14 +67,14 @@
 }
 
 .barLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
   font-weight: var(--weight-bold);
 }
 
 .barValue {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -95,4 +95,4 @@
 }
 
 .embedContainer { width: 100%; max-width: none; height: auto; min-height: 100vh; }
-.demo { font-size: 11px; text-align: center; }
+.demo { font-size: 13px; text-align: center; }

@@ -7,9 +7,9 @@
 .toggle { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--ink-muted); }
 
 /* One axis for all: thin, grey, small figures. */
-.axis { font-variant-numeric: tabular-nums; font-size: 11px; fill: var(--ink-muted); }
-.word { font-family: var(--font-ui); font-size: 12px; fill: var(--ink-muted); }
-.strong { font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; fill: var(--ink); }
+.axis { font-variant-numeric: tabular-nums; font-size: 13px; fill: var(--ink-muted); }
+.word { font-family: var(--font-ui); font-size: 13px; fill: var(--ink-muted); }
+.strong { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; fill: var(--ink); }
 .group { font-family: var(--font-ui); font-size: 14px; font-weight: 700; }
 .grid { fill: none; stroke: var(--hairline-mid); stroke-width: 1; }
 .base { fill: none; stroke: var(--ink-subtle); stroke-width: 1; }

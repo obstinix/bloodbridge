@@ -2,7 +2,6 @@
 
 import React from 'react';
 import type { StockGroup } from '@/lib/api';
-import { hue } from '@/lib/blood';
 import { nice, plural } from '@/lib/format';
 import Graph, { graph, Point, Tip } from './Graph';
 import styles from './Runway.module.css';
@@ -17,7 +16,7 @@ export default function Runway({ alert: a }: { alert: Alert }) {
   const all = [...past, ...future], first = past[0].d, last = future.at(-1)?.d ?? 0, most = Math.max(...all.map((p) => p.units), a.critical_at * 1.7, 1);
   const when = (d: number) => (d === 0 ? 'Today' : d < 0 ? `${-d} days ago` : `In ${d} days`);
   const left = a.level === 'critical' ? 'Below the line now' : a.days_to_critical === null ? 'More than two weeks left' : `${plural(a.days_to_critical, 'day')} left`;
-  const color = hue(a.blood_group);
+  const color = '#F0405A';
   return (
     <Graph label={`Stock of ${nice(a.blood_group)} and its critical line`} table={{ head: ['Day', 'Units'], rows: all.map((p) => [when(p.d), p.units]) }}>
       {(w) => {

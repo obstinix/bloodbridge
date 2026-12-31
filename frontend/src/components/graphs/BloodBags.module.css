@@ -3,22 +3,14 @@
 .rail { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(84px, 12.5% - 14px), 1fr)); gap: var(--space-5) 14px; }
 .rail[data-few] { grid-template-columns: repeat(auto-fill, minmax(96px, 128px)); }
 .item { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; border-radius: var(--radius-md); }
-.item::before { content: ''; position: absolute; top: 3px; left: -7px; right: -7px; height: 1px; background-color: var(--hairline-strong); }
-.bag { width: min(100%, 92px); margin-bottom: var(--space-3); }
-.skin { fill: #131011; }
-.outline { fill: none; stroke: var(--ink-subtle); stroke-width: 1.4; stroke-linecap: round; transition: stroke 160ms; }
-.item:focus-visible .outline { stroke: var(--ink); }
-.goal { stroke: var(--ink); stroke-width: 1.6; }
-.mark { stroke: var(--ink-body); stroke-width: 1.2; }
-.level { transition: transform 900ms var(--ease-in-out); }
-.liquid { animation: drift 5s linear infinite; }
-.item:nth-child(even) .liquid { animation-duration: 6.5s; animation-direction: reverse; }
-@keyframes drift { to { transform: translateX(50px); } }
+.bag { position: relative; display: block; width: min(100%, 118px); aspect-ratio: 260 / 425; margin-bottom: 6px; }
+.bag img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.low { clip-path: inset(0 0 calc(100% - var(--at)) 0); } .high { clip-path: inset(var(--at) 0 0 0); }
+.low, .high { transition: clip-path 900ms var(--ease-in-out); }
 .units { margin-top: 2px; font-variant-numeric: tabular-nums; font-size: var(--text-small); font-weight: 600; color: var(--ink); }
 .share { font-size: var(--text-caption); color: var(--ink-muted); white-space: nowrap; }
 .word { margin-top: 2px; font-size: var(--text-caption); font-weight: 600; color: var(--ink-body); }
 .word[data-level='critical'] { color: var(--crimson-text); }
 .word[data-level='low'] { color: var(--status-low); }
 .empty { height: 236px; border-radius: var(--radius-md); background-color: var(--canvas-raised); }
-@media (hover: hover) and (pointer: fine) { .item:hover .outline { stroke: var(--ink); } }
-@media (max-width: 480px) { .rail:not([data-few]) { grid-template-columns: repeat(4, 1fr); gap: var(--space-5) 8px; } .bag { width: 78%; } .share { font-size: 11px; } }
+@media (max-width: 480px) { .rail:not([data-few]) { grid-template-columns: repeat(4, 1fr); gap: var(--space-5) 8px; } .share { font-size: 13px; } }

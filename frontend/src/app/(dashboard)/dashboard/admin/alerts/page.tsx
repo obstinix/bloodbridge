@@ -52,7 +52,7 @@ export default function AlertsPage() {
         {data?.map((a) => {
           const bad = a.level === 'critical', tone = bad ? 'var(--status-critical)' : 'var(--status-low)';
           return (
-            <article key={a.blood_group} className={`${styles.alertCard} reveal`} style={{ borderLeft: `3px solid ${tone}` }}>
+            <article key={a.blood_group} className={`${styles.alertCard} reveal`}>
               <div className={styles.cardHeader}><BloodTypeBadge type={a.blood_group} /><h2 className={`${styles.severity} ${bad ? styles.critical : styles.warning}`}>{title(a)}</h2></div>
               <div className={styles.cardBody}>
                 <dl className={styles.metrics}><dt className={styles.metricLabel}>In stock</dt><dd className={styles.metricValue}>{a.units} of {a.target}</dd><dt className={styles.metricLabel}>Leaving each week</dt><dd className={styles.metricValue}>{a.per_week}</dd><dt className={styles.metricLabel}>Donors ready to help</dt><dd className={styles.metricValue}>{a.donors_ready}{a.same_group_ready ? `, ${a.same_group_ready} of this group` : ''}</dd></dl>

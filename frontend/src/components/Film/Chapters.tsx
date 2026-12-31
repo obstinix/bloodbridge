@@ -37,7 +37,7 @@ const MARKERS = [['A', 'cone', 'var(--mark-a)'], ['B', 'ball', 'var(--mark-b)'],
 export function OneCell({ group, choose }: { group: Group; choose: (g: Group) => void }) {
   const has = [group.includes('A') && 'A', group.includes('B') && 'B', group.includes('+') && 'RhD'].filter(Boolean) as string[];
   return (
-    <><Haze from={1.06} to={1.86} /><Part n={2} from={1.12} to={1.8}>
+    <><Haze from={1.06} to={1.78} /><Part n={2} from={1.12} to={1.72}>
       <h2 id="c2">Yours carries a signature.</h2>
       <p className={styles.lead}>Choose your blood group. The markers here are larger than life.</p>
       <GroupChips label="Your blood group" className={styles.groups} selected={group} onChoose={choose} />
@@ -106,14 +106,14 @@ export function Tests() {
 }
 
 export function Bridge({ data, group, index, choose }: { data?: Overview; group: Group; index: number; choose: (i: number) => void }) {
-  const all = data?.requests ?? [], r = all[Math.min(index, all.length - 1)], fits = r ? givers(r.blood_group) : [], units = Object.fromEntries((data?.groups ?? []).map((g) => [g.blood_group, g.units])), held = fits.reduce((n, g) => n + (units[g] ?? 0), 0);
+  const all = data?.requests ?? [], r = all[Math.min(index, all.length - 1)], fits = r ? givers(r.blood_group) : [];
   const donors = !r ? '' : r.donors_ready === null ? 'Fewer than 3 donors' : r.donors_ready === 0 ? 'No donor' : plural(r.donors_ready, 'donor');
   return (
     <Part n={6} from={5.16} to={5.72} className={styles.bridge}>
-      <div className={styles.side}>{r && <><p className={styles.big}>{and(fits.map(nice))}</p><p>can cross. {donors} rested and ready, {plural(held, 'suitable unit')} in stock.</p></>}</div>
+      <div className={styles.side}>{r && <><p className={styles.big}>{donors}</p><p>with a suitable group, rested and ready.</p></>}</div>
       <div className={styles.middle}>
         <h2 id="c6">A gap only a donor can close.</h2>
-        <p className={styles.lead}>{r ? (canGive(group, r.blood_group) ? `Your ${nice(group)} can cross.` : `${nice(group)} cannot cross here. Other groups can.`) : data ? 'No hospital is waiting right now. When one asks, its request stands here.' : 'Looking for open requests'}</p>
+        <p className={styles.lead}>{r ? (canGive(group, r.blood_group) ? `Your ${nice(group)} can cross.` : `Only ${and(fits.map(nice))} can cross to ${nice(r.blood_group)}.`) : data ? 'No hospital is waiting right now. When one asks, its request stands here.' : 'Looking for open requests'}</p>
         {all.length > 1 && <div className={styles.picks} role="group" aria-label="Choose a request">{all.slice(0, 6).map((q, i) => <Chip key={q.id} selected={q.id === r?.id} onClick={() => choose(i)}>{nice(q.blood_group)}<span className="sr">, {plural(q.units, 'unit')} for {q.hospital}</span></Chip>)}</div>}
       </div>
       <div className={`${styles.side} ${styles.far}`} aria-live="polite" data-figures>{r && <><p className={styles.big} style={{ color: hue(r.blood_group) }}><Named g={r.blood_group} /></p><p><strong>{plural(r.units, 'unit')}</strong> for {r.hospital}, {r.city}. {by(r.needed_by).replace(/^./, (c) => c.toUpperCase())}.</p></>}</div>
@@ -125,7 +125,7 @@ export function Give({ data, error, me, group }: { data?: Overview; error?: ApiE
   const t = data?.totals;
   return (
     <>
-      <Part n={7} from={6.36} light>
+      <Part n={7} from={6.52} light>
         <h2 id="c7">Someone gave this.</h2>
         <p className={styles.lead}>{t ? <><b>{plural(t.donors, 'donor')}</b> and <b>{plural(t.hospitals, 'hospital')}</b> have joined. <b>{plural(t.donations, 'donation')}</b> came in.</> : error ? 'The totals are not available right now.' : 'Counting what has been given.'}</p>
         <div className={styles.row}>
@@ -133,7 +133,7 @@ export function Give({ data, error, me, group }: { data?: Overview; error?: ApiE
           {!me && <Button size="lg" variant="outline" href="/login">Hospital sign in</Button>}
         </div>
       </Part>
-      <div className={styles.card} data-in={6.5}><DonorCard example={group} /></div>
+      <div className={styles.card} data-in={6.6}><DonorCard example={group} /></div>
     </>
   );
 }

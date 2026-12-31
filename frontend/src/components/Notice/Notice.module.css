@@ -6,11 +6,10 @@
   flex-wrap: wrap;
   padding: var(--space-4);
   border: 1px solid var(--hairline-mid);
-  border-left: 3px solid var(--status-critical);
   border-radius: var(--radius-lg);
   background-color: var(--canvas-raised);
   font-size: var(--text-small);
   text-align: left;
 }
 .notice strong { color: var(--ink); font-weight: var(--weight-semibold); }
-.waking { border-left-color: var(--status-low); }
+

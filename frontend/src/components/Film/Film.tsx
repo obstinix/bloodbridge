@@ -30,7 +30,7 @@ const Still = ({ n, alt, first = false }: { n: number; alt: string; first?: bool
 /** The landing page: seven chapters in one shot, and then what is real and open now. */
 export default function Film() {
   const { data, error, reload } = useOverview(), { me } = useSession();
-  const [mode, setMode] = useMode(), [group, setGroup] = useState<Group>('O+'), [over, setOver] = useState<Group>(), [touched, setTouched] = useState(false), [request, setRequest] = useState(0), [chapter, setChapter] = useState(0);
+  const [mode, setMode] = useMode(), [group, setGroup] = useState<Group>('O+'), [over, setOver] = useState<Group>(), [touched, setTouched] = useState(false), [picked, setPicked] = useState<number>(), [chapter, setChapter] = useState(0);
   const room = useRef<HTMLDivElement>(null), lanes = useRef<HTMLElement[]>([]), tests = useRef<HTMLElement[]>([]), seen = useRef({ chapter: 0, touched: false });
   const fail = useCallback(() => setMode('still'), [setMode]);
 
@@ -39,14 +39,16 @@ export default function Film() {
     const now = Math.max(0, CHAPTERS.findLastIndex((_, i) => p >= (i === 6 ? 6.3 : i - 0.06))); if (now !== seen.current.chapter) { seen.current.chapter = now; setChapter(now); }
     if (film) {
       const { story } = film_!; if (story.touched !== seen.current.touched) { seen.current.touched = story.touched; setTouched(story.touched); }
-      if (p > 2.1 && p < 3) { const y = film.phone() ? -2 : 0; film.lanes(y).forEach((l, i) => { const el = lanes.current[i]; if (el) { el.style.setProperty('--x', `${(l.x * 100).toFixed(2)}%`); el.style.setProperty('--w', `${(Math.max(l.w * 2, 0.03) * 100).toFixed(2)}%`); } }); }
+      if (p > 2.1 && p < 3) { film.lanes(film.phone() ? -14 : -9).forEach((l, i) => { const el = lanes.current[i]; if (el) { el.style.setProperty('--x', `${(l.x * 100).toFixed(2)}%`); el.style.setProperty('--w', `${(Math.max(l.w * 2, 0.03) * 100).toFixed(2)}%`); } }); }
       if (p > 4.1 && p < 5) tests.current.forEach((el, i) => { const [x, y] = film.onSeal(0.06 + i * 0.22, i % 2 ? -3.9 : 3.9); el.style.setProperty('--x', `${(x * 100).toFixed(2)}%`); el.style.setProperty('--y', `${(y * 100).toFixed(2)}%`); });
     }
     const r = room.current; if (r) {
-      const open = step(p, 6.05, 6.12), away = step(p, 6.1, 6.62); r.style.visibility = open > 0 ? 'visible' : 'hidden'; r.style.opacity = open.toFixed(3);
-      r.style.setProperty('--zoom', String(1 + 8.5 * (1 - away) ** 3 + 0.10 * (1 - step(p, 6.5, 7.0)))); r.style.setProperty('--wall', String(1.10 + 0.55 * (1 - away) ** 2 - 0.04 * step(p, 6.5, 7))); r.style.setProperty('--level', String(0.62 + 0.38 * step(p, 6.2, 7))); r.style.setProperty('--flood', String(1 - step(p, 6.12, 6.3)));
+      const open = step(p, 6.02, 6.12), away = 1 - (1 - Math.min(1, Math.max(0, (p - 6.06) / 0.84))) ** 1.5, on = Math.max(0, p - 6.5) / 0.5; r.style.visibility = open > 0 ? 'visible' : 'hidden'; r.style.opacity = open.toFixed(3);
+      r.style.setProperty('--zoom', String((1 + 0.10 * (1 - on)) * Math.exp(2.1 * (1 - away) ** 1.5))); r.style.setProperty('--wall', String(1.14 + 0.5 * (1 - away) ** 1.6 - 0.09 * on)); r.style.setProperty('--level', String(0.40 + 0.60 * Math.min(1, Math.max(0, (p - 6.2) / 0.8)))); r.style.setProperty('--flood', String(1 - step(p, 6.08, 6.6)));
     }
   }, []);
+  // It opens on a request the chosen group can answer, if there is one
+  const request = picked ?? Math.max(0, data?.requests.slice(0, 6).findIndex((r) => canGive(group, r.blood_group)) ?? 0);
   const { track, stage, canvas, film, live, height } = useStage(mode, fail, each);
 
   useEffect(() => { const g = localStorage.getItem(KEPT) as Group | null; if (g && GROUPS.includes(g)) setGroup(g); }, []);
@@ -75,7 +77,7 @@ export default function Film() {
             <section className={styles.chapter} data-chapter="3" aria-labelledby="c3"><Still n={3} alt="Eight blood vessels side by side. Some are wide and full of cells, others narrow and nearly empty. The picture is an example" /><Eight data={data} error={error} reload={reload} group={group} choose={choose} over={over} point={setOver} /></section>
             <section className={styles.chapter} data-chapter="4" aria-labelledby="c4"><Still n={4} alt="Pale bacteria spreading between red cells inside a vessel" /><Touch touched={touched} touch={touch} restore={restore} /></section>
             <section className={styles.chapter} data-chapter="5" aria-labelledby="c5"><Still n={5} alt="A thin plane of light passing through a vessel. One stretch of it has been sealed off" /><Tests /></section>
-            <section className={styles.chapter} data-chapter="6" aria-labelledby="c6"><Still n={6} alt="Red cells crossing the gap between two vessels in an arch" /><Bridge data={data} group={group} index={request} choose={setRequest} /></section>
+            <section className={styles.chapter} data-chapter="6" aria-labelledby="c6"><Still n={6} alt="Red cells crossing the gap between two vessels in an arch" /><Bridge data={data} group={group} index={request} choose={setPicked} /></section>
             <section className={styles.chapter} data-chapter="7" aria-labelledby="c7"><Still n={7} alt="A blood bag hanging in a bright, calm room" /><Give data={data} error={error} me={me} group={group} /></section>
             {mode === 'film' && <nav className={styles.marker} aria-label="Chapters"><ol>{CHAPTERS.map(([name, p], i) => <li key={name}><button type="button" aria-current={i === chapter ? 'step' : undefined} onClick={() => goTo(p)}><span>{name}</span><i aria-hidden="true" /></button></li>)}</ol></nav>}
             {mode === 'film' && <button type="button" className={styles.skip} data-in={-1} data-out={6.2} onClick={() => goTo(7)}>Skip the story</button>}

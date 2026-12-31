@@ -102,8 +102,8 @@ export default function CompatibilityPage() {
             <h2 id="notes" className={styles.sectionTitle}>Beyond the eight groups</h2>
             <div className={styles.notesGrid}>
               <div className={styles.noteCard}><h3 className={styles.noteCardTitle}>Cross-matching</h3><p className={styles.noteCardDesc}>This table is a first check. The laboratory always tests the donor&apos;s cells against the patient&apos;s own blood before a transfusion.</p></div>
-              <div className={styles.noteCard} style={{ borderLeftColor: 'var(--crimson)' }}><h3 className={styles.noteCardTitle}>Other antigens</h3><p className={styles.noteCardDesc}>Red cells also carry antigens such as Kell and the other Rh antigens (C, c, E and e). They matter most for people who need transfusions again and again.</p></div>
-              <div className={styles.noteCard} style={{ borderLeftColor: 'var(--status-adequate)' }}><h3 className={styles.noteCardTitle}>Plasma is the other way round</h3><p className={styles.noteCardDesc}>For plasma, AB is the group that can be given to everyone, and O is given only to O. BloodBridge deals with red cells.</p></div>
+              <div className={styles.noteCard}><h3 className={styles.noteCardTitle}>Other antigens</h3><p className={styles.noteCardDesc}>Red cells also carry antigens such as Kell and the other Rh antigens (C, c, E and e). They matter most for people who need transfusions again and again.</p></div>
+              <div className={styles.noteCard}><h3 className={styles.noteCardTitle}>Plasma is the other way round</h3><p className={styles.noteCardDesc}>For plasma, AB is the group that can be given to everyone, and O is given only to O. BloodBridge deals with red cells.</p></div>
             </div>
           </section>
         </div>

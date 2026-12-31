@@ -56,11 +56,11 @@ export class Crowd {
         float R = radius(lane, p.x), r = length(p.yz), e = min(r / R, 1.0); vec2 out2 = p.yz / max(r, 0.001);
         // Fastest in the middle, slowest at the wall, and a beat about once a second
         float beat = 0.82 + 0.36 * pow(0.5 + 0.5 * sin(uTime * 5.6 - p.x * 0.08), 3.0);
-        vec3 want = vec3(uSpeed * beat * (1.0 - 0.92 * e * e) - uDrift, 0.10 * noise(vec3(p.x * 0.25, p.y * 0.4, uTime * 0.15 + seed * 3.0)), 0.10 * noise(vec3(p.z * 0.4, p.x * 0.25, uTime * 0.15 + 7.0 + seed * 3.0)));
+        float stall = lane == uHero && uHero >= 0 && uTouch.z > 0.0 ? 1.0 - 0.55 * exp(-pow((p.x - uTouch.x) / 5.0, 2.0)) : 1.0; vec3 want = vec3(uSpeed * stall * beat * (1.0 - 0.92 * e * e) - uDrift, 0.10 * noise(vec3(p.x * 0.25, p.y * 0.4, uTime * 0.15 + seed * 3.0)), 0.10 * noise(vec3(p.z * 0.4, p.x * 0.25, uTime * 0.15 + 7.0 + seed * 3.0)));
         if (germ) want.yz += 0.55 * vec2(noise(vec3(p.x * 0.9, seed * 40.0, uTime * 0.5)), noise(vec3(p.x * 0.9, seed * 40.0 + 9.0, uTime * 0.5)));
         // Red cells are lifted off the wall. Platelets and white cells are pushed out to it.
         want.yz += out2 * (kind > 2.5 ? 0.0 : kind > 0.5 ? 0.22 * (0.80 - e) : (uHero < 0 ? -0.30 : -0.10) * smoothstep(0.72, 0.95, e));
-        vec3 push = vec3(0.0); float half_ = uGap * 0.5, mine = kind > 2.5 ? 0.1 : kind > 1.5 ? 0.75 : kind > 0.5 ? half_ * 0.55 : half_; ivec3 c = cellOf(lane, p, from);
+        vec3 push = vec3(0.0); float half_ = uGap * 0.5 * (stall < 0.95 ? mix(1.0, 0.86, (1.0 - stall) * 1.8) : 1.0), mine = kind > 2.5 ? 0.1 : kind > 1.5 ? 0.75 : kind > 0.5 ? half_ * 0.55 : half_; ivec3 c = cellOf(lane, p, from);
         if (kind < 2.5) for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
           ivec3 g = c + ivec3(i, j, k); if (!inside(g)) continue;
           vec4 o = texelFetch(uGrid, spot(lane, g), 0); if (o.w < 0.0 || o.w == id) continue;

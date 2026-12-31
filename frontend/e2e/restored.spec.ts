@@ -243,9 +243,9 @@ test('a request finds its match, and the figures are the real ones', async ({ br
   // The suitable groups are the ones the server's own rules name
   const { groups } = await (await request.get(`${API}/summary`)).json();
   const suits: string[] = groups.find((g: { blood_group: string }) => g.blood_group === r.blood_group).can_receive_from;
-  const held = data.groups.filter((g: { blood_group: string; units: number }) => suits.includes(g.blood_group) && g.units);
-  for (const g of suits) await expect(trace).toContainText(g.replace('-', '−'));
-  await expect(trace).toContainText(`${held.reduce((n: number, g: { units: number }) => n + g.units, 0)} suitable`);
+  // It names who can cross, and never that a group can which can not
+  const chosen = 'O+', said = await trace.locator('p').filter({ hasText: /can cross/ }).innerText();
+  if (suits.includes(chosen)) expect(said).toBe('Your O+ can cross.'); else { expect(said).toMatch(/^Only /); for (const g of ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']) expect(said.split(' can cross')[0].replace(/^Only |,| and/g, ' ').split(/\s+/).includes(g.replace('-', '−')), g).toBe(suits.includes(g)); }
   await expect(async () => {
     const now = told!.requests.find((q) => q.id === r.id)!.donors_ready;
     await expect(trace).toContainText(now === null ? 'Fewer than 3 donors' : now === 0 ? 'No donor' : `${now} donor`, { timeout: 1000 });

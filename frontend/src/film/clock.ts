@@ -7,7 +7,7 @@ import Lenis from 'lenis';
 type Beat = (p: number, dt: number, now: number) => void;
 const beats: [number, Beat][] = [];
 /** How many screens of scrolling each chapter takes. */
-export const LENGTHS = [1.4, 1.4, 1.7, 1.5, 1.6, 1.5, 1.2];
+export const LENGTHS = [1.3, 1.7, 1.8, 1.5, 1.6, 1.5, 1.5];
 export const SCREENS = LENGTHS.reduce((a, b) => a + b, 0);
 
 let lenis: Lenis | undefined, raf = 0, last = 0, users = 0;

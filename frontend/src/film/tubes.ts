@@ -11,16 +11,16 @@ export function tubes(shared: Uniforms, along = 420, around = 44) {
   for (let i = 0; i <= along; i++) for (let a = 0; a <= around; a++) at.push(i / along, a / around, 0);
   for (let i = 0; i < along; i++) for (let a = 0; a < around; a++) { const p = i * (around + 1) + a, r = p + around + 1; index.push(p, r, p + 1, p + 1, r, r + 1); }
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(index); g.instanceCount = 8;
-  const vertexShader = `${HEAD}${NOISE}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform vec2 uSpans[8]; uniform float uLight[8], uAwayFade, uSpoiled; uniform vec2 uScan; out vec3 vWorld, vN, vD; out vec2 vAt; out float vDeep; flat out float vLit; flat out int vWho; out vec4 vMood;
-    void main() { int v = gl_InstanceID; vWho = v; bool hero = v == uHero; float far = hero ? uStart + uLength : uSpans[v].y + 6.0, s = mix(uStart, far, position.x); if (hero && uGone > 0.5 && s > uSeal.x && s < uSeal.y) s = s < 0.5 * (uSeal.x + uSeal.y) ? uSeal.x : uSeal.y; float f = position.y * 6.2831853; vec3 c, d, a, b; frame(v, s, c, d, a, b); vec3 n = a * cos(f) + b * sin(f);
+  const vertexShader = `${HEAD}${NOISE}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform vec2 uSpans[8]; uniform float uLight[8], uAwayFade, uSpoiled, uFront; uniform vec2 uScan; uniform vec3 uSick; out vec3 vWorld, vN, vD; out vec2 vAt; out float vDeep; flat out float vLit; flat out int vWho; out vec4 vMood;
+    void main() { int v = gl_InstanceID; vWho = v; bool hero = v == uHero; float far = hero ? uStart + uLength : uSpans[v].y + 6.0, s = mix(uStart, far, position.x); float f = position.y * 6.2831853; vec3 c, d, a, b; frame(v, s, c, d, a, b); vec3 n = a * cos(f) + b * sin(f);
       float R = radius(v, s), e = 0.15; R += 0.075 + 0.05 * uRad[v]; float slope = (radius(v, s + e) - radius(v, s - e)) / (2.0 * e);
       R *= 1.0 + 0.045 * noise(vec3(cos(f) * 1.2 + float(v) * 9.0, sin(f) * 1.2, s * 0.32)); vN = normalize(n - d * slope);
       if (hero) { float ds = s - uDent.x, da = R * (mod(f - uDent.y + 3.14159, 6.2831853) - 3.14159), k = uDent.z * exp(-(ds * ds + da * da) / (uDent.w * uDent.w)); R -= k; vN = normalize(vN + (d * ds + (b * cos(f) - a * sin(f)) * da) * k * -1.6 / (uDent.w * uDent.w)); }
-      float g = gap(v, s); vWorld = c + n * R; vD = d; vAt = vec2(s, f); vLit = uLight[v]; vMood = vec4(1.0 - g * uAwayFade * (1.0 - uGone), g * uSpoiled * (1.0 - uGone), hero ? uScan.y * exp(-(s - uScan.x) * (s - uScan.x) * 2.2) : 0.0, hero ? uSeal.z * max(exp(-pow((s - uSeal.x) / 0.9, 2.0)), exp(-pow((s - uSeal.y) / 0.9, 2.0))) : 0.0);
+      float g = gap(v, s); vWorld = c + n * R; vD = d; vAt = vec2(s, f); vLit = uLight[v]; vMood = vec4(uGone > 0.5 ? 1.0 - 0.62 * g * (1.0 - smoothstep(uSeal.y - 2.0, uSeal.y, s) * step(uSeal.y - 2.0, uFront)) : 1.0 - g * uAwayFade, max(g * uSpoiled * (1.0 - uGone), hero ? 0.7 * uSick.z * smoothstep(uSick.x - 1.0, uSick.x + 1.0, s) * (1.0 - smoothstep(uSick.y - 5.0, uSick.y, s)) * (1.0 - uGone) : 0.0), hero ? uScan.y * exp(-(s - uScan.x) * (s - uScan.x) * 2.2) : 0.0, hero ? uSeal.z * max(exp(-pow((s - uSeal.x) / 0.9, 2.0)), exp(-pow((s - uSeal.y) / 0.9, 2.0))) : 0.0);
       vec4 q = uView * vec4(vWorld, 1.0); vDeep = -q.z; gl_Position = vLit < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : uProj * q; }`;
   const common = `${HEAD}${NOISE}${LIGHT} in vec3 vWorld, vN, vD; in vec2 vAt; in float vDeep; flat in float vLit; in vec4 vMood; uniform vec3 uEye; uniform float uTime, uMilk; out vec4 o;
-    uniform vec4 uSeal; uniform vec3 uAway; uniform float uGone; uniform int uHero; flat in int vWho;
-    float look(out vec3 n, out vec3 v) { if (vWho == uHero) { if (uGone > 0.5 && vAt.x > uSeal.x + 0.02 && vAt.x < uSeal.y - 0.02) discard; if (dot(uAway, uAway) > 0.01 && min(abs(vAt.x - uSeal.x), abs(vAt.x - uSeal.y)) < 0.35) discard; } v = normalize(uEye - vWorld); n = normalize(vN); vec3 q = vec3(vAt.x * 0.9, cos(vAt.y) * 2.4, sin(vAt.y) * 2.4); n = normalize(n + 0.10 * vec3(noise(q), noise(q + 7.0), noise(q + 13.0)) ); return sqrt(max(0.0, 1.0 - pow(abs(dot(normalize(vN), v)), 2.0))); }`;
+    uniform vec4 uSeal; uniform vec3 uAway; uniform float uGone, uFront; uniform int uHero; flat in int vWho;
+    float look(out vec3 n, out vec3 v) { if (vWho == uHero) { if (uGone > 0.5 && vAt.x > max(uSeal.x, uFront - 1.2) && vAt.x < uSeal.y) discard; if (dot(uAway, uAway) > 0.01 && min(abs(vAt.x - uSeal.x), abs(vAt.x - uSeal.y)) < 0.35) discard; } v = normalize(uEye - vWorld); n = normalize(vN); vec3 q = vec3(vAt.x * 0.9, cos(vAt.y) * 2.4, sin(vAt.y) * 2.4); n = normalize(n + 0.10 * vec3(noise(q), noise(q + 7.0), noise(q + 13.0)) ); return sqrt(max(0.0, 1.0 - pow(abs(dot(normalize(vN), v)), 2.0))); }`;
   const paint = (near: boolean) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, vertexShader, side: near ? THREE.FrontSide : THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     fragmentShader: `${common}
     void main() { vec3 n, v; float x = look(n, v); vec3 L1 = uLamp - vWorld, L2 = uLamp2 - vWorld, L3 = uKey - vWorld; float d1 = length(L1), d2 = length(L2), d3 = length(L3); L1 /= d1; L2 /= d2; L3 /= d3; if (dot(n, v) < 0.0) n = -n;
@@ -35,7 +35,7 @@ export function tubes(shared: Uniforms, along = 420, around = 44) {
       col = (col + shine / max(alpha, 0.2)) * vLit + vec3(0.62, 0.86, 1.0) * vMood.z * (0.55 + 1.3 * rim); alpha = max(alpha, vMood.z * 0.55) * vMood.x * smoothstep(0.0, 0.25, vLit);
       o = vec4(sound(air(col, -v, uEye, vDeep), 0.0).rgb, alpha); }` });
   const depth = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, vertexShader, side: THREE.FrontSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor,
-    fragmentShader: `${common} void main() { vec3 n, v; if (look(n, v) < 0.84 || vMood.x < 0.5 || vLit < 0.1) discard; o = vec4(0.0, 0.0, 0.0, vDeep); }` });
+    fragmentShader: `${common} void main() { vec3 n, v; if (look(n, v) < 0.84 || vMood.x < 0.3 || vLit < 0.1) discard; o = vec4(0.0, 0.0, 0.0, vDeep); }` });
   const make = (m: THREE.Material, order: number) => { const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = order; return x; };
   const group = new THREE.Group(); group.add(make(paint(false), 1), make(paint(true), 3), make(depth, 4)); return group;
 }
@@ -50,4 +50,12 @@ export function tissue(shared: Uniforms) {
         float bend = 3.0 * sin(p.y * 0.045 + 0.6) + 5.0 * noise(vec3(p.y * 0.02, 3.0, uTime * 0.01)), x = p.x + bend, veins = 0.0; for (int i = 0; i < 7; i++) { float c = -62.0 + float(i) * 19.0 + 5.0 * sin(float(i) * 4.1), w = 3.2 + 1.6 * sin(float(i) * 2.7), k = (x - c) / w; veins += exp(-k * k * k * k) * (0.35 + 0.65 * smoothstep(0.4, 1.0, abs(k))) * (0.6 + 0.4 * sin(float(i) * 7.0)); }
         float cloud = 0.5 + 0.9 * noise(p * vec3(0.022, 0.016, 0.02) + vec3(0.0, uTime * 0.02, 0.0)) + 0.4 * noise(p * 0.055); vec3 c = mix(uLow, uHigh, clamp(0.10 + 0.95 * pow(g, 3.0) + 0.30 * cloud * g, 0.0, 1.3)); c *= 0.75 + 0.45 * cloud; c += uHigh * veins * uVeins * (0.10 + 0.45 * pow(g, 2.0)); o = vec4(max(c, 0.0), 160.0); }` }));
   m.frustumCulled = false; m.renderOrder = -1; return m;
+}
+
+/** The thin plane of light that crosses the vessel in the test. It is seen nearly from its edge. */
+export function plane(shared: Uniforms) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0, 1, 72, 1), new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: shared, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: `${HEAD}${VESSEL} in vec3 position; uniform mat4 uView, uProj; uniform vec2 uScan; out vec2 vP; void main() { vec3 c, d, a, b; frame(max(uHero, 0), uScan.x, c, d, a, b); vP = position.xy; vec3 w = c + (a * position.x + b * position.y) * 4.3 + d * 0.0; gl_Position = uScan.y < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : uProj * uView * vec4(w, 1.0); }`,
+    fragmentShader: `${HEAD} in vec2 vP; uniform vec2 uScan; out vec4 o; void main() { float r = length(vP); o = vec4(vec3(0.34, 0.52, 0.66) * uScan.y * (1.0 - smoothstep(0.62, 1.0, r)) * (0.55 + 0.9 * smoothstep(0.42, 0.60, r)), 0.0); }` }));
+  m.frustumCulled = false; m.renderOrder = 5; return m;
 }

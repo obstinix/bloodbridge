@@ -68,7 +68,7 @@
 .thLabel {
   font-family: var(--font-ui);
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   background-color: transparent;
   border: none;
@@ -104,7 +104,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -254,7 +254,7 @@
   .matrixTable { min-width: 0; width: 100%; table-layout: fixed; }
   .matrixTable .th, .matrixTable .td { padding: 10px 0; text-align: center; }
   .matrixTable .th > span { padding: 2px 4px; letter-spacing: 0; }
-  .thLabel { font-size: 9px; letter-spacing: 0; white-space: normal; }
+  .thLabel { font-size: 13px; letter-spacing: 0; white-space: normal; }
   .cellTooltip { display: none; }
 }
 

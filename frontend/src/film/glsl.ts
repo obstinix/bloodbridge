@@ -29,12 +29,12 @@ void frame(int v, float s, out vec3 c, out vec3 d, out vec3 a, out vec3 b) {
   d = normalize(mix(texelFetch(uPath, ivec2(i, 1), 0).xyz, texelFetch(uPath, ivec2(j, 1), 0).xyz, f));
   a = normalize(mix(texelFetch(uPath, ivec2(i, 2), 0).xyz, texelFetch(uPath, ivec2(j, 2), 0).xyz, f));
   b = cross(d, a);
-  if (uHero >= 0) c += b * (0.13 * sin(s * 0.17 + float(v) * 2.1) + 0.05 * sin(s * 0.41 + float(v) * 4.3));
-  if (v == uHero && s > uSeal.x && s < uSeal.y) { float g = (s - uSeal.x) / (uSeal.y - uSeal.x); c += uAway; c.y += uArch * sin(3.14159 * g); d = normalize(d + vec3(0.0, uArch * 3.14159 / (uSeal.y - uSeal.x) * cos(3.14159 * g), 0.0)); b = cross(d, a); }
+  if (uHero >= 0) { float n = 1.0 - smoothstep(52.0, 84.0, s); c += b * n * (1.9 * sin(s * 0.075 + 0.4) + 0.12 * sin(s * 0.17 + float(v) * 2.1) + 0.06 * sin(s * 0.41 + float(v) * 4.3)) + a * n * 0.35 * sin(s * 0.09 + float(v) * 1.9); }
+  if (v == uHero && s > uSeal.x && s < uSeal.y) { float g = (s - uSeal.x) / (uSeal.y - uSeal.x); c += uAway; float w = sin(3.14159 * g); c.y += uArch * w * w; d = normalize(d + vec3(0.0, uArch * 2.0 * 3.14159 / (uSeal.y - uSeal.x) * w * cos(3.14159 * g), 0.0)); b = cross(d, a); }
 }
 float radius(int v, float s) {
   float R = uRad[v] * (1.0 + 0.055 * sin(s * 0.13 + float(v) * 1.7) + 0.022 * sin(s * 0.31 + 1.0 + float(v)) + 0.022 * pow(0.5 + 0.5 * sin(uPulse * 5.6 - s * 0.10), 3.0));
-  if (v == uHero) { float p = (s - uSeal.x) / 1.3, q = (s - uSeal.y) / 1.3; R *= 1.0 - uSeal.z * max(exp(-p * p), exp(-q * q)); R *= 1.0 - 0.36 * uGone * gap(v, s); }
+  if (v == uHero) { float p = (s - uSeal.x) / 1.3, q = (s - uSeal.y) / 1.3; R *= 1.0 - max(uSeal.z * max(exp(-p * p), exp(-q * q)), 0.36 * uGone * gap(v, s)); }
   return R;
 }`;
 
