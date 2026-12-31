@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { Group } from '@/lib/api';
-import { onBeat, start } from '@/film/clock';
+import { clock, onBeat, start } from '@/film/clock';
 import type { Chamber } from '@/film/chamber';
 import { capable } from '@/film/chip';
 import styles from './DonorCard.module.css';
@@ -15,14 +15,14 @@ export default function Window({ group, live, lean }: { group: Group; live: bool
   useEffect(() => {
     if (!live || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let gone = false, off = () => {}, seen = false; const c = canvas.current!;
-    // In the film the card waits, unseen, behind the first chapter. It comes to life when it is shown
-    let busy = false; const hidden = () => !!c.closest('[data-shown=no]'), ready = () => { if (seen && !hidden() && !it.current) void begin(); }, look = setInterval(ready, 400);
+    // In the film the card waits, unseen, behind the first chapter. It is made ready one chapter before it is shown
+    let busy = false; const hidden = () => !!c.closest('[data-shown=no]'), ready = () => { if (seen && (!hidden() || clock.p > 4.9) && !it.current) void begin(); }, look = setInterval(ready, 400);
     const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting && e.intersectionRect.width > 0; ready(); }); watch.observe(c);
     const begin = async () => {
       if (busy) return; busy = true;
       if (!capable()) { setGone(true); return; }
       try {
-        const { Chamber: Make } = await import('@/film/chamber'); if (gone) return; const x = new Make(c); it.current = x; x.size(c.clientWidth, c.clientHeight, Math.min(2, devicePixelRatio)); x.group(now.current, true);
+        const { Chamber: Make } = await import('@/film/chamber'); if (gone) return; const x = new Make(c); it.current = x; x.size(c.clientWidth, c.clientHeight, Math.min(2, devicePixelRatio)); x.group(now.current, true); await x.prepare(); if (gone) return;
         const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden || hidden()) return; const l = tilt.current?.(); if (l) x.lean(l[0], l[1]); x.frame(Math.min(dt, 0.05)); setOn(true); }, 2); off = () => { quit(); stop(); };
       } catch { setGone(true); /* the picture stays */ }
     };

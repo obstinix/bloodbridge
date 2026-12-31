@@ -4,7 +4,7 @@ import { Cells, moods } from './cells';
 import { Crowd } from './crowd';
 import { Lens } from './lens';
 import { One } from './one';
-import { target, type Uniforms } from './pass';
+import { making, target, type Pass, type Uniforms } from './pass';
 import { INSIDE, isPhone, outside, view, WORLD, type Shot, type View } from './shots';
 import { Stir } from './stir';
 import { story } from './story';
@@ -20,7 +20,7 @@ const line = (p: number, ...marks: [number, number][]) => { if (p <= marks[0][0]
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 export const OPEN = 2.5; // the radius of the chosen vessel once it has come close
-const HALF = WORLD.top - WORLD.bendAt, TURN = (Math.PI / 2) * WORLD.bend, SEAL: [number, number] = [HALF + TURN + WORLD.sealFrom, HALF + TURN + WORLD.sealTo], END = HALF + TURN + 60;
+const HALF = WORLD.top - WORLD.bendAt, TURN = (Math.PI / 2) * WORLD.bend, SEAL: [number, number] = [HALF + TURN + WORLD.sealFrom, HALF + TURN + WORLD.sealTo], END = HALF + TURN + 60, SETTLE = 50; // steps until the cells of the second world have found their places
 export const FLOOR = WORLD.bendAt - WORLD.bend;
 const GAP = 1.55;
 
@@ -34,21 +34,20 @@ export interface Lane { x: number; w: number }
 export interface Speed { fps: number; cells: number; ratio: number }
 
 export class Film {
-  readonly gl: THREE.WebGLRenderer; readonly camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 400); readonly stir = new Stir(); readonly lens = new Lens();
+  readonly gl: THREE.WebGLRenderer; readonly camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 400); readonly stir: Stir; readonly lens: Lens; private readonly passes: Pass[] = [];
   /** The number this frame was drawn with. The words on the page read the same one. */
   p = -1; time = 0; private w = 1; private h = 1; private ratio = 1;
   private picture = target(1, 1, { depthBuffer: true, samples: 4 }); private behind = target(1, 1, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  private readonly relief: THREE.WebGLRenderTarget; private readonly a; private readonly b; private readonly shapes = { r: [] as number[], x: [] as number[] }; private shots: Shot[] = []; private key = '';
-  private readonly forward = new Array<number>(8).fill(0); private readonly light = new Array<number>(8).fill(1); private touch = -1; private readonly spot = { s: HALF - 14, x: 0, y: 1 }; private dent = 0; private drag = 0; private worldNow = -1;
+  private readonly relief: ReturnType<typeof relief>; private readonly a; private readonly b; private readonly shapes = { r: [] as number[], x: [] as number[] }; private shots: Shot[] = []; private key = '';
+  private readonly forward = new Array<number>(8).fill(0); private readonly light = new Array<number>(8).fill(1); private touch = -1; private readonly spot = { s: HALF - 14, x: 0, y: 1 }; private dent = 0; private drag = 0; private worldNow = -1; private warmed = 0; private gone = false;
   after?: (p: number, dt: number) => void; tier = 1; /** Shots of their own for a part of the film that runs somewhere else. */ own?: Shot[];
 
   constructor(canvas: HTMLCanvasElement, private readonly scale: { row: number; open: number; inside: number; msaa: number; care?: number }) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); this.gl.autoClear = false; this.gl.toneMapping = THREE.NoToneMapping; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace;
-    this.picture.samples = scale.msaa; this.relief = relief(this.gl); this.a = this.first(); this.b = this.second(); const care = scale.care ?? 1; this.a.cells.care = this.b.cells.care = care; if (care < 1) { this.lens.u.uTaps.value.set(20, 14); this.stir.rounds = 7; }
-    for (let i = 0; i < 160; i++) { this.see(view(INSIDE, 0, 16, 9), 16 / 9); this.tell(this.a.u, this.a.crowd.u); this.a.crowd.u.uDrift.value = 1.05; this.a.crowd.u.uClear.value = 1; this.a.crowd.step(this.gl, 1 / 30); }
+    making.made = this.passes; this.stir = new Stir(); this.lens = new Lens(); this.picture.samples = scale.msaa; this.relief = relief(this.gl); this.a = this.first(); this.b = this.second(); making.made = undefined; const care = scale.care ?? 1; this.a.cells.care = this.b.cells.care = care; if (care < 1) { this.lens.u.uTaps.value.set(20, 14); this.stir.rounds = 7; }
   }
 
-  private light_(): Uniforms { return { uView: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uEye: { value: v3() }, uLamp: { value: v3() }, uLamp2: { value: v3() }, uKey: { value: v3() }, uPower: { value: v3(1, 1, 1) }, uAir: { value: 1 }, uHaze: { value: v3(0.36, 0.022, 0.012) }, uMist: { value: new THREE.Vector4(8, 44, 0.78, 0) }, uGoneBy: { value: 0 }, uTime: { value: 0 }, uBehind: { value: this.behind.texture }, uScreen: { value: new THREE.Vector2() }, uRelief: { value: this.relief.texture } }; }
+  private light_(): Uniforms { return { uView: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uEye: { value: v3() }, uLamp: { value: v3() }, uLamp2: { value: v3() }, uKey: { value: v3() }, uPower: { value: v3(1, 1, 1) }, uAir: { value: 1 }, uHaze: { value: v3(0.36, 0.022, 0.012) }, uMist: { value: new THREE.Vector4(8, 44, 0.78, 0) }, uGoneBy: { value: 0 }, uTime: { value: 0 }, uBehind: { value: this.behind.texture }, uScreen: { value: new THREE.Vector2() }, uRelief: { value: this.relief.map.texture } }; }
 
   /** The first world: inside one vessel. The same places and lamps as `inside()` in tools/blender/film.py. */
   private first() {
@@ -150,16 +149,32 @@ export class Film {
   }
   private readonly near = v3();
 
+  /** One small piece of the second world's first work in each frame of the first: shaders, then its cells find their places. Done all at once it would stop the picture for a second. */
+  private warm() {
+    const b = this.b, gl = this.gl; if (this.warmed >= SETTLE + 3) return; const n = this.warmed++;
+    if (n === 0) { this.see(view(this.shots, 2.02, this.w, this.h)); b.crowd.u.uStir.value = this.stir.map; this.drive(2.02, 0); this.tell(b.u, b.crowd.u); return; }
+    if (n <= SETTLE) { b.crowd.step(gl, 1 / 30); return; }
+    // Then it is drawn twice where nobody sees it, the second time with its cells
+    this.see(view(this.shots, 2.02, this.w, this.h)); this.tell(b.u, b.crowd.u); if (n === SETTLE + 1) b.cells.sort(gl, this.camera);
+    gl.setRenderTarget(this.behind); gl.clear(); gl.render(b.rear, this.camera); gl.setRenderTarget(this.picture); gl.clear(); gl.render(b.scene, this.camera);
+  }
+
   frame(p: number, dt: number) {
-    if (this.near.lengthSq() === 0) this.near.copy(this.a.u.uLamp2.value); this.p = p; const d = Math.min(dt, 1 / 24), gl = this.gl; this.time += d; this.arrange(); const second = p >= 2, x = second ? this.b : this.a;
+    if (this.near.lengthSq() === 0) this.near.copy(this.a.u.uLamp2.value); this.p = p; const d = Math.min(dt, 1 / 24), gl = this.gl; this.time += d; this.arrange(); if (p < 2) this.warm(); const second = p >= 2, x = second ? this.b : this.a;
     this.see(view(this.own ?? (second ? this.shots : INSIDE), p, this.w, this.h)); this.lens.u.uVeilAt.value = p * 9; this.drive(p, d); this.tell(x.u, x.crowd.u); this.stir.step(gl, d, this.w / this.h); x.crowd.u.uStir.value = this.stir.map;
-    const fresh = this.worldNow !== (second ? 1 : 0); this.worldNow = second ? 1 : 0; for (let i = 0; i < (fresh && second && this.b.crowd.u.uFirst.value ? 50 : 1); i++) x.crowd.step(gl, i ? 1 / 30 : d); x.cells.limit = this.tier; x.cells.sort(gl, this.camera, fresh);
+    const fresh = this.worldNow !== (second ? 1 : 0); this.worldNow = second ? 1 : 0; for (let i = 0; i < (fresh && second ? Math.max(1, SETTLE + 1 - this.warmed) : 1); i++) x.crowd.step(gl, i ? 1 / 30 : d); x.cells.limit = this.tier; if (second) this.warmed = SETTLE + 3; x.cells.sort(gl, this.camera, fresh);
     gl.setRenderTarget(this.behind); gl.clear(); gl.render(x.rear, this.camera); gl.setRenderTarget(this.picture); gl.clear(); gl.render(x.scene, this.camera); this.lens.draw(gl, this.picture.texture, this.time);
     this.after?.(p, d);
   }
   get shown() { return (this.worldNow ? this.b : this.a).cells.shown; }
-  /** Makes the second world ready while nobody needs it yet, so nothing stops when it comes. */
-  async prepare() { this.arrange(); await this.gl.compileAsync(this.b.scene, this.camera).catch(() => {}); }
+  /** Makes everything ready in small pieces, so the page never stops: the shaders, and then the cells find their places. `p` is where the film starts. */
+  async prepare(p = 0) {
+    this.arrange(); const gl = this.gl, breathe = () => new Promise<void>((r) => { setTimeout(r, 0); }), { crowd, u } = this.a;
+    await Promise.all([...this.passes.map((x) => x.ready(gl)), this.a.crowd.ready(gl), this.b.crowd.ready(gl), ...[this.a.scene, this.a.rear, this.b.scene, this.b.rear].map((x) => gl.compileAsync(x, this.camera))]).catch(() => {});
+    if (this.gone) return; this.relief.draw(); await breathe();
+    if (p >= 2) { while (!this.gone && this.warmed < SETTLE + 3) { for (let i = 0; i < 6; i++) this.warm(); await breathe(); } return; }
+    for (let i = 0; i < 160 && !this.gone; i++) { this.see(view(INSIDE, 0, 16, 9), 16 / 9); this.tell(u, crowd.u); crowd.u.uDrift.value = 1.05; crowd.u.uClear.value = 1; crowd.step(gl, 1 / 30); if (i % 8 === 7) await breathe(); }
+  }
   phone() { return isPhone(this.w, this.h); }
-  dispose() { this.stir.dispose(); this.lens.dispose(); for (const x of [this.a, this.b]) { x.crowd.dispose(); x.cells.dispose(); x.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); } this.a.one.dispose(); this.b.bloom.dispose(); this.picture.dispose(); this.behind.dispose(); this.relief.dispose(); this.gl.dispose(); }
+  dispose() { this.gone = true; this.stir.dispose(); this.lens.dispose(); for (const x of [this.a, this.b]) { x.crowd.dispose(); x.cells.dispose(); x.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); } this.a.one.dispose(); this.b.bloom.dispose(); this.picture.dispose(); this.behind.dispose(); this.relief.map.dispose(); this.gl.dispose(); }
 }

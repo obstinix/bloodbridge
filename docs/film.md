@@ -107,5 +107,6 @@ Written down as they are made.
 - **Chapter 7 is made of renders.** The bag is cloth under pressure, simulated in Blender. Two pictures of it, full and nearly empty, meet at the level of the blood.
 - **How many cells.** The brief asked for 15,000 in view. The approved look has about 1,900 cells in the first vessel, 2,000 in the row and up to 4,700 at the bridge. More would hide the light and the wall.
 - **Speed** at 1920 by 1080: RTX 5070 Laptop 240 frames a second in most chapters, slowest 1% at 120 or more. Intel integrated graphics 48 to 67, slowest 1% about 18 to 20, drawn at half the width.
+- **No work all at once.** The first visit used to stop for a second when the eight vessels came. Now their cells settle a step at a time during chapter 1, all shaders are compiled before the film starts, and the later words, card and room are drawn once behind the first picture. The longest frame of a first scroll went from 1,058 ms to 154 ms, when the room opens. An average, or the slowest 1%, does not show such a stop: look at the longest frames.
 - **Not done:** sound, and an environment map baked in Blender. Wet reflections use a blurred picture of the scene instead.
 - **Target frames:** `tools/blender/film.py`, one for each chapter, and `room.py` for the bag. Run `python tools/blender/fonts.py` once before chapter 7 or the bag.

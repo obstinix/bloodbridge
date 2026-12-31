@@ -13,6 +13,9 @@
 .landing[data-mode='film'] .still { position: absolute; inset: 0; z-index: -1; }
 .landing[data-mode='film'] .still:not([data-still='1']) { display: none; }
 .still img { width: 100%; height: 100%; object-fit: cover; }
+/* Drawn once behind the first picture, which covers them. It is a hair short of solid, or the browser would skip what it covers */
+.landing[data-warm] .still[data-still='1'] { opacity: 0.999; }
+.landing[data-warm] .room, .landing[data-warm] :is(.words, .lanes, .card, .tests li)[data-in]:not([data-in='-1']) { z-index: -2; opacity: 1 !important; visibility: visible !important; }
 
 /* ── Words. Each chapter keeps to its own part of the window, the same parts as in film/shots.ts ── */
 .words { --l: 6%; --t: 20%; --r: 54%; --b: 8%; position: absolute; left: var(--l); top: var(--t); right: var(--r); bottom: var(--b); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(16px, 2.4vh, 26px); }

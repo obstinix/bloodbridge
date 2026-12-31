@@ -100,6 +100,7 @@ export class Crowd {
   share(counts: number[]) { let sum = 0; for (let i = 0; i < 8; i++) { sum += Math.round(counts[i] ?? 0); this.ends[i] = Math.min(this.count - this.extra.count - this.germs, sum); } }
   laneOf(id: number) { for (let i = 0; i < 8; i++) if (id < this.ends[i]) return i; return Math.max(0, this.u.uHero.value as number); }
 
+  ready(gl: THREE.WebGLRenderer) { return gl.compileAsync(this.scene, this.camera); }
   step(gl: THREE.WebGLRenderer, dt: number) {
     const s = this.state, u = this.u; const read = () => { u.uPos.value = s.now.textures[0]; u.uVel.value = s.now.textures[1]; u.uTurn.value = s.now.textures[2]; };
     if (!u.uFirst.value) { read(); this.empty.draw(gl, this.grid); gl.render(this.scene, this.camera); }

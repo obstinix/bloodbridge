@@ -38,7 +38,7 @@ function words(root: HTMLElement) {
 /** Runs the film in a canvas, on the page's one clock. The picture of the first chapter stays until the first frame is ready. */
 export function useStage(mode: Mode, fail: () => void, each: (p: number, film: Film | null) => void) {
   const track = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), film = useRef<Film | null>(null), told = useRef(each); told.current = each;
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(false), [warm, setWarm] = useState(false);
   const measure = useCallback(() => { const b = track.current?.getBoundingClientRect(); if (b) stageAt({ top: b.top + scrollY, height: stage.current!.offsetHeight }); }, []);
 
   useLayout(() => {
@@ -64,7 +64,9 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
         let ratio = first, sum = 0, n = 0, calm = 0, w = 0, h = 0;
         const fit = () => { const b = stage.current!; w = b.clientWidth; h = b.clientHeight; made!.size(w, h, ratio); }; fit();
         const change = new ResizeObserver(() => { if (stage.current && (stage.current.clientWidth !== w || stage.current.clientHeight !== h)) fit(); }); change.observe(stage.current!);
-        await made.prepare(); if (gone) { change.disconnect(); return; }
+        const ready = made.prepare();
+        // Words, card and room are drawn once behind the first picture. A browser prepares its own effects at the first drawing, and would stop the film for that later on
+        setWarm(true); await ready; await new Promise((r) => { let n = 0; const f = () => { if (++n > 6) r(0); else requestAnimationFrame(f); }; f(); setTimeout(r, 1200); }); setWarm(false); if (gone) { change.disconnect(); return; }
         let shown = false;
         const off = onBeat((p, dt) => {
           if (p >= 6.32 || !stage.current || document.hidden) return; // the room is open, and it is a picture
@@ -83,8 +85,8 @@ export function useStage(mode: Mode, fail: () => void, each: (p: number, film: F
     const events = ['pointermove', 'touchstart', 'wheel', 'keydown', 'scroll'] as const, soon = () => { wait = window.setTimeout(() => { idle = (window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1)))(() => void go(), { timeout: 1500 }) as number; }, 500); };
     const quiet = () => { clearTimeout(wait); window.cancelIdleCallback?.(idle); events.forEach((e) => removeEventListener(e, now)); removeEventListener('load', soon); }; const now = () => void go();
     events.forEach((e) => addEventListener(e, now, { passive: true, once: true })); if (matchMedia('(pointer: coarse)').matches && !location.search.includes('scene=live')) { /* a phone waits for the first touch */ } else if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
-    return () => { gone = true; quiet(); stop(); made?.dispose(); film.current = null; };
+    return () => { gone = true; setWarm(false); quiet(); stop(); made?.dispose(); film.current = null; };
   }, [mode, fail]);
 
-  return { track, stage, canvas, film, live, height: `calc(${SCREENS + 1} * 100svh)` };
+  return { track, stage, canvas, film, live, warm, height: `calc(${SCREENS + 1} * 100svh)` };
 }

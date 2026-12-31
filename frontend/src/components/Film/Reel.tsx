@@ -20,7 +20,7 @@ export default function Reel({ p, speed = 1, still, className = '', each, light 
       try {
         if (!capable()) return;
         const { Film: Make } = await import('@/film/film'); if (gone || !canvas.current) return; const { scale, ratio: first, most } = settings(), x = film = new Make(canvas.current, { ...scale, open: 0.02, row: light ? scale.row * 0.5 : scale.row, inside: scale.inside * (light ? 0.8 : 1) }); x.own = shots;
-        let ratio = first, calm = 0; const fit = () => { const b = box.current; if (b && b.clientWidth) x.size(b.clientWidth, b.clientHeight, ratio); }; fit(); const size = new ResizeObserver(fit); size.observe(box.current!); const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); watch.observe(box.current!); if (p >= 2) await x.prepare(); if (gone) return;
+        let ratio = first, calm = 0; const fit = () => { const b = box.current; if (b && b.clientWidth) x.size(b.clientWidth, b.clientHeight, ratio); }; fit(); const size = new ResizeObserver(fit); size.observe(box.current!); const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); watch.observe(box.current!); await x.prepare(p); if (gone) return;
         let shown = false, sum = 0, n = 0; const stop = start(), quit = onBeat((_, dt) => { if (!seen || document.hidden) return; x.frame(p, dt * speed); told.current?.(x); if (!shown) { shown = true; setOn(true); said.current?.(); } sum += dt; if (++n >= 45) { const next = adjust((sum / n) * 1000, ratio, most, ++calm); if (Math.abs(next - ratio) > 0.02) { ratio = next; calm = 0; fit(); } sum = n = 0; } }, 0);
         off = () => { quit(); stop(); size.disconnect(); watch.disconnect(); };
       } catch { /* the picture stays */ }

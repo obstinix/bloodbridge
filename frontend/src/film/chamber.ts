@@ -24,5 +24,7 @@ export class Chamber {
     this.cells.forEach((c, i) => { const [x, y, z, s] = HOMES[i]; c.u.uPlace.value.set(x + 0.02 * Math.sin(t * 0.5 + i * 2) - k.dx * 0.10, y + 0.03 * Math.sin(t * 0.37 + i * 3) + k.dy * 0.10, z); c.u.uOneSize.value = s * 0.80; c.u.uOneSoft.value = 0.14 * Math.sin(t * 0.4 + i * 1.7); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55 + i * 0.5 + 0.22 * Math.sin(t * 0.23 + i) + k.vy * 0.25, 0.3 - i * 0.55 + 0.25 * Math.sin(t * 0.19 + i * 2) + k.vx * 0.25, t * 0.08 * (i % 2 ? -1 : 1))); c.u.uSpin.value.set(q.x, q.y, q.z, q.w); c.step(dt); });
     this.gl.setRenderTarget(this.picture); this.gl.clear(); this.gl.render(this.scene, this.camera); this.show.draw(this.gl, null);
   }
+  /** Shaders first, without holding up the page. */
+  async prepare() { this.gl.setRenderTarget(this.picture); const ready = this.gl.compileAsync(this.scene, this.camera).catch(() => {}); this.gl.setRenderTarget(null); await ready; }
   dispose() { this.cells.forEach((c) => c.dispose()); this.picture.dispose(); this.room.dispose(); this.show.dispose(); this.gl.dispose(); }
 }

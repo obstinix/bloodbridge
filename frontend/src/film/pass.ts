@@ -6,15 +6,19 @@ const camera = new THREE.Camera();
 
 export type Uniforms = Record<string, THREE.IUniform>;
 
+/** Every pass that is made while `made` is an array is noted in it, so a film can have all its shaders ready before it needs one. */
+export const making: { made?: Pass[] } = {};
+
 /** One shader that covers a whole target. */
 export class Pass {
   readonly material: THREE.RawShaderMaterial;
   private readonly scene = new THREE.Scene();
   constructor(fragment: string, readonly uniforms: Uniforms) {
     this.material = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FULL, fragmentShader: `${HEAD}\nin vec2 uv;\n${fragment}`, uniforms, depthTest: false, depthWrite: false });
-    const m = new THREE.Mesh(triangle, this.material); m.frustumCulled = false; this.scene.add(m);
+    const m = new THREE.Mesh(triangle, this.material); m.frustumCulled = false; this.scene.add(m); making.made?.push(this);
   }
   draw(gl: THREE.WebGLRenderer, to: THREE.WebGLRenderTarget | null) { gl.setRenderTarget(to); gl.render(this.scene, camera); }
+  ready(gl: THREE.WebGLRenderer) { return gl.compileAsync(this.scene, camera); }
   dispose() { this.material.dispose(); }
 }
 

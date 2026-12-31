@@ -44,13 +44,13 @@ export default function Film() {
       if (p > 4.1 && p < 5) tests.current.forEach((el, i) => { const [x, y] = film.onSeal(0.06 + i * 0.22, i % 2 ? -3.9 : 3.9); el.style.setProperty('--x', `${(x * 100).toFixed(2)}%`); el.style.setProperty('--y', `${(y * 100).toFixed(2)}%`); });
     }
     const r = room.current; if (r) {
-      const open = step(p, 6.02, 6.12), away = 1 - (1 - Math.min(1, Math.max(0, (p - 6.06) / 0.84))) ** 1.5, on = Math.max(0, p - 6.5) / 0.5; r.style.visibility = open > 0 ? 'visible' : 'hidden'; r.style.opacity = open.toFixed(3);
+      const open = step(p, 6.02, 6.12), away = 1 - (1 - Math.min(1, Math.max(0, (p - 6.06) / 0.84))) ** 1.5, on = Math.max(0, p - 6.5) / 0.5; r.style.visibility = p > 5.55 ? 'visible' : 'hidden'; r.style.opacity = p > 5.55 ? Math.max(open, 0.002).toFixed(3) : '0'; // a little early and unseen, so its pictures are unpacked in time
       r.style.setProperty('--zoom', String((1 + 0.10 * (1 - on)) * Math.exp(2.1 * (1 - away) ** 1.5))); r.style.setProperty('--wall', String(1.14 + 0.5 * (1 - away) ** 1.6 - 0.09 * on)); r.style.setProperty('--level', String(0.40 + 0.60 * Math.min(1, Math.max(0, (p - 6.2) / 0.8)))); r.style.setProperty('--flood', String(1 - step(p, 6.08, 6.6)));
     }
   }, []);
   // It opens on a request the chosen group can answer, if there is one
   const request = picked ?? Math.max(0, data?.requests.slice(0, 6).findIndex((r) => canGive(group, r.blood_group)) ?? 0);
-  const { track, stage, canvas, film, live, height } = useStage(mode, fail, each);
+  const { track, stage, canvas, film, live, warm, height } = useStage(mode, fail, each);
 
   useEffect(() => { const g = localStorage.getItem(KEPT) as Group | null; if (g && GROUPS.includes(g)) setGroup(g); }, []);
   useEffect(() => { if (me?.role === 'donor' && !localStorage.getItem(KEPT)) setGroup(me.blood_group); }, [me]);
@@ -67,13 +67,13 @@ export default function Film() {
   const totals = data?.totals, requests = data?.requests.slice(0, 3), respond = me?.role === 'donor' ? '/dashboard/donor#requests' : me ? '/dashboard' : '/login';
 
   return (
-    <div className={styles.landing} data-scene={mode === 'still' ? 'still' : live ? 'live' : 'loading'} data-mode={mode} data-chapter-now={chapter + 1}>
+    <div className={styles.landing} data-scene={mode === 'still' ? 'still' : live ? 'live' : 'loading'} data-mode={mode} data-warm={warm || undefined} data-chapter-now={chapter + 1}>
       <main id="main" tabIndex={-1}>
         <div ref={track} className={styles.track} style={mode === 'film' ? { height } : undefined}>
           <div ref={stage} className={styles.stage} onPointerMove={hand} onPointerDown={hand} onPointerLeave={() => film.current?.stir.leave()}>
             {mode === 'film' && <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />}
             <section className={styles.chapter} data-chapter="1" aria-labelledby="c1"><Still n={1} alt="" first /><Inside me={me} /></section>
-            {mode === 'film' && <Room room={room} near={chapter > 1} />}
+            {mode === 'film' && <Room room={room} near={warm || chapter > 1} />}
             <section className={styles.chapter} data-chapter="2" aria-labelledby="c2"><Still n={2} alt="One red blood cell, close up, with small markers standing on its surface" /><OneCell group={group} choose={choose} /></section>
             <section className={styles.chapter} data-chapter="3" aria-labelledby="c3"><Still n={3} alt="Eight blood vessels side by side. Some are wide and full of cells, others narrow and nearly empty. The picture is an example" /><Eight data={data} error={error} reload={reload} group={group} choose={choose} over={over} point={setOver} /></section>
             <section className={styles.chapter} data-chapter="4" aria-labelledby="c4"><Still n={4} alt="Pale bacteria spreading between red cells inside a vessel" /><Touch touched={touched} touch={touch} restore={restore} /></section>

@@ -17,7 +17,7 @@ export function relief(gl: THREE.WebGLRenderer) {
       float seam = 9.0; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 g = best + vec2(x, y), r = g + 0.15 + 0.7 * hash2(mod(i + g, N)) - f; if (dot(off - r, off - r) > 1e-4) seam = min(seam, dot(0.5 * (off + r), normalize(r - off))); }
       return vec2(seam, sqrt(d)); }
     void main() { vec2 t = tiles(uv + vec2(0.007, 0.004) * ring(uv, 6.4, 4.6, 0.0)); o = vec4(0.028 * smoothstep(0.0, 0.18, t.x) + 0.27 * exp(-t.y * t.y * 9.0) + 0.14 * ring(uv, 2.4, 2.2, 3.0) + 0.030 * ring(uv, 8.8, 8.0, 9.0), 0.0, 0.0, 1.0); }`, {});
-  draw.draw(gl, map); draw.dispose(); gl.setRenderTarget(null); return map;
+  return { map, draw: () => { draw.draw(gl, map); draw.dispose(); gl.setRenderTarget(null); } };
 }
 
 /** The living inner wall: long flat cells lying along the flow, moist, and lit through from behind. */
